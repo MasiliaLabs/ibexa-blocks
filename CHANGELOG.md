@@ -4,20 +4,18 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
-### Changed
-- PHPStan refuses an import of a class of another Masilia package (the rule of the layers of `masilia/ibexa-dev-tools` 0.2): a package uses another through its contracts. `masilia/ibexa-dev-tools` is `^0.2`.
+## [0.9.0] - 2026-11-29
 
 ### Added
 - `Masilia\Contracts\IbexaBlocks\SharedConventions`: how a site is built, for the site of the request, as a package that builds pages (an assistant, an importer) has to follow it. `SettingsProvider` implements it and the service is aliased: such a package no longer needs a class of this bundle.
 
 ### Changed
-- The code is formatted by PHP CS Fixer and refactored by Rector with the presets of `masilia/ibexa-dev-tools` (`@Symfony`, PHP 8.3, typed constants, attributes of Symfony), and the CI checks both. No behaviour changes.
-
-### Changed
-- PHPStan runs at level 8 with the strict rules (the shared configuration of `masilia/ibexa-dev-tools`, a development dependency). What stays ignored is in `phpstan.neon.dist`, each with its reason: the properties that the values of Ibexa field types expose (and that their base class does not declare), what Ibexa marks `@internal` and this package has to read, the optional packages that it works with and does not require, and the entities of Doctrine. The CI uses the shared workflow (with a `--prefer-lowest` run).
-- `ibexa/fieldtype-matrix` and `ibexa/fieldtype-richtext` are development dependencies: the renderers of those fields are analysed and tested against them.
 - `masilia:blocks:theme:check` loads its user with the user service instead of building Ibexa's internal `UserReference`; the command takes the `UserService` as its last argument (autowired).
 - `RenderableContent::creationDate()` and `modificationDate()` return a `DateTimeInterface`, never null (a content always has both).
+- PHPStan refuses an import of a class of another Masilia package (the rule of the layers of `masilia/ibexa-dev-tools` 0.2): a package uses another through its contracts. `masilia/ibexa-dev-tools` is `^0.2`.
+- The code is formatted by PHP CS Fixer and refactored by Rector with the presets of `masilia/ibexa-dev-tools` (`@Symfony`, PHP 8.3, typed constants, attributes of Symfony), and the CI checks both. No behaviour changes.
+- PHPStan runs at level 8 with the strict rules (the shared configuration of `masilia/ibexa-dev-tools`, a development dependency). What stays ignored is in `phpstan.neon.dist`, each with its reason: the properties that the values of Ibexa field types expose (and that their base class does not declare), what Ibexa marks `@internal` and this package has to read, the optional packages that it works with and does not require, and the entities of Doctrine. The CI uses the shared workflow (with a `--prefer-lowest` run).
+- `ibexa/fieldtype-matrix` and `ibexa/fieldtype-richtext` are development dependencies: the renderers of those fields are analysed and tested against them.
 
 ### Fixed
 - An image whose field is missing is left out instead of failing.
@@ -172,7 +170,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.8.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.9.0...HEAD
+[0.9.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.7.0...0.8.0
 [0.7.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.6.4...0.7.0
 [0.6.4]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.6.3...0.6.4
