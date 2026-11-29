@@ -57,7 +57,8 @@ final class ThemeRegistry
     {
         $names = [];
         foreach ($this->directories() as $directory) {
-            foreach (glob($directory . '/*/' . self::FILE) ?: [] as $file) {
+            $files = glob($directory . '/*/' . self::FILE);
+        foreach ($files === false ? [] : $files as $file) {
                 $names[basename(dirname($file))] = true;
             }
         }

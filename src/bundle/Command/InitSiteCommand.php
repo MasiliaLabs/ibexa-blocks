@@ -75,7 +75,7 @@ final class InitSiteCommand extends Command
             $layout = $step['what'] === 'layout' ? $step['remoteId'] : $layout;
             $root = $step['what'] === 'home page' ? $step['locationId'] : $root;
         }
-        if (!$input->getOption('dry-run')) {
+        if ($input->getOption('dry-run') !== true) {
             $io->section('Left to do');
             $io->listing([
                 'Declare the site in masilia/ibexa-sites (admin > Sites): root location ' . ($root ?? '?') . ' (the home page), layout "' . ($layout ?? '?') . '", design = your theme, then activate it.',

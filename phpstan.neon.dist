@@ -1,56 +1,74 @@
+includes:
+    - vendor/masilia/ibexa-dev-tools/config/phpstan.neon
+
 parameters:
-    level: 5
     paths:
         - src
     reportUnmatchedIgnoredErrors: true
     ignoreErrors:
-        # `$x?->y ?? default`: the `??` already covers a null, the `?->` only says so out loud.
-        - identifier: nullsafe.neverNull
-
-        # A field renderer is chosen by the type of the field (#[AsFieldRenderer]), so the value it gets is of that type's class; the
-        # contract of Content::getFieldValue() only says Value.
+        # The value of a field type keeps what it holds in properties (or reads them through __get()) that the base class of the values
+        # does not declare, and a field that a content does not have answers null although its return type says otherwise: the renderers
+        # read each value as the type of its field says (and the tests give them values that read the same way).
         -
-            message: '#^Access to an undefined property Ibexa\\Contracts\\Core\\FieldType\\Value::\$#'
-            path: src/bundle/Content/Renderer
+            identifier: property.notFound
+            path: src/bundle/Content/Renderer/*
+            reportUnmatched: false
         -
-            message: '#^Call to an undefined method Ibexa\\Contracts\\Core\\FieldType\\Value::getRows\(\)#'
+            identifier: property.dynamicName
+            path: src/bundle/Content/Renderer/ScalarRenderer.php
+            reportUnmatched: false
+        -
+            identifier: method.notFound
             path: src/bundle/Content/Renderer/MatrixRenderer.php
-
-        # Optional packages (composer suggest): not installed when the package is analysed alone.
+            reportUnmatched: false
+        -
+            identifier: nullsafe.neverNull
+            path: src/bundle/Content/Renderer/*
+            reportUnmatched: false
+        -
+            identifier: property.nonObject
+            path: src/bundle/Content/Renderer/*
+            reportUnmatched: false
+        # Packages that this one works with when they are installed, and that are not required: their classes are not there to analyse.
         -
             identifier: class.notFound
             paths:
-                - src/bundle/Content/Renderer/RichtextRenderer.php
-                - src/bundle/Site/IbexaCacheTagger.php
                 - src/bundle/Site/NovactiveMenuProvider.php
                 - src/bundle/Site/ToolboxAdminMetaProvider.php
-
-        # gregwar/captcha-bundle is a suggestion: CaptchaType is only used when class_exists() says it is there. (With the oldest Symfony the
-        # signature of add() is not the one that complains, hence reportUnmatched: false for this one.)
+            reportUnmatched: false
+        # Siteaccess providers, a function of Twig and the views of Ibexa: what Ibexa marks @internal and that this package has to read,
+        # and a view provider that answers for a content that a view may not have (its documented type says it always has one).
+        -
+            identifier: parameter.internalInterface
+            path: src/bundle/Site/SettingsReport.php
+        -
+            identifier: property.internalInterface
+            path: src/bundle/Site/SettingsReport.php
+        -
+            identifier: method.internalInterface
+            path: src/bundle/Site/SettingsReport.php
+        -
+            identifier: method.internal
+            path: src/bundle/Templating/BlocksRuntime.php
+        -
+            identifier: identical.alwaysFalse
+            path: src/bundle/View/*
+            reportUnmatched: false
+        -
+            identifier: method.childReturnType
+            path: src/bundle/View/*
+            reportUnmatched: false
+        # Doctrine gives the identifier of an entity: by reflection.
+        -
+            identifier: property.unusedType
+            path: src/bundle/Entity/Subscriber.php
+        # An ArrayAccess gets any offset at run time (a template can give a number); the type of the parameter says string only in the doc.
+        -
+            identifier: function.alreadyNarrowedType
+            path: src/bundle/Content/ContentFields.php
+            reportUnmatched: false
+        # The captcha is the one of gregwar/captcha-bundle, which is suggested and not required: it is only used when the class exists.
         -
             identifier: argument.type
             path: src/bundle/Form/MatrixFormBuilder.php
             reportUnmatched: false
-
-        # Ibexa documents the dates of a content as never null, but ContentDomainMapper gives null for one that was never published (the
-        # preview of a first draft): the return type stays nullable.
-        -
-            identifier: return.unusedType
-            path: src/bundle/Content/RenderableContent.php
-
-        # The ORM sets the id, the code only reads it.
-        -
-            identifier: property.unusedType
-            path: src/bundle/Entity/Subscriber.php
-
-        # Ibexa types the content of a view as never null; the check stays for a view built without one.
-        -
-            identifier: identical.alwaysFalse
-            paths:
-                - src/bundle/View/BlockViewProvider.php
-                - src/bundle/View/BlocksFolderViewProvider.php
-
-        # offsetExists()/offsetGet() take mixed, the check is the point.
-        -
-            identifier: function.alreadyNarrowedType
-            path: src/bundle/Content/ContentFields.php

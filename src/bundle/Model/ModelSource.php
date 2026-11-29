@@ -67,7 +67,8 @@ final readonly class ModelSource
      */
     private function read(string $directory): array
     {
-        $files = glob($directory . '/*.yaml') ?: [];
+        $files = glob($directory . '/*.yaml');
+        $files = $files === false ? [] : $files;
         sort($files);
         $types = [];
         $seen = [];

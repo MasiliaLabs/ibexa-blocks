@@ -36,7 +36,7 @@ final readonly class BlocksFolderViewProvider implements ViewProvider
         if ($content === null || $content->getContentType()->identifier !== $this->conventions()->folderType) {
             return null;
         }
-        if (!BlocksFolder::isRemoteId((string) $content->contentInfo->remoteId) && !$this->namedLikeOneUnderAPage($view, (string) $content->getName())) {
+        if (!BlocksFolder::isRemoteId($content->contentInfo->remoteId) && !$this->namedLikeOneUnderAPage($view, $content->getName() ?? '')) {
             return null;
         }
 
@@ -53,7 +53,7 @@ final readonly class BlocksFolderViewProvider implements ViewProvider
             return false;
         }
         try {
-            $parent = $this->repository->getLocationService()->loadLocation((int) $location->parentLocationId);
+            $parent = $this->repository->getLocationService()->loadLocation($location->parentLocationId);
 
             return in_array($parent->getContentInfo()->getContentType()->identifier, [$this->conventions()->pageType, $this->conventions()->homeType], true);
         } catch (\Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException|\Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException) {

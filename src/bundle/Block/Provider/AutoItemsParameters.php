@@ -32,13 +32,13 @@ final readonly class AutoItemsParameters implements BlockViewParameters
         $settings = $this->provider->autoItems();
         $conventions = $this->provider->conventions();
         $itemsField = $conventions->itemsFieldByType === [] ? $conventions->itemsField : $conventions->itemsFieldFor($block->type());
-        if (!empty($fields[$itemsField])) {
+        if (isset($fields[$itemsField]) && $fields[$itemsField] !== [] && $fields[$itemsField] !== '') {
             return [];
         }
 
         $source = array_values((array) ($fields[$settings['source_field']] ?? []))[0] ?? null;
         $type = array_values((array) ($fields[$settings['type_field']] ?? []))[0] ?? null;
-        if ($source !== $settings['source_value'] || empty($type)) {
+        if ($source !== $settings['source_value'] || in_array($type, [null, '', 0, '0', false], true)) {
             return [];
         }
 

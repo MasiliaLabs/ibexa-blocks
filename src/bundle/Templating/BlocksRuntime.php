@@ -39,7 +39,7 @@ final readonly class BlocksRuntime implements RuntimeExtensionInterface
     /** The in-context editing toolbar, when the toolbox is installed and someone is signed in; nothing otherwise. */
     public function toolbox(): string
     {
-        if (!$this->twig->getFunction('masilia_editorial_toolbox')) {
+        if ($this->twig->getFunction('masilia_editorial_toolbox') === null) {
             return '';
         }
 

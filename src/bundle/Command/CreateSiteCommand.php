@@ -53,7 +53,7 @@ final class CreateSiteCommand extends Command
                 (string) $input->getArgument('name'),
                 $domain,
                 $design,
-                array_map('strval', (array) $input->getOption('language')),
+                array_values(array_map('strval', (array) $input->getOption('language'))),
                 $input->getOption('host') !== null ? (string) $input->getOption('host') : null,
                 $input->getOption('parent') !== null ? (int) $input->getOption('parent') : null,
                 $input->getOption('media-parent') !== null ? (int) $input->getOption('media-parent') : null,
@@ -82,15 +82,15 @@ final class CreateSiteCommand extends Command
                 $io->writeln(sprintf(' <comment>skipped</comment>      %-14s %s', $step['what'], $step['skipped']));
                 continue;
             }
-            $state = $step['exists'] ? 'exists ' : ($step['contentId'] === null ? 'would create' : '<info>created</info>');
+            $state = $step['exists'] === true ? 'exists ' : ($step['contentId'] === null ? 'would create' : '<info>created</info>');
             $io->writeln(sprintf(' %-12s %-14s %s%s', $state, $step['what'], $step['remoteId'], $step['locationId'] !== null ? ' (location ' . $step['locationId'] . ')' : ''));
         }
         if ($result['registry']) {
             $site = $result['site'];
-            $io->writeln(sprintf(' %-12s %-14s %s', $input->getOption('dry-run') ? 'would create' : '<info>draft</info>', 'site', $site?->identifier ?? ''));
+            $io->writeln(sprintf(' %-12s %-14s %s', $input->getOption('dry-run') === true ? 'would create' : '<info>draft</info>', 'site', $site->identifier ?? ''));
             $io->section('Left to do');
             $io->listing([
-                sprintf('Check it in the admin (Sites), then activate it: bin/console masilia:sites:set-status %s active (it serves the hosts).', $site?->identifier ?? '<id>'),
+                sprintf('Check it in the admin (Sites), then activate it: bin/console masilia:sites:set-status %s active (it serves the hosts).', $site->identifier ?? '<id>'),
                 'Make sure the design "' . $design . '" is in ibexa_design_engine.design_list, and that its theme is built (yarn encore dev).',
                 'Fill in the layout (logo, menus, footer) in the back office.',
             ]);

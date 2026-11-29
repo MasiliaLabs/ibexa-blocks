@@ -23,7 +23,8 @@ final class ContentFields implements \ArrayAccess, \IteratorAggregate, \Countabl
     private array $identifiers;
 
     /**
-     * @param \Closure(): Content $content Loads the content, which is only needed when a field is read
+     * @param \Closure(): Content $content     Loads the content, which is only needed when a field is read
+     * @param array<string>        $identifiers The identifiers of the fields of the content
      */
     public function __construct(
         private readonly \Closure $content,
@@ -83,7 +84,11 @@ final class ContentFields implements \ArrayAccess, \IteratorAggregate, \Countabl
         return $values;
     }
 
-    /** `content.fields.image('card')` in a template: the image at that variation (a closure field is called with the arguments). */
+    /**
+     * `content.fields.image('card')` in a template: the image at that variation (a closure field is called with the arguments).
+     *
+     * @param list<mixed> $arguments
+     */
     public function __call(string $name, array $arguments): mixed
     {
         $value = $this->get($name);

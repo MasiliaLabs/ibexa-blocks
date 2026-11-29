@@ -132,7 +132,7 @@ final readonly class SiteTreeInitializer
             throw new RuntimeException(sprintf('The %s was created without a location.', $type));
         }
 
-        return [(int) $content->contentInfo->id, (int) $locationId];
+        return [$content->contentInfo->id, $locationId];
     }
 
     /**
@@ -146,7 +146,7 @@ final readonly class SiteTreeInitializer
             return null;
         }
 
-        return [(int) $info->id, (int) $info->mainLocationId];
+        return [$info->id, $info->mainLocationId ?? 0];
     }
 
     private function richText(string $text): string
@@ -179,7 +179,9 @@ final readonly class SiteTreeInitializer
     private function configured(string $parameter): ?int
     {
         try {
-            return (int) $this->config->getParameter($parameter) ?: null;
+            $value = (int) $this->config->getParameter($parameter);
+
+            return $value === 0 ? null : $value;
         } catch (\Ibexa\Core\MVC\Exception\ParameterNotFoundException) {
             return null;
         }

@@ -41,7 +41,6 @@ final readonly class SiteCreator
         $slug = SiteTreeInitializer::slug($name);
         $languages = $languages === [] ? [null] : $languages;
         $contentLanguage = $languages[0];
-        $problems = [];
 
         // Run again on a site that is registered: the tree is checked (it creates nothing twice) and the site is left as it is.
         $existing = $this->registry?->find($slug . '_group');
@@ -116,7 +115,7 @@ final readonly class SiteCreator
         // The admin of the site: one siteaccess on its own host, in the languages of the site.
         $admins = [];
         if ($adminHost !== null && trim($adminHost) !== '') {
-            $admins[] = ['name' => 'admin_' . $slug, 'languages' => array_values(array_filter($languages)), 'host' => strtolower(trim($adminHost)), 'prefix' => null];
+            $admins[] = ['name' => 'admin_' . $slug, 'languages' => array_values(array_filter($languages, static fn (?string $language): bool => $language !== null && $language !== '')), 'host' => strtolower(trim($adminHost)), 'prefix' => null];
         }
 
         return ['identifier' => $slug . '_group', 'name' => $name, 'design' => $design, 'root' => $root, 'layout' => $layout, 'siteaccesses' => $siteaccesses, 'admins' => $admins];

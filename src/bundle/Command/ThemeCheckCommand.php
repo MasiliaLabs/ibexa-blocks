@@ -8,7 +8,7 @@ use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
-use Ibexa\Core\Repository\Values\User\UserReference;
+use Ibexa\Contracts\Core\Repository\UserService;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeChecker;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\IbexaBlocks\Conventions;
@@ -37,6 +37,7 @@ final class ThemeCheckCommand extends Command
         private readonly string $projectDir,
         #[Autowire('%ibexa.design.list%')]
         private readonly array $designs,
+        private readonly UserService $users,
     ) {
         parent::__construct();
     }
@@ -52,7 +53,7 @@ final class ThemeCheckCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        $this->permissions->setCurrentUserReference(new UserReference((int) $input->getOption('user')));
+        $this->permissions->setCurrentUserReference($this->users->loadUser((int) $input->getOption('user')));
 
         $designs = $input->getArgument('design') !== null ? [(string) $input->getArgument('design')] : array_values(array_diff(array_keys($this->designs), ['admin']));
         $blockTypes = [];
@@ -106,7 +107,7 @@ final class ThemeCheckCommand extends Command
         $io->newLine();
         $io->writeln(sprintf('%d error(s), %d notice(s).', $errors, $notices));
 
-        return $errors > 0 || ($input->getOption('strict') && $notices > 0) ? Command::FAILURE : Command::SUCCESS;
+        return $errors > 0 || ($input->getOption('strict') === true && $notices > 0) ? Command::FAILURE : Command::SUCCESS;
     }
 
     /**

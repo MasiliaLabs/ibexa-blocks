@@ -37,9 +37,7 @@ final readonly class ThemeManifest
 
     /**
      * @param array<string, array<string, ViewDefinition>> $views View type => content type => definition
-     */
-    /**
-     * @param list<string> $fonts Stylesheets of web fonts the layout links: https URLs, or paths in public/
+     * @param list<string>                                 $fonts Stylesheets of web fonts the layout links: https URLs, or paths in public/
      */
     public function __construct(
         public string $name,

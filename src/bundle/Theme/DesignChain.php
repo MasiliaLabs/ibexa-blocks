@@ -30,6 +30,6 @@ final readonly class DesignChain
     {
         $design = (string) $this->config->getParameter('design');
 
-        return array_values(array_unique([$design, ...(array) ($this->designs[$design] ?? [])]));
+        return array_values(array_unique([$design, ...($this->designs[$design] ?? [])]));
     }
 }

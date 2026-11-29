@@ -61,7 +61,7 @@ final class ThemesCommand extends Command
             }
         }
 
-        if ($input->getOption('json')) {
+        if ($input->getOption('json') === true) {
             $output->writeln((string) json_encode(['entries' => $entries, 'problems' => $problems], JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES));
 
             return $problems === [] ? Command::SUCCESS : Command::FAILURE;
@@ -77,8 +77,8 @@ final class ThemesCommand extends Command
         $rows = [];
         foreach ($this->themes->names() as $name) {
             $manifest = $this->themes->manifest($name);
-            $views = array_sum(array_map('count', $manifest?->views ?? []));
-            $rows[] = [$name, $views, $manifest?->assets?->entry ?? '-'];
+            $views = array_sum(array_map('count', $manifest->views ?? []));
+            $rows[] = [$name, $views, $manifest->assets->entry ?? '-'];
         }
         $io->section('Themes with a theme.yaml');
         $io->table(['Theme', 'Views', 'Assets entry'], $rows);

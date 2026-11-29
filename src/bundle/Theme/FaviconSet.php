@@ -47,6 +47,8 @@ final readonly class FaviconSet
     {
         $path = $this->publicDir . '/' . trim($directory, '/');
 
-        return is_dir($path) ? array_values(array_diff(scandir($path) ?: [], ['.', '..'])) : [];
+        $names = is_dir($path) ? scandir($path) : false;
+
+        return $names === false ? [] : array_values(array_diff($names, ['.', '..']));
     }
 }

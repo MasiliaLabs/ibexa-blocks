@@ -26,7 +26,7 @@ final class FieldRendererPass implements CompilerPassInterface
         $byType = [];
         foreach ($container->findTaggedServiceIds(MasiliaIbexaBlocksBundle::TAG_FIELD_RENDERER) as $id => $tags) {
             foreach ($tags as $attributes) {
-                foreach (array_filter(array_map('trim', explode(',', (string) ($attributes['types'] ?? '')))) as $type) {
+                foreach (array_filter(array_map('trim', explode(',', (string) ($attributes['types'] ?? ''))), static fn (string $type): bool => $type !== '') as $type) {
                     if (isset($byType[$type]) && (string) $byType[$type] !== $id) {
                         throw new \LogicException(sprintf('The field type "%s" has two renderers: "%s" and "%s".', $type, $byType[$type], $id));
                     }

@@ -34,7 +34,7 @@ final readonly class MatrixFormBuilder
     }
 
     /**
-     * @param list<array{label: string, type?: string, isRequired?: bool, values?: string}> $rows
+     * @param list<array<string, mixed>> $rows as the matrix field gives them: the cells are checked and converted below
      * @param array<string, mixed>                                                       $options Options of the form itself
      */
     public function build(array $rows, array $options = [], bool $captcha = false): FormInterface
@@ -121,11 +121,14 @@ final readonly class MatrixFormBuilder
         return array_combine($choices, $choices);
     }
 
-    /** @param array<string, mixed> $row @return list<object> */
+    /**
+     * @param array<string, mixed> $row
+     * @return list<object>
+     */
     private function constraints(array $row): array
     {
         $constraints = [];
-        if ($row['isRequired']) {
+        if ($row['isRequired'] === true) {
             $constraints[] = new NotBlank(message: sprintf('Please enter your %s', strtolower((string) $row['label'])));
         }
         if ($row['type'] === 'email') {
@@ -153,7 +156,7 @@ final readonly class MatrixFormBuilder
             'attr' => ['class' => 'form-control', 'placeholder' => $row['label']],
             'label_attr' => ['class' => 'form-label'],
         ];
-        if (!empty($row['placeholder'])) {
+        if (isset($row['placeholder']) && $row['placeholder'] !== '' && $row['placeholder'] !== '0') {
             $options['attr']['placeholder'] = $row['placeholder'];
         }
 
