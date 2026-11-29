@@ -19,7 +19,11 @@ use Symfony\Component\Routing\Attribute\Route;
 use Throwable;
 use Twig\Environment;
 
-/** The newsletter: the endpoint the subscribe forms of the themes post to, and the pages of the links of the mails. */
+/**
+ * The newsletter: the endpoint the subscribe forms of the themes post to, and the pages of the links of the mails.
+ *
+ * @internal
+ */
 final readonly class SubscriptionController
 {
     public function __construct(

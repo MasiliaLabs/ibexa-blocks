@@ -21,6 +21,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:theme:check', description: 'Check the themes of a design: every block type shown, templates and asset sources there, layouts, dead files.')]
 final class ThemeCheckCommand extends Command
 {

@@ -8,6 +8,8 @@ namespace Masilia\IbexaBlocks\Content;
  * The folder that holds the blocks of a page, a child of that page: "<name of the page> Blocks" (the suffix is a setting).
  * Its remote id is the one of the page and "_blocks": the folder is found by it, so renaming the page changes nothing. The
  * three packages that make or find it (blocks, craft, toolbox) agree on these rules through this class.
+ *
+ * @internal
  */
 final class BlocksFolder
 {

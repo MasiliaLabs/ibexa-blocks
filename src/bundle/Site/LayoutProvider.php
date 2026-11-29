@@ -15,6 +15,8 @@ use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 /**
  * The content that holds the layout of the current site (its logo, the text of the footer…), found by the remote id that the
  * layout_remote_id setting gives for the siteaccess.
+ *
+ * @internal
  */
 final class LayoutProvider
 {

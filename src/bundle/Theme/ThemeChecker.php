@@ -15,6 +15,8 @@ use RecursiveIteratorIterator;
  * What is wrong, or only worth knowing, about the themes of a design: a block type no theme shows, a template a manifest names
  * that is not there or that the convention finds anyway, assets with no source, a layout that copies the base one, files no one refers to. It reads the files of the
  * themes and the manifests; it changes nothing.
+ *
+ * @internal
  */
 final readonly class ThemeChecker
 {

@@ -11,7 +11,11 @@ use Ibexa\Contracts\Core\Repository\Repository;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Conventions;
 
-/** Compares the definitions with the repository and says what is left to create. Reads only. */
+/**
+ * Compares the definitions with the repository and says what is left to create. Reads only.
+ *
+ * @internal
+ */
 final readonly class ModelPlanner
 {
     public function __construct(

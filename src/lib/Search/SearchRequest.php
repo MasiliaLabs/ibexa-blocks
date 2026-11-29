@@ -7,6 +7,8 @@ namespace Masilia\IbexaBlocks\Search;
 /**
  * What a visitor asked the search for, checked against what the site allows: only the content types it lets be searched, a
  * page size within bounds, a sort it knows. Whatever else the request said is dropped, not trusted.
+ *
+ * @internal
  */
 final readonly class SearchRequest
 {

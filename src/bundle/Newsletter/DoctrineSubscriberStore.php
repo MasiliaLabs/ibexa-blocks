@@ -7,6 +7,7 @@ namespace Masilia\Bundle\IbexaBlocks\Newsletter;
 use Doctrine\ORM\EntityManagerInterface;
 use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
 
+/** @internal */
 final readonly class DoctrineSubscriberStore implements SubscriberStore
 {
     public function __construct(private EntityManagerInterface $em)

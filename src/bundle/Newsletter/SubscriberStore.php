@@ -6,7 +6,11 @@ namespace Masilia\Bundle\IbexaBlocks\Newsletter;
 
 use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
 
-/** Where the subscribers are kept. */
+/**
+ * Where the subscribers are kept.
+ *
+ * @internal
+ */
 interface SubscriberStore
 {
     /** The subscriber of a list: the same address may be subscribed to the lists of several sites. */

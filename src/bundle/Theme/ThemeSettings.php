@@ -11,6 +11,8 @@ use Masilia\IbexaBlocks\Theme\ThemeFavicons;
 /**
  * What the themes of the current design say about the layout: the first theme of the chain that says each thing wins, as for the
  * templates, so a theme that changes only its fonts says only that.
+ *
+ * @internal
  */
 final readonly class ThemeSettings
 {

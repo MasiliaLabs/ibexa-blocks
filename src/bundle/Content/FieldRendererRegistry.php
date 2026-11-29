@@ -16,6 +16,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * Finds the renderer of a field by the type of the field and has it render the value. A type nobody renders is an error
  * (so that it is found when a page is built), or a log and null when the project prefers a page that shows less to a page
  * that does not show.
+ *
+ * @internal
  */
 final readonly class FieldRendererRegistry
 {

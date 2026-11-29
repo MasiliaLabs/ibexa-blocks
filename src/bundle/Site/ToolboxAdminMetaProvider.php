@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Masilia\Contracts\EditorialToolbox\Meta\AdminMetaBuilderInterface;
 use Masilia\Contracts\IbexaBlocks\AdminMetaProvider;
 
-/** What the in-context editing toolbox needs about a content, for those who may edit it; nothing for everyone else. */
+/**
+ * What the in-context editing toolbox needs about a content, for those who may edit it; nothing for everyone else.
+ *
+ * @internal
+ */
 final readonly class ToolboxAdminMetaProvider implements AdminMetaProvider
 {
     public function __construct(

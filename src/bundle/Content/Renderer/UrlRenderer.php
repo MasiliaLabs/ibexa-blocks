@@ -10,7 +10,11 @@ use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Masilia\IbexaBlocks\Value\Link;
 
-/** A URL field as a link: `cta.uri`, `cta.name`. */
+/**
+ * A URL field as a link: `cta.uri`, `cta.name`.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_url'])]
 final class UrlRenderer implements FieldRenderer
 {

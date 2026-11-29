@@ -18,6 +18,8 @@ use Twig\Environment;
  * Mails the answers of a contact form to the recipients the form names, and a confirmation to the visitor when one answer is
  * an email address. The templates have the blocks "subject" and "body" and are the theme's. What the visitor sees afterwards
  * (the success or the error message of the form) is flashed as `email_success` / `email_error`.
+ *
+ * @internal
  */
 final readonly class ContactMailer
 {

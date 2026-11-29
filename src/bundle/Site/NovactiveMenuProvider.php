@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaBlocks\MenuProvider;
 use Novactive\EzMenuManager\Service\MenuBuilder;
 use Novactive\EzMenuManagerBundle\Entity\Menu;
 
-/** The menus of the Novactive menu manager: the menu of a type for the root of the site, as the menu manager builds it. */
+/**
+ * The menus of the Novactive menu manager: the menu of a type for the root of the site, as the menu manager builds it.
+ *
+ * @internal
+ */
 final readonly class NovactiveMenuProvider implements MenuProvider
 {
     public function __construct(

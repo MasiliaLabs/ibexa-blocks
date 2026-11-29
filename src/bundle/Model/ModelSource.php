@@ -13,6 +13,8 @@ use Symfony\Component\Yaml\Yaml;
  * Where the content types to install are: the socle of the package (layout, site, home page, page), and the
  * directories of definitions of the project (config/content_model, and those a package adds). The types are global to
  * the repository, not to a theme or a siteaccess: a theme only brings templates and assets.
+ *
+ * @internal
  */
 final readonly class ModelSource
 {

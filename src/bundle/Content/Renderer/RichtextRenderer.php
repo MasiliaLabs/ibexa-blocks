@@ -12,7 +12,11 @@ use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/** Rich text as HTML, the way the site's richtext output is configured (custom tags and styles included). Print it with |raw. */
+/**
+ * Rich text as HTML, the way the site's richtext output is configured (custom tags and styles included). Print it with |raw.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_richtext'])]
 final readonly class RichtextRenderer implements FieldRenderer
 {

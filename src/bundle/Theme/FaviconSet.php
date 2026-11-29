@@ -7,6 +7,8 @@ namespace Masilia\Bundle\IbexaBlocks\Theme;
 /**
  * The icon links of a folder of favicons. The folder is read from the disk, so a link is made only for a file that is there, under
  * the exact name it has (a file called Favicon.ico is not favicon.ico on a server that tells the two apart).
+ *
+ * @internal
  */
 final readonly class FaviconSet
 {

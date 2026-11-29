@@ -16,6 +16,8 @@ use Throwable;
  * Starts the content tree of a site: its container, its layout, its home page and a media folder. Each content has a
  * remote id made from the name of the site, so running it again creates nothing twice. Uses the repository of Ibexa
  * only: no AI needed.
+ *
+ * @internal
  */
 final readonly class SiteTreeInitializer
 {

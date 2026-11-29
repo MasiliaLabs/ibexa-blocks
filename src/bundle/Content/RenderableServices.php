@@ -9,7 +9,11 @@ use Masilia\Contracts\IbexaBlocks\BreadcrumbProvider;
 use Masilia\Contracts\IbexaBlocks\CacheTagger;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
 
-/** What a renderable content asks of the rest of the application when a template reads one of its parts. */
+/**
+ * What a renderable content asks of the rest of the application when a template reads one of its parts.
+ *
+ * @internal
+ */
 final readonly class RenderableServices
 {
     public function __construct(

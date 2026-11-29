@@ -6,7 +6,11 @@ namespace Masilia\Bundle\IbexaBlocks\Content;
 
 use RuntimeException;
 
-/** A field whose type no renderer handles: a template would silently get nothing. */
+/**
+ * A field whose type no renderer handles: a template would silently get nothing.
+ *
+ * @internal
+ */
 final class UnsupportedFieldType extends RuntimeException
 {
     public static function of(string $type, string $contentType, string $field): self

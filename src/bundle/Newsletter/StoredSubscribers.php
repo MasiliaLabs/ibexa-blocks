@@ -7,7 +7,11 @@ namespace Masilia\Bundle\IbexaBlocks\Newsletter;
 use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
 use Masilia\Contracts\IbexaBlocks\Subscribers;
 
-/** {@see Subscribers} read from the store of the newsletter. */
+/**
+ * {@see Subscribers} read from the store of the newsletter.
+ *
+ * @internal
+ */
 final readonly class StoredSubscribers implements Subscribers
 {
     public function __construct(private SubscriberStore $store)

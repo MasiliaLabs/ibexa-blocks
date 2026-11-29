@@ -26,6 +26,8 @@ use Masilia\IbexaBlocks\Search\SearchSettings;
  * Searches the contents of the current site and gives them as a template or a script needs them: the fields of each result
  * (images at the variation the settings name), its type, its link and its admin meta, with the paging. It searches the tree of the
  * site only, and only the content types the settings allow.
+ *
+ * @internal
  */
 final readonly class SearchService
 {

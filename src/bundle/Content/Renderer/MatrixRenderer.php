@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 
-/** A matrix as a list of rows, each row the cells by column identifier. */
+/**
+ * A matrix as a list of rows, each row the cells by column identifier.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_matrix'])]
 final class MatrixRenderer implements FieldRenderer
 {

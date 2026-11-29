@@ -18,6 +18,8 @@ use Symfony\Component\HttpFoundation\Request;
  * Why a condition: the routes of this package are loaded before Ibexa's (they must win on the front), and a route that matches on an
  * admin siteaccess hides the admin's own route of the same path (`/search`). A route that does not match lets the next one answer;
  * `siteaccess_group_whitelist` of the admin only answers 404 once the route has matched.
+ *
+ * @internal
  */
 final class SiteAccessGroupExpression implements ExpressionFunctionProviderInterface
 {

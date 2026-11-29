@@ -6,7 +6,11 @@ namespace Masilia\Bundle\IbexaBlocks\Search;
 
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 
-/** Lists contents of a type for a block that fills itself. */
+/**
+ * Lists contents of a type for a block that fills itself.
+ *
+ * @internal
+ */
 interface ContentLister
 {
     /**

@@ -8,7 +8,11 @@ use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
-/** A person who subscribed to the newsletter. Table `app_subscriber`, created by the migration of the bundle. */
+/**
+ * A person who subscribed to the newsletter. Table `app_subscriber`, created by the migration of the bundle.
+ *
+ * @internal
+ */
 #[ORM\Entity]
 #[ORM\Table(name: 'app_subscriber')]
 #[ORM\UniqueConstraint(name: 'UNIQ_SUBSCRIBER_EMAIL_LIST', columns: ['email', 'list_id'])]

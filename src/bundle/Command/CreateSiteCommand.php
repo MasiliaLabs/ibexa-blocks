@@ -15,6 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:site:create', description: 'Create a site from start to finish: its content tree (like site:init), then the site in the registry of masilia/ibexa-sites as a draft (or the siteaccess configuration to paste). Never activates it.')]
 final class CreateSiteCommand extends Command
 {

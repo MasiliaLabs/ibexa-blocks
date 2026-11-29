@@ -14,6 +14,8 @@ use Symfony\Component\Yaml\Yaml;
 /**
  * The themes of the project: a folder per theme, with a theme.yaml, in one of the directories that are searched (the
  * templates/themes of the project by default). A theme is read when it is first asked for, and once.
+ *
+ * @internal
  */
 final class ThemeRegistry
 {

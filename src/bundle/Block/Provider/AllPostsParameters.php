@@ -16,6 +16,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
  * of the search app that takes over in the browser (`search_config`). The block has the fields content_types, items_per_page,
  * default_sort and the enable_* / show_* switches; it is a block type of the project, named in
  * masilia_ibexa_blocks.blocks.lists.all_posts.types.
+ *
+ * @internal
  */
 final readonly class AllPostsParameters implements BlockViewParameters
 {

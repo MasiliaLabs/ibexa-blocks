@@ -10,7 +10,11 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentTypeGroup;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinitionCreateStruct;
 
-/** Writes a ModelPlan: creates the groups and the types, adds the missing fields, allows the blocks on the pages. */
+/**
+ * Writes a ModelPlan: creates the groups and the types, adds the missing fields, allows the blocks on the pages.
+ *
+ * @internal
+ */
 final readonly class ModelInstaller
 {
     private const array SORT_FIELDS = [

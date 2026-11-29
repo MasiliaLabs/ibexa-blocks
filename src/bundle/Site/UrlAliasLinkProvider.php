@@ -11,7 +11,11 @@ use Masilia\IbexaBlocks\Value\Link;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
-/** Links to a location by its URL alias, on the site the page is shown on. */
+/**
+ * Links to a location by its URL alias, on the site the page is shown on.
+ *
+ * @internal
+ */
 final readonly class UrlAliasLinkProvider implements LinkProvider
 {
     public function __construct(private RouterInterface $router)

@@ -13,6 +13,8 @@ use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 /**
  * Subscribing to the newsletter: a visitor gives an email address (and a name), gets a mail with a link, and is a subscriber
  * once the link is followed (double opt-in). The same link family unsubscribes.
+ *
+ * @internal
  */
 final readonly class Subscriptions
 {

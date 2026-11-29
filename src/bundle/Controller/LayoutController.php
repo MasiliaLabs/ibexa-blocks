@@ -20,6 +20,8 @@ use Twig\Environment;
  * site and not once per page. The theme says what they look like: layout/header.twig, layout/footer.twig and
  * layout/parts/notification.html.twig. They are given the layout content of the site (its fields as variables, `layout` and
  * `content`), the menus, and for the header the other languages of the page.
+ *
+ * @internal
  */
 final readonly class LayoutController
 {

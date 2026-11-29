@@ -14,6 +14,8 @@ use Masilia\IbexaBlocks\Block\ViewState;
  * A block with no items of its own and "auto" as its source fills itself with the latest contents of the chosen type (the grid or
  * the slider of the latest articles). The blocks it serves and the names of their fields are the settings
  * (masilia_ibexa_blocks.blocks.lists.auto_items).
+ *
+ * @internal
  */
 final readonly class AutoItemsParameters implements BlockViewParameters
 {

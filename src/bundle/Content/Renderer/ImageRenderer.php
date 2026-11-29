@@ -19,6 +19,8 @@ use Masilia\IbexaBlocks\Value\ImageSet;
 /**
  * An image: null when empty, else an ImageSet that gives the image at the variation a template asks for
  * (`image.at('card')`; `image.uri` is the original). An image asset is followed to the image of the asset.
+ *
+ * @internal
  */
 #[AsFieldRenderer(['ibexa_image', 'ibexa_imageasset'])]
 final readonly class ImageRenderer implements FieldRenderer

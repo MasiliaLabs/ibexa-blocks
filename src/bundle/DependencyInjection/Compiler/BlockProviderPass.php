@@ -11,7 +11,11 @@ use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Reference;
 
-/** Gives BlockProviders its providers (lazily) and the map of which content type each one serves. */
+/**
+ * Gives BlockProviders its providers (lazily) and the map of which content type each one serves.
+ *
+ * @internal
+ */
 final class BlockProviderPass implements CompilerPassInterface
 {
     public function process(ContainerBuilder $container): void

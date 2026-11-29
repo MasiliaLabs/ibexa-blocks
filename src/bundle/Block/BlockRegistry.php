@@ -27,6 +27,8 @@ use Twig\Loader\LoaderInterface;
  * What a type has no template for falls back to a template that serves for the rest: the page of blocks of the package for a
  * type that holds blocks, then "<folder>/_default.twig". A view the theme.yaml of a theme names (views:) wins over the
  * convention, which keeps themes that predate it, and the exception, working.
+ *
+ * @internal
  */
 final class BlockRegistry
 {

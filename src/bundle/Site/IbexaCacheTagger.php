@@ -7,7 +7,11 @@ namespace Masilia\Bundle\IbexaBlocks\Site;
 use Ibexa\HttpCache\Handler\TagHandler;
 use Masilia\Contracts\IbexaBlocks\CacheTagger;
 
-/** Tags the response with the contents and locations it was made from, so that Ibexa's HTTP cache purges it when they change. */
+/**
+ * Tags the response with the contents and locations it was made from, so that Ibexa's HTTP cache purges it when they change.
+ *
+ * @internal
+ */
 final readonly class IbexaCacheTagger implements CacheTagger
 {
     public function __construct(private TagHandler $handler)

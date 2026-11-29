@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Contracts\IbexaBlocks\BreadcrumbProvider;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
 
-/** The trail from the root of the site (the tree root of the siteaccess) down to a location. */
+/**
+ * The trail from the root of the site (the tree root of the siteaccess) down to a location.
+ *
+ * @internal
+ */
 final readonly class LocationBreadcrumbProvider implements BreadcrumbProvider
 {
     public function __construct(

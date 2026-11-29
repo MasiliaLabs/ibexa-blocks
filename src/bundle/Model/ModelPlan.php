@@ -7,6 +7,8 @@ namespace Masilia\Bundle\IbexaBlocks\Model;
 /**
  * What installing a set of definitions would do to the repository. Nothing here is ever a change or a removal of what
  * exists: a type is created, a missing field is added, a block is allowed on a page; the rest is only reported.
+ *
+ * @internal
  */
 final readonly class ModelPlan
 {

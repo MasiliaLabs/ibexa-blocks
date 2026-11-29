@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 
-/** A media (video, audio) as Ibexa's value, which a template reads for its file and player settings. */
+/**
+ * A media (video, audio) as Ibexa's value, which a template reads for its file and player settings.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_media'])]
 final class MediaRenderer implements FieldRenderer
 {

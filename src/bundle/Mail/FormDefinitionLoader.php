@@ -14,6 +14,8 @@ use Throwable;
 /**
  * Reads a form from its content. A content that is not one of the configured form types, is hidden, or cannot be read by the
  * visitor is "unknown form": a submission can only go where a form of the site says.
+ *
+ * @internal
  */
 final readonly class FormDefinitionLoader
 {

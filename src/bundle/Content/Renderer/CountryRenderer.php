@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 
-/** The name of the first country chosen. */
+/**
+ * The name of the first country chosen.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_country'])]
 final class CountryRenderer implements FieldRenderer
 {

@@ -20,6 +20,8 @@ use Symfony\Component\HttpFoundation\RequestStack;
  *
  * It answers the POST of the page the form is on: the response of a POST is not cached, and the confirmation flashed for
  * the notifications is seen by the visitor who sent the form and nobody else.
+ *
+ * @internal
  */
 final readonly class ContactFormParameters implements BlockViewParameters
 {

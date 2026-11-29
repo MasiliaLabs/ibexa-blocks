@@ -7,6 +7,8 @@ namespace Masilia\IbexaBlocks\Theme;
 /**
  * The front-end assets of a theme: where its sources are and the names of the entries that are built from them, which its
  * layout includes. The entry `<entry>.css` is built from `<directory>/scss/main.scss` and `<entry>.js` from `<directory>/js/main.js`.
+ *
+ * @internal
  */
 final readonly class ThemeAssets
 {
