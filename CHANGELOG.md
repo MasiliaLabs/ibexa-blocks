@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+### Added
+- `Masilia\Contracts\IbexaBlocks\SharedConventions`: how a site is built, for the site of the request, as a package that builds pages (an assistant, an importer) has to follow it. `SettingsProvider` implements it and the service is aliased: such a package no longer needs a class of this bundle.
+
 ### Changed
 - The code is formatted by PHP CS Fixer and refactored by Rector with the presets of `masilia/ibexa-dev-tools` (`@Symfony`, PHP 8.3, typed constants, attributes of Symfony), and the CI checks both. No behaviour changes.
 
