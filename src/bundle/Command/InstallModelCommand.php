@@ -43,7 +43,7 @@ final class InstallModelCommand extends Command
             $definitions = $input->getOption('no-socle') === true ? [] : $this->source->socle();
             array_push($definitions, ...$this->source->project());
             if ((array) $input->getOption('only') !== []) {
-                $only = array_map('strval', (array) $input->getOption('only'));
+                $only = array_map(strval(...), (array) $input->getOption('only'));
                 $definitions = array_values(array_filter($definitions, static fn ($d): bool => in_array($d->identifier, $only, true)));
             }
             $plan = $this->planner->plan($definitions, (bool) $input->getOption('allow-container'));
@@ -62,9 +62,9 @@ final class InstallModelCommand extends Command
                 'complete' => '<comment>complete</comment>',
                 default => 'ok       ',
             };
-            $io->writeln(sprintf(' %s type %s%s', $label, $item['type']->identifier, $item['action'] === 'complete' ? ' + ' . trim(($item['container'] ? 'container ' : '') . implode(', ', $item['add'])) : ''));
+            $io->writeln(sprintf(' %s type %s%s', $label, $item['type']->identifier, $item['action'] === 'complete' ? ' + '.trim(($item['container'] ? 'container ' : '').implode(', ', $item['add'])) : ''));
             foreach ($item['notes'] as $note) {
-                $io->writeln('            <comment>' . $note . '</comment>');
+                $io->writeln('            <comment>'.$note.'</comment>');
             }
         }
         foreach ($plan->selections as $selection) {

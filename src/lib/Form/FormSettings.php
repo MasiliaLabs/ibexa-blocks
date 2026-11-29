@@ -8,12 +8,12 @@ namespace Masilia\IbexaBlocks\Form;
 final readonly class FormSettings
 {
     /**
-     * @param list<string> $contentTypes     The content types of the forms that may be submitted: any other content is refused
-     * @param string       $recipientsField  The field of the form content that lists who receives the submissions
-     * @param string       $senderField      The field of the form content with the address the mail is sent from
-     * @param string       $titleField       The field with the title of the form (the subject of the mail)
-     * @param string|null  $fromAddress      The address used when the form has no valid sender of its own
-     * @param string       $template         The mail template, relative to the templates of the theme
+     * @param list<string> $contentTypes    The content types of the forms that may be submitted: any other content is refused
+     * @param string       $recipientsField The field of the form content that lists who receives the submissions
+     * @param string       $senderField     The field of the form content with the address the mail is sent from
+     * @param string       $titleField      The field with the title of the form (the subject of the mail)
+     * @param string|null  $fromAddress     The address used when the form has no valid sender of its own
+     * @param string       $template        The mail template, relative to the templates of the theme
      */
     public function __construct(
         public array $contentTypes = [],
@@ -35,7 +35,7 @@ final readonly class FormSettings
         $d = new self();
 
         return new self(
-            contentTypes: array_values(array_map('strval', (array) ($settings['content_types'] ?? []))),
+            contentTypes: array_values(array_map(strval(...), (array) ($settings['content_types'] ?? []))),
             recipientsField: (string) ($settings['recipients_field'] ?? $d->recipientsField),
             senderField: (string) ($settings['sender_field'] ?? $d->senderField),
             titleField: (string) ($settings['title_field'] ?? $d->titleField),

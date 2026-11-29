@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Command;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\PermissionResolver;
 use Ibexa\Contracts\Core\Repository\UserService;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeChecker;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\IbexaBlocks\Conventions;
@@ -33,9 +33,9 @@ final class ThemeCheckCommand extends Command
         private readonly PermissionResolver $permissions,
         private readonly SettingsProvider $provider,
         private readonly ThemeRegistry $registry,
-        #[Autowire('%kernel.project_dir%')]
+        #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
-        #[Autowire('%ibexa.design.list%')]
+        #[Autowire(param: 'ibexa.design.list')]
         private readonly array $designs,
         private readonly UserService $users,
     ) {
@@ -90,7 +90,7 @@ final class ThemeCheckCommand extends Command
             foreach ($issues as $issue) {
                 $error = $issue['level'] === ThemeChecker::ERROR;
                 $error ? ++$errors : ++$notices;
-                $io->writeln(sprintf(' %s %s%s', $error ? '<error> error </error>' : '<comment>notice</comment>', $issue['theme'] !== null ? '[' . $issue['theme'] . '] ' : '', $issue['message']));
+                $io->writeln(sprintf(' %s %s%s', $error ? '<error> error </error>' : '<comment>notice</comment>', $issue['theme'] !== null ? '['.$issue['theme'].'] ' : '', $issue['message']));
             }
         }
 
@@ -120,7 +120,7 @@ final class ThemeCheckCommand extends Command
      */
     private function unbuiltEntries(array $designs): array
     {
-        $file = $this->projectDir . '/public/build/entrypoints.json';
+        $file = $this->projectDir.'/public/build/entrypoints.json';
         if (!is_file($file)) {
             return [];
         }
@@ -134,7 +134,7 @@ final class ThemeCheckCommand extends Command
                     continue;
                 }
                 foreach (['css', 'js'] as $extension) {
-                    $entry = $assets->entry . '.' . $extension;
+                    $entry = $assets->entry.'.'.$extension;
                     if (!in_array($entry, $built, true) && !in_array($entry, $missing, true)) {
                         $missing[] = $entry;
                     }

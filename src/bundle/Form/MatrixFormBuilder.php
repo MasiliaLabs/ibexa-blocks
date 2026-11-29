@@ -34,8 +34,8 @@ final readonly class MatrixFormBuilder
     }
 
     /**
-     * @param list<array<string, mixed>> $rows as the matrix field gives them: the cells are checked and converted below
-     * @param array<string, mixed>                                                       $options Options of the form itself
+     * @param list<array<string, mixed>> $rows    as the matrix field gives them: the cells are checked and converted below
+     * @param array<string, mixed>       $options Options of the form itself
      */
     public function build(array $rows, array $options = [], bool $captcha = false): FormInterface
     {
@@ -123,6 +123,7 @@ final readonly class MatrixFormBuilder
 
     /**
      * @param array<string, mixed> $row
+     *
      * @return list<object>
      */
     private function constraints(array $row): array

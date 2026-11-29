@@ -4,8 +4,9 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Controller;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
+use JsonException;
 use Masilia\Bundle\IbexaBlocks\Search\SearchService;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Search\SearchRequest;
 use Masilia\IbexaBlocks\Search\SearchSettings;
 use Psr\Log\LoggerInterface;
@@ -14,6 +15,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
+use Throwable;
 use Twig\Environment;
 
 /**
@@ -44,7 +46,7 @@ final readonly class SearchController
 
         try {
             $result = $this->search->search(new SearchRequest($types, $term, page: $page, limit: $this->settings()->pageItems, sort: 'published_desc'));
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->logger->warning('Search failed: {message}', ['message' => $e->getMessage(), 'exception' => $e]);
             $result = ['posts' => [], 'total' => 0, 'total_pages' => 1];
         }
@@ -123,9 +125,9 @@ final readonly class SearchController
             }
 
             return new JsonResponse(['success' => true, 'data' => $handle($data)]);
-        } catch (\JsonException) {
+        } catch (JsonException) {
             return new JsonResponse(['success' => false, 'error' => 'Invalid JSON data'], Response::HTTP_BAD_REQUEST);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             // What went wrong is logged, not told to the visitor.
             $this->logger->error('Search request failed: {message}', ['message' => $e->getMessage(), 'exception' => $e]);
 

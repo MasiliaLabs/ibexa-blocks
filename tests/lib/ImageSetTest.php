@@ -18,7 +18,7 @@ final class ImageSetTest extends TestCase
         return new ImageSet(function (string $variation): ?Image {
             $this->made[] = $variation;
 
-            return $variation === 'missing' ? null : new Image('/img/' . $variation . '.jpg', 'alt of ' . $variation, 'caption');
+            return $variation === 'missing' ? null : new Image('/img/'.$variation.'.jpg', 'alt of '.$variation, 'caption');
         });
     }
 

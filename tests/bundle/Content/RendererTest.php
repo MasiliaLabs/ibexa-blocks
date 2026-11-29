@@ -20,6 +20,7 @@ use Masilia\IbexaBlocks\Value\Link;
 use Masilia\IbexaBlocks\Value\Text;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 final class RendererTest extends TestCase
 {
@@ -77,8 +78,26 @@ final class RendererTest extends TestCase
 
     public function testAMatrixGivesItsRowsAsCellsByColumn(): void
     {
-        $row = static fn (array $cells): object => new class($cells) { public function __construct(private array $cells) {} public function getCells(): array { return $this->cells; } };
-        $matrix = new class([$row(['text' => 'A', 'url' => '/a']), $row(['text' => 'B', 'url' => '/b'])]) { public function __construct(private array $rows) {} public function getRows(): array { return $this->rows; } };
+        $row = static fn (array $cells): object => new readonly class($cells) {
+            public function __construct(private array $cells)
+            {
+            }
+
+            public function getCells(): array
+            {
+                return $this->cells;
+            }
+        };
+        $matrix = new readonly class([$row(['text' => 'A', 'url' => '/a']), $row(['text' => 'B', 'url' => '/b'])]) {
+            public function __construct(private array $rows)
+            {
+            }
+
+            public function getRows(): array
+            {
+                return $this->rows;
+            }
+        };
 
         self::assertSame([['text' => 'A', 'url' => '/a'], ['text' => 'B', 'url' => '/b']], $this->render(new MatrixRenderer(), 'ibexa_matrix', $matrix));
         self::assertSame([], $this->render(new MatrixRenderer(), 'ibexa_matrix', null));
@@ -106,11 +125,11 @@ final class RendererTest extends TestCase
     public function testEveryRendererDeclaresTheTypesItHandles(): void
     {
         $declared = [];
-        foreach (glob(__DIR__ . '/../../../src/bundle/Content/Renderer/*.php') as $file) {
-            $class = 'Masilia\\Bundle\\IbexaBlocks\\Content\\Renderer\\' . basename($file, '.php');
-            $attributes = (new \ReflectionClass($class))->getAttributes(AsFieldRenderer::class);
-            self::assertCount(1, $attributes, $class . ' must carry #[AsFieldRenderer]');
-            self::assertTrue(is_subclass_of($class, FieldRenderer::class), $class . ' must implement FieldRenderer');
+        foreach (glob(__DIR__.'/../../../src/bundle/Content/Renderer/*.php') as $file) {
+            $class = 'Masilia\\Bundle\\IbexaBlocks\\Content\\Renderer\\'.basename($file, '.php');
+            $attributes = (new ReflectionClass($class))->getAttributes(AsFieldRenderer::class);
+            self::assertCount(1, $attributes, $class.' must carry #[AsFieldRenderer]');
+            self::assertTrue(is_subclass_of($class, FieldRenderer::class), $class.' must implement FieldRenderer');
             foreach ($attributes[0]->newInstance()->types as $type) {
                 self::assertArrayNotHasKey($type, $declared, sprintf('%s is rendered by %s and %s', $type, $declared[$type] ?? '', $class));
                 $declared[$type] = $class;

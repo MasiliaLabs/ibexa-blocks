@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Newsletter;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Newsletter\NewsletterSettings;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;

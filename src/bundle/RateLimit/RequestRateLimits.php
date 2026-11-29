@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\RateLimit;
 
+use LogicException;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Psr\Cache\CacheItemPoolInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -26,19 +27,19 @@ final class RequestRateLimits
 
     private function factory(string $name): ?RateLimiterFactory
     {
-        $limit = $this->settings?->get('rate_limit.' . $name . '.limit');
-        $interval = $this->settings?->get('rate_limit.' . $name . '.interval');
+        $limit = $this->settings?->get('rate_limit.'.$name.'.limit');
+        $interval = $this->settings?->get('rate_limit.'.$name.'.interval');
         if ($limit === null || $interval === null) {
             return null;
         }
         if (!class_exists(RateLimiterFactory::class) || $this->cache === null) {
-            throw new \LogicException('masilia_ibexa_blocks rate_limit needs symfony/rate-limiter: composer require symfony/rate-limiter');
+            throw new LogicException('masilia_ibexa_blocks rate_limit needs symfony/rate-limiter: composer require symfony/rate-limiter');
         }
 
-        $key = $name . '|' . $limit . '|' . $interval;
+        $key = $name.'|'.$limit.'|'.$interval;
 
         return $this->built[$key] ??= new RateLimiterFactory(
-            ['id' => 'masilia_blocks_' . $name, 'policy' => 'sliding_window', 'limit' => (int) $limit, 'interval' => (string) $interval],
+            ['id' => 'masilia_blocks_'.$name, 'policy' => 'sliding_window', 'limit' => (int) $limit, 'interval' => (string) $interval],
             new CacheStorage($this->cache),
         );
     }

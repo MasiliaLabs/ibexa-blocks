@@ -21,9 +21,9 @@ final class ThemesCommand extends Command
      */
     public function __construct(
         private readonly ThemeRegistry $themes,
-        #[Autowire('%ibexa.design.list%')]
+        #[Autowire(param: 'ibexa.design.list')]
         private readonly array $designs,
-        #[Autowire('%kernel.project_dir%')]
+        #[Autowire(param: 'kernel.project_dir')]
         private readonly string $projectDir,
     ) {
         parent::__construct();
@@ -47,12 +47,12 @@ final class ThemesCommand extends Command
                 continue;
             }
             foreach (['css' => $assets->stylesheetSource(), 'js' => $assets->scriptSource()] as $extension => $source) {
-                $entry = $assets->entry . '.' . $extension;
+                $entry = $assets->entry.'.'.$extension;
                 if (isset($entries[$entry]) && $entries[$entry] !== $source) {
                     $problems[] = sprintf('The entry "%s" is built from %s by "%s" and from %s by "%s".', $entry, $entries[$entry], $owners[$entry], $source, $name);
                     continue;
                 }
-                if (!is_file($this->projectDir . '/' . $source)) {
+                if (!is_file($this->projectDir.'/'.$source)) {
                     $problems[] = sprintf('Theme "%s": %s does not exist.', $name, $source);
                     continue;
                 }
@@ -77,7 +77,7 @@ final class ThemesCommand extends Command
         $rows = [];
         foreach ($this->themes->names() as $name) {
             $manifest = $this->themes->manifest($name);
-            $views = array_sum(array_map('count', $manifest->views ?? []));
+            $views = array_sum(array_map(count(...), $manifest->views ?? []));
             $rows[] = [$name, $views, $manifest->assets->entry ?? '-'];
         }
         $io->section('Themes with a theme.yaml');

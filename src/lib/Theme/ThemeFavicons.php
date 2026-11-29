@@ -17,7 +17,7 @@ namespace Masilia\IbexaBlocks\Theme;
  */
 final readonly class ThemeFavicons
 {
-    private const LINK_KEYS = ['rel', 'href', 'sizes', 'type'];
+    private const array LINK_KEYS = ['rel', 'href', 'sizes', 'type'];
 
     /**
      * @param list<array{rel: string, href: string, sizes?: string, type?: string}>|null $links

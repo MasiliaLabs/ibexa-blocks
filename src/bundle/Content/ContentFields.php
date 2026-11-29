@@ -4,30 +4,36 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Content;
 
+use ArrayAccess;
+use Closure;
+use Countable;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use IteratorAggregate;
+use LogicException;
 use Masilia\IbexaBlocks\Value\ImageSet;
+use Traversable;
 
 /**
  * The fields of a content as a template reads them: `content.fields.title`, `content.fields.image('card')`.
  * A field is rendered the first time it is read, not before; `all()` renders them all for a block that wants them as variables.
  *
- * @implements \ArrayAccess<string, mixed>
- * @implements \IteratorAggregate<string, mixed>
+ * @implements ArrayAccess<string, mixed>
+ * @implements IteratorAggregate<string, mixed>
  */
-final class ContentFields implements \ArrayAccess, \IteratorAggregate, \Countable
+final class ContentFields implements ArrayAccess, IteratorAggregate, Countable
 {
     /** @var array<string, mixed> */
     private array $rendered = [];
 
     /** @var list<string> */
-    private array $identifiers;
+    private readonly array $identifiers;
 
     /**
-     * @param \Closure(): Content $content     Loads the content, which is only needed when a field is read
-     * @param array<string>        $identifiers The identifiers of the fields of the content
+     * @param Closure(): Content $content     Loads the content, which is only needed when a field is read
+     * @param array<string>      $identifiers The identifiers of the fields of the content
      */
     public function __construct(
-        private readonly \Closure $content,
+        private readonly Closure $content,
         private readonly FieldRendererRegistry $registry,
         array $identifiers,
     ) {
@@ -37,9 +43,9 @@ final class ContentFields implements \ArrayAccess, \IteratorAggregate, \Countabl
     /**
      * Builds the fields from the field definitions of a content type.
      *
-     * @param \Closure(): Content $content
+     * @param Closure(): Content $content
      */
-    public static function of(\Closure $content, FieldRendererRegistry $registry): self
+    public static function of(Closure $content, FieldRendererRegistry $registry): self
     {
         $identifiers = [];
         foreach ($content()->getContentType()->getFieldDefinitions() as $definition) {
@@ -76,7 +82,7 @@ final class ContentFields implements \ArrayAccess, \IteratorAggregate, \Countabl
             $value = $this->get($identifier);
             $values[$identifier] = match (true) {
                 $value instanceof ImageSet && isset($variations[$identifier]) => $value->at($variations[$identifier]),
-                $value instanceof \Closure => $value($variations[$identifier] ?? 'original'),
+                $value instanceof Closure => $value($variations[$identifier] ?? 'original'),
                 default => $value,
             };
         }
@@ -95,7 +101,7 @@ final class ContentFields implements \ArrayAccess, \IteratorAggregate, \Countabl
 
         return match (true) {
             $value instanceof ImageSet => $value->at(...$arguments),
-            $value instanceof \Closure => $value(...$arguments),
+            $value instanceof Closure => $value(...$arguments),
             default => null,
         };
     }
@@ -112,15 +118,15 @@ final class ContentFields implements \ArrayAccess, \IteratorAggregate, \Countabl
 
     public function offsetSet(mixed $offset, mixed $value): void
     {
-        throw new \LogicException('The fields of a content are read only.');
+        throw new LogicException('The fields of a content are read only.');
     }
 
     public function offsetUnset(mixed $offset): void
     {
-        throw new \LogicException('The fields of a content are read only.');
+        throw new LogicException('The fields of a content are read only.');
     }
 
-    public function getIterator(): \Traversable
+    public function getIterator(): Traversable
     {
         foreach ($this->identifiers as $identifier) {
             yield $identifier => $this->get($identifier);

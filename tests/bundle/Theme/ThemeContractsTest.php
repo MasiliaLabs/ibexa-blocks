@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\Bundle\Theme;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
+use FilesystemIterator;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
-use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Masilia\Bundle\IbexaBlocks\Newsletter\StoredSubscribers;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
+use Masilia\Bundle\IbexaBlocks\Newsletter\StoredSubscribers;
 use Masilia\Bundle\IbexaBlocks\Newsletter\SubscriberStore;
 use Masilia\Bundle\IbexaBlocks\Search\ContentLister;
 use Masilia\Bundle\IbexaBlocks\Search\ListedContents;
@@ -18,8 +18,10 @@ use Masilia\Bundle\IbexaBlocks\Theme\ThemeChecker;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeScaffold;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeShownBlocks;
-use Masilia\IbexaBlocks\Conventions;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /** What the assistant package reads from this one: themes, the views a design shows, the lists, the subscribers. */
 final class ThemeContractsTest extends TestCase
@@ -28,20 +30,20 @@ final class ThemeContractsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = sys_get_temp_dir() . '/blocks-contracts-' . bin2hex(random_bytes(4));
-        mkdir($this->project . '/templates/themes/standard/blocks', 0777, true);
-        mkdir($this->project . '/templates/themes/standard/cards', 0777, true);
-        mkdir($this->project . '/templates/themes/blog/cards', 0777, true);
-        file_put_contents($this->project . '/templates/themes/standard/theme.yaml', "assets: { entry: standard }\n");
-        file_put_contents($this->project . '/templates/themes/blog/theme.yaml', "assets: { entry: blog }\n");
+        $this->project = sys_get_temp_dir().'/blocks-contracts-'.bin2hex(random_bytes(4));
+        mkdir($this->project.'/templates/themes/standard/blocks', 0o777, true);
+        mkdir($this->project.'/templates/themes/standard/cards', 0o777, true);
+        mkdir($this->project.'/templates/themes/blog/cards', 0o777, true);
+        file_put_contents($this->project.'/templates/themes/standard/theme.yaml', "assets: { entry: standard }\n");
+        file_put_contents($this->project.'/templates/themes/blog/theme.yaml', "assets: { entry: blog }\n");
         foreach (['standard/blocks/hero', 'standard/blocks/cta', 'standard/cards/article', 'blog/cards/event'] as $file) {
-            file_put_contents($this->project . '/templates/themes/' . $file . '.twig', $file);
+            file_put_contents($this->project.'/templates/themes/'.$file.'.twig', $file);
         }
     }
 
     protected function tearDown(): void
     {
-        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->project, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->project, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($it as $file) {
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
@@ -50,7 +52,7 @@ final class ThemeContractsTest extends TestCase
 
     private function registry(): ThemeRegistry
     {
-        return new ThemeRegistry([$this->project . '/templates/themes']);
+        return new ThemeRegistry([$this->project.'/templates/themes']);
     }
 
     public function testADesignShowsTheContentTypesOfItsThemesInEachView(): void
@@ -115,8 +117,15 @@ final class ThemeContractsTest extends TestCase
     public function testAListPreviewGivesTheIdAndTheNameOfWhatTheListShows(): void
     {
         $item = new class {
-            public function id(): int { return 12; }
-            public function name(): string { return 'First article'; }
+            public function id(): int
+            {
+                return 12;
+            }
+
+            public function name(): string
+            {
+                return 'First article';
+            }
         };
         $lister = $this->createMock(ContentLister::class);
         $lister->method('of')->with('article', 3)->willReturn([$item]);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Mail;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
@@ -17,13 +16,16 @@ use Masilia\Contracts\IbexaBlocks\BreadcrumbProvider;
 use Masilia\Contracts\IbexaBlocks\CacheTagger;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
 use Masilia\IbexaBlocks\Form\FormSettings;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Throwable;
 
 final class FormDefinitionLoaderTest extends TestCase
 {
-    private function loader(\Throwable $failure, LoggerInterface $logger): FormDefinitionLoader
+    private function loader(Throwable $failure, LoggerInterface $logger): FormDefinitionLoader
     {
         $contents = $this->createStub(ContentService::class);
         $contents->method('loadContent')->willThrowException($failure);
@@ -48,6 +50,6 @@ final class FormDefinitionLoaderTest extends TestCase
             self::callback(static fn (array $context): bool => $context['id'] === 9 && $context['message'] === 'database gone'),
         );
 
-        self::assertNull($this->loader(new \RuntimeException('database gone'), $logger)->load(9));
+        self::assertNull($this->loader(new RuntimeException('database gone'), $logger)->load(9));
     }
 }

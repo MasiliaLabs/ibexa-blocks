@@ -4,9 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Theme;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
+use FilesystemIterator;
 use Masilia\Bundle\IbexaBlocks\Block\BlockRegistry;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Theme\InvalidThemeManifest;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 
 /**
  * What is wrong, or only worth knowing, about the themes of a design: a block type no theme shows, a template a manifest names
@@ -15,8 +18,8 @@ use Masilia\IbexaBlocks\Theme\InvalidThemeManifest;
  */
 final readonly class ThemeChecker
 {
-    public const ERROR = 'error';
-    public const NOTICE = 'notice';
+    public const string ERROR = 'error';
+    public const string NOTICE = 'notice';
 
     public function __construct(
         private ThemeRegistry $themes,
@@ -29,7 +32,7 @@ final readonly class ThemeChecker
     }
 
     /**
-     * @param list<string> $chain      The themes of the design, the first wins
+     * @param list<string> $chain        The themes of the design, the first wins
      * @param list<string> $blockTypes   The content types that are blocks (what "blocks" must show)
      * @param list<string> $contentTypes Every content type of the site: a template named after one is found by the convention
      *
@@ -87,13 +90,13 @@ final readonly class ThemeChecker
                 continue;
             }
             foreach ([$assets->stylesheetSource(), $assets->scriptSource()] as $source) {
-                if (!is_file($this->projectDir . '/' . $source)) {
+                if (!is_file($this->projectDir.'/'.$source)) {
                     $add(self::ERROR, $theme, sprintf('assets: %s does not exist, the entry "%s" cannot be built.', $source, $assets->entry));
                 }
             }
         }
         // Favicons: each icon of the site is a file of public/ under that exact name (checked once the assets were built).
-        if (is_dir($this->projectDir . '/public/build') && $this->settings !== null && $this->settings->get('favicons') !== null) {
+        if (is_dir($this->projectDir.'/public/build') && $this->settings !== null && $this->settings->get('favicons') !== null) {
             $site = \Masilia\IbexaBlocks\Theme\ThemeFavicons::fromValue('masilia_ibexa_blocks.favicons', $this->settings->get('favicons'));
             foreach ($this->faviconIssues($site->directory, $site->links) as $issue) {
                 $add($issue[0], '(site)', $issue[1]);
@@ -113,7 +116,7 @@ final readonly class ThemeChecker
         }
 
         // Files that nothing refers to: not named by a theme.yaml, not the template of a content type, not included by a template.
-        $mentions = $this->mentions($chain) . "\n" . implode("\n", $this->settings?->configuredTemplates() ?? []);
+        $mentions = $this->mentions($chain)."\n".implode("\n", $this->settings?->configuredTemplates() ?? []);
         foreach ($chain as $theme) {
             $dynamic = $this->dynamicFolders($theme);
             foreach (['blocks', 'cards', 'line', 'embed', 'full'] as $folder) {
@@ -137,7 +140,7 @@ final readonly class ThemeChecker
      */
     public function faviconIssuesOf(mixed $value): array
     {
-        if ($value === null || !is_dir($this->projectDir . '/public/build')) {
+        if ($value === null || !is_dir($this->projectDir.'/public/build')) {
             return [];
         }
         $site = \Masilia\IbexaBlocks\Theme\ThemeFavicons::fromValue('masilia_ibexa_blocks.favicons', $value);
@@ -153,7 +156,7 @@ final readonly class ThemeChecker
     private function faviconIssues(?string $directory, ?array $links): array
     {
         $issues = [];
-        $public = new FaviconSet($this->projectDir . '/public');
+        $public = new FaviconSet($this->projectDir.'/public');
         $spelled = static function (array $files, string $name): ?string {
             foreach ($files as $file) {
                 if (strcasecmp($file, $name) === 0) {
@@ -176,7 +179,7 @@ final readonly class ThemeChecker
                     continue;
                 }
                 $found = $spelled($files, $file);
-                $issues[] = $found !== null ? [self::ERROR, $mismatch($directory . '/' . $file, $found)] : [self::NOTICE, sprintf('favicons: %s/%s is not there, its link is left out.', $directory, $file)];
+                $issues[] = $found !== null ? [self::ERROR, $mismatch($directory.'/'.$file, $found)] : [self::NOTICE, sprintf('favicons: %s/%s is not there, its link is left out.', $directory, $file)];
             }
         }
         foreach ($links ?? [] as $link) {
@@ -228,11 +231,11 @@ final readonly class ThemeChecker
     {
         $folders = [];
         foreach ($this->themes->directories() as $directory) {
-            $root = rtrim($directory, '/') . '/' . $theme;
+            $root = rtrim($directory, '/').'/'.$theme;
             if (!is_dir($root)) {
                 continue;
             }
-            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
                 if ($file->isFile() && $file->getExtension() === 'twig' && preg_match_all('#[\'"](?:@ibexadesign/)?(blocks|cards|line|embed|full)/[\'"]\s*~#', (string) file_get_contents($file->getPathname()), $found) > 0) {
                     foreach ($found[1] as $folder) {
                         $folders[$folder] = true;
@@ -253,7 +256,7 @@ final readonly class ThemeChecker
         foreach ($this->themes->directories() as $directory) {
             $paths = glob(sprintf('%s/%s/%s/*.twig', rtrim($directory, '/'), $theme, $folder));
             foreach ($paths === false ? [] : $paths as $path) {
-                $found[] = $folder . '/' . basename($path);
+                $found[] = $folder.'/'.basename($path);
             }
         }
 
@@ -268,16 +271,16 @@ final readonly class ThemeChecker
         $roots = $this->referenceDirs;
         foreach ($chain as $theme) {
             foreach ($this->themes->directories() as $directory) {
-                $roots[] = rtrim($directory, '/') . '/' . $theme;
+                $roots[] = rtrim($directory, '/').'/'.$theme;
             }
         }
         foreach ($roots as $root) {
             if (!is_dir($root)) {
                 continue;
             }
-            foreach (new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS)) as $file) {
+            foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS)) as $file) {
                 if ($file->isFile() && in_array($file->getExtension(), ['twig', 'php', 'yaml'], true)) {
-                    $text .= "\n" . file_get_contents($file->getPathname());
+                    $text .= "\n".file_get_contents($file->getPathname());
                 }
             }
         }

@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Masilia\IbexaBlocks\Tests\bundle\RateLimit;
 
 use Masilia\Bundle\IbexaBlocks\RateLimit\RequestRateLimits;
-use PHPUnit\Framework\TestCase;
 use Masilia\IbexaBlocks\Tests\Support\TestSettings;
+use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
 use Symfony\Component\HttpFoundation\Request;
 

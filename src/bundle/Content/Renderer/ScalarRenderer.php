@@ -14,7 +14,7 @@ use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 final class ScalarRenderer implements FieldRenderer
 {
     /** The property of the Ibexa value, by field type. */
-    private const PROPERTY = [
+    private const array PROPERTY = [
         'ibexa_boolean' => 'bool',
         'ibexa_date' => 'date',
         'ibexa_email' => 'email',

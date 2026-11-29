@@ -18,8 +18,8 @@ use Symfony\Component\HttpKernel\Bundle\Bundle;
  */
 final class MasiliaIbexaBlocksBundle extends Bundle
 {
-    public const TAG_FIELD_RENDERER = 'masilia_blocks.field_renderer';
-    public const TAG_BLOCK_PARAMETERS = 'masilia_blocks.block_parameters';
+    public const string TAG_FIELD_RENDERER = 'masilia_blocks.field_renderer';
+    public const string TAG_BLOCK_PARAMETERS = 'masilia_blocks.block_parameters';
 
     public function build(ContainerBuilder $container): void
     {

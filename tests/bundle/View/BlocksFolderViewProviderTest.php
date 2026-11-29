@@ -4,18 +4,17 @@ declare(strict_types=1);
 
 namespace Masilia\Tests\IbexaBlocks\Bundle\View;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Repository;
+use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Core\MVC\Symfony\View\ContentView;
 use Ibexa\Core\Repository\Values\Content\Content;
-use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Core\Repository\Values\Content\Location;
 use Ibexa\Core\Repository\Values\Content\VersionInfo;
 use Ibexa\Core\Repository\Values\ContentType\ContentType;
 use Masilia\Bundle\IbexaBlocks\Controller\BlocksFolderController;
 use Masilia\Bundle\IbexaBlocks\View\BlocksFolderViewProvider;
-use Masilia\IbexaBlocks\Conventions;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 
 final class BlocksFolderViewProviderTest extends TestCase
@@ -25,7 +24,7 @@ final class BlocksFolderViewProviderTest extends TestCase
         $view = $this->provider()->getView($this->view('folder', 'acme_home_blocks', 'Whatever'));
 
         $this->assertNotNull($view);
-        $this->assertSame(BlocksFolderController::class . '::notFound', $view->getControllerReference()->controller);
+        $this->assertSame(BlocksFolderController::class.'::notFound', $view->getControllerReference()->controller);
     }
 
     public function testAFolderNamedLikeOneUnderAPageAnswers404(): void

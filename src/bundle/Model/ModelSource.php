@@ -22,7 +22,7 @@ final readonly class ModelSource
     public function __construct(
         #[Autowire(value: ['%kernel.project_dir%/config/content_model'])]
         private array $directories = [],
-        private string $socleDirectory = __DIR__ . '/../Resources/config/model',
+        private string $socleDirectory = __DIR__.'/../Resources/config/model',
         private ?SettingsProvider $settings = null,
     ) {
     }
@@ -67,7 +67,7 @@ final readonly class ModelSource
      */
     private function read(string $directory): array
     {
-        $files = glob($directory . '/*.yaml');
+        $files = glob($directory.'/*.yaml');
         $files = $files === false ? [] : $files;
         sort($files);
         $types = [];

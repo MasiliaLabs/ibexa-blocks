@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Block;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Theme\DesignChain;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\IbexaBlocks\Conventions;
@@ -31,13 +31,13 @@ use Twig\Loader\LoaderInterface;
 final class BlockRegistry
 {
     /** The content type that stands for every type no theme names: `*` ("any other content"). */
-    public const ANY = '*';
+    public const string ANY = '*';
 
     /** The template that shows the blocks of a page, for any type that has the blocks field. */
-    public const BLOCKS_PAGE = '@MasiliaIbexaBlocks/full/blocks_page.twig';
+    public const string BLOCKS_PAGE = '@MasiliaIbexaBlocks/full/blocks_page.twig';
 
     /** The templates of a view type, by folder, when it is not simply the name of the view type. */
-    private const FOLDERS = [
+    private const array FOLDERS = [
         'block_item' => ['cards'],
         'embed' => ['embed', 'line'],
     ];
@@ -91,7 +91,7 @@ final class BlockRegistry
         foreach ($this->design->themes() as $theme) {
             $definition = $this->themes->manifest($theme)?->view($viewType, $contentType);
             if ($definition !== null) {
-                return new ResolvedView($definition, '@ibexadesign/' . ltrim($definition->template, '/'), $theme);
+                return new ResolvedView($definition, '@ibexadesign/'.ltrim($definition->template, '/'), $theme);
             }
         }
 
@@ -105,8 +105,8 @@ final class BlockRegistry
         }
         foreach (self::FOLDERS[$viewType] ?? [$viewType] as $folder) {
             $relative = sprintf('%s/%s.twig', $folder, $name);
-            if ($this->loader->exists('@ibexadesign/' . $relative)) {
-                return new ResolvedView(new ViewDefinition($relative), '@ibexadesign/' . $relative, null);
+            if ($this->loader->exists('@ibexadesign/'.$relative)) {
+                return new ResolvedView(new ViewDefinition($relative), '@ibexadesign/'.$relative, null);
             }
         }
 

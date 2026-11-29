@@ -71,15 +71,15 @@ final class InitSiteCommand extends Command
                 continue;
             }
             $state = $step['exists'] ? 'exists ' : ($step['contentId'] === null ? 'would create' : '<info>created</info>');
-            $io->writeln(sprintf(' %-12s %-14s %s%s', $state, $step['what'], $step['remoteId'], $step['locationId'] !== null ? ' (location ' . $step['locationId'] . ')' : ''));
+            $io->writeln(sprintf(' %-12s %-14s %s%s', $state, $step['what'], $step['remoteId'], $step['locationId'] !== null ? ' (location '.$step['locationId'].')' : ''));
             $layout = $step['what'] === 'layout' ? $step['remoteId'] : $layout;
             $root = $step['what'] === 'home page' ? $step['locationId'] : $root;
         }
         if ($input->getOption('dry-run') !== true) {
             $io->section('Left to do');
             $io->listing([
-                'Declare the site in masilia/ibexa-sites (admin > Sites): root location ' . ($root ?? '?') . ' (the home page), layout "' . ($layout ?? '?') . '", design = your theme, then activate it.',
-                'Without ibexa-sites: set masilia_ibexa_blocks.system.<siteaccess group>.layout_remote_id: ' . ($layout ?? '?'),
+                'Declare the site in masilia/ibexa-sites (admin > Sites): root location '.($root ?? '?').' (the home page), layout "'.($layout ?? '?').'", design = your theme, then activate it.',
+                'Without ibexa-sites: set masilia_ibexa_blocks.system.<siteaccess group>.layout_remote_id: '.($layout ?? '?'),
                 'Fill in the layout (logo, menus, footer) in the back office.',
             ]);
         }

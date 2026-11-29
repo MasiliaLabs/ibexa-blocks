@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\Tests\IbexaBlocks\Bundle\Model;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\FieldTypeService;
 use Ibexa\Contracts\Core\Repository\Repository;
@@ -17,7 +16,7 @@ use Masilia\Bundle\IbexaBlocks\Model\InvalidModel;
 use Masilia\Bundle\IbexaBlocks\Model\ModelPlanner;
 use Masilia\Bundle\IbexaBlocks\Model\ModelSource;
 use Masilia\Bundle\IbexaBlocks\Model\TypeDefinition;
-use Masilia\IbexaBlocks\Conventions;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 
 final class ModelTest extends TestCase
@@ -41,6 +40,7 @@ final class ModelTest extends TestCase
         TypeDefinition::fromArray(['identifier' => 'a', 'group' => 'G', 'names' => ['eng-GB' => 'A'], 'colour' => 'red', 'fields' => []], 'a.yaml');
     }
 
+    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
     public function testAFieldNeedsAUniqueIdentifierAndAType(): void
     {
         $base = ['identifier' => 'a', 'group' => 'G', 'names' => ['eng-GB' => 'A']];
@@ -52,17 +52,16 @@ final class ModelTest extends TestCase
                 TypeDefinition::fromArray($base + ['fields' => $fields], 'a.yaml');
                 $this->fail('refused');
             } catch (InvalidModel) {
-                $this->addToAssertionCount(1);
             }
         }
     }
 
     public function testTheTypesOfTheProjectAreReadFromItsDirectories(): void
     {
-        $one = sys_get_temp_dir() . '/blocks-model-' . bin2hex(random_bytes(4));
-        mkdir($one, 0777, true);
-        file_put_contents($one . '/hero.yaml', "identifier: hero\ngroup: Blocks\nnames: {eng-GB: Hero}\nfields:\n  - {identifier: title, type: ibexa_string}\n");
-        $source = new ModelSource([$one, $one . '/missing']);
+        $one = sys_get_temp_dir().'/blocks-model-'.bin2hex(random_bytes(4));
+        mkdir($one, 0o777, true);
+        file_put_contents($one.'/hero.yaml', "identifier: hero\ngroup: Blocks\nnames: {eng-GB: Hero}\nfields:\n  - {identifier: title, type: ibexa_string}\n");
+        $source = new ModelSource([$one, $one.'/missing']);
 
         $this->assertSame(['hero'], array_map(static fn (TypeDefinition $t): string => $t->identifier, $source->project()));
         $this->assertSame([], (new ModelSource([]))->project());
@@ -172,7 +171,7 @@ final class ModelTest extends TestCase
         return TypeDefinition::fromArray([
             'identifier' => $identifier, 'group' => $group, 'names' => ['eng-GB' => $identifier], 'allowed_on' => $allowedOn,
             'fields' => array_map(static fn (string $f): array => ['identifier' => $f, 'type' => $types[$f] ?? 'ibexa_string'], $fields),
-        ], $identifier . '.yaml');
+        ], $identifier.'.yaml');
     }
 
     /** @param array<string, string> $fields @param array<string, mixed> $settings */
@@ -188,8 +187,8 @@ final class ModelTest extends TestCase
 
     /**
      * @param array<string, ContentType> $existing
-     * @param list<string>               $groups     The groups that exist
-     * @param list<string>               $fieldTypes The field types that are installed
+     * @param list<string>               $groups           The groups that exist
+     * @param list<string>               $fieldTypes       The field types that are installed
      * @param list<string>               $repositoryBlocks The types of the group of blocks in the repository
      */
     private function planner(array $existing, array $groups, array $fieldTypes, array $repositoryBlocks = []): ModelPlanner

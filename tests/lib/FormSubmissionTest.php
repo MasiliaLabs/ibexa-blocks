@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\lib;
 
+use InvalidArgumentException;
 use Masilia\IbexaBlocks\Form\FormSettings;
 use Masilia\IbexaBlocks\Form\FormSubmission;
 use Masilia\IbexaBlocks\Search\SearchRequest;
@@ -43,7 +44,7 @@ final class FormSubmissionTest extends TestCase
     #[DataProvider('invalid')]
     public function testAnInvalidSubmissionIsRefusedWithAMessageForTheVisitor(array $body, string $message): void
     {
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage($message);
 
         FormSubmission::fromArray($body, new FormSettings(maxFields: 2, maxLength: 10));

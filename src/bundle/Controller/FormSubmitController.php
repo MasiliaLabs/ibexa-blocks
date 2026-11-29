@@ -4,10 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Controller;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
+use InvalidArgumentException;
+use JsonException;
 use Masilia\Bundle\IbexaBlocks\Mail\FormDefinitionLoader;
 use Masilia\Bundle\IbexaBlocks\Mail\FormMailer;
 use Masilia\Bundle\IbexaBlocks\RateLimit\RequestRateLimits;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Form\FormSettings;
 use Masilia\IbexaBlocks\Form\FormSubmission;
 use Psr\Log\LoggerInterface;
@@ -15,6 +17,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Throwable;
 
 /**
  * Where the forms of a site are submitted. The body names the form (the id of its content) and carries the answers; who
@@ -41,9 +44,9 @@ final readonly class FormSubmitController
         try {
             $body = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
             $submission = FormSubmission::fromArray(is_array($body) ? $body : [], $this->settings());
-        } catch (\JsonException) {
+        } catch (JsonException) {
             return new JsonResponse(['success' => false, 'message' => 'Invalid request data'], Response::HTTP_BAD_REQUEST);
-        } catch (\InvalidArgumentException $e) {
+        } catch (InvalidArgumentException $e) {
             return new JsonResponse(['success' => false, 'message' => $e->getMessage()], Response::HTTP_BAD_REQUEST);
         }
 
@@ -54,7 +57,7 @@ final readonly class FormSubmitController
 
         try {
             $this->mailer->send($form, $submission);
-        } catch (\Throwable $e) {
+        } catch (Throwable $e) {
             $this->logger->error('Form submission failed: {message}', ['message' => $e->getMessage(), 'form' => $form->id, 'exception' => $e]);
 
             return new JsonResponse(['success' => false, 'message' => 'An error occurred while submitting the form. Please try again.'], Response::HTTP_INTERNAL_SERVER_ERROR);

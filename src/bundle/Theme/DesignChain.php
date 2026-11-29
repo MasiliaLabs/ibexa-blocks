@@ -18,7 +18,7 @@ final readonly class DesignChain
      */
     public function __construct(
         private ConfigResolverInterface $config,
-        #[Autowire('%ibexa.design.list%')]
+        #[Autowire(param: 'ibexa.design.list')]
         private array $designs,
     ) {
     }

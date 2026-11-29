@@ -22,9 +22,9 @@ use Symfony\Contracts\Service\ResetInterface;
  */
 final class SettingsProvider implements ResetInterface
 {
-    private const NAMESPACE = 'masilia_ibexa_blocks';
+    private const string NAMESPACE = 'masilia_ibexa_blocks';
 
-    public const FEATURED_TEMPLATE = 'blocks/latest_news.twig';
+    public const string FEATURED_TEMPLATE = 'blocks/latest_news.twig';
 
     /** @var array<string, array{0: bool, 1: mixed}> What the resolver said, for the request being served (see reset()) */
     private array $found = [];
@@ -47,7 +47,7 @@ final class SettingsProvider implements ResetInterface
      */
     private function lookup(string $name, string $namespace = self::NAMESPACE): array
     {
-        return $this->found[$namespace . ':' . $name] ??= $this->config->hasParameter($name, $namespace)
+        return $this->found[$namespace.':'.$name] ??= $this->config->hasParameter($name, $namespace)
             ? [true, $this->config->getParameter($name, $namespace)]
             : [false, null];
     }
@@ -61,16 +61,16 @@ final class SettingsProvider implements ResetInterface
     }
 
     /** The settings (dotted names) of the section "conventions", each one a leaf; the tables are leaves as a whole. */
-    public const CONVENTIONS = ['page_type', 'blocks_field', 'items_field', 'block_group', 'content_groups', 'items_field_by_type', 'home_type', 'site_type', 'blocks_folder_suffix', 'folder_type'];
+    public const array CONVENTIONS = ['page_type', 'blocks_field', 'items_field', 'block_group', 'content_groups', 'items_field_by_type', 'home_type', 'site_type', 'blocks_folder_suffix', 'folder_type'];
 
-    public const SEARCH = [
+    public const array SEARCH = [
         'allowed_content_types', 'default_content_types', 'default_sort', 'sorts', 'variations', 'facets', 'category_field', 'tags_field',
         'auto_item_sort_fields', 'auto_item_default_sort_field', 'page.content_types', 'page.items', 'page.popular_searches',
         'api.default_items', 'api.max_items', 'api.max_term_length', 'api.max_tags', 'api.suggestions_cache_ttl',
     ];
 
     /** The tables of the sections: a scope that says one replaces the one of the scope below. */
-    public const TABLES = ['conventions.items_field_by_type', 'search.sorts', 'search.variations', 'search.facets', 'search.auto_item_sort_fields'];
+    public const array TABLES = ['conventions.items_field_by_type', 'search.sorts', 'search.variations', 'search.facets', 'search.auto_item_sort_fields'];
 
     public function conventions(): Conventions
     {
@@ -93,7 +93,7 @@ final class SettingsProvider implements ResetInterface
     {
         $settings = [];
         foreach ($names as $name) {
-            [$found, $value] = $this->lookup($section . '.' . $name);
+            [$found, $value] = $this->lookup($section.'.'.$name);
             if (!$found) {
                 continue;
             }
@@ -113,7 +113,7 @@ final class SettingsProvider implements ResetInterface
         $d = new FormSettings();
 
         return new FormSettings(
-            contentTypes: array_values(array_map('strval', (array) $this->get('forms.content_types', $d->contentTypes))),
+            contentTypes: array_values(array_map(strval(...), (array) $this->get('forms.content_types', $d->contentTypes))),
             recipientsField: (string) $this->get('forms.recipients_field', $d->recipientsField),
             senderField: (string) $this->get('forms.sender_field', $d->senderField),
             titleField: (string) $this->get('forms.title_field', $d->titleField),
@@ -129,7 +129,7 @@ final class SettingsProvider implements ResetInterface
         $d = new ContactSettings();
 
         return new ContactSettings(
-            contentTypes: array_values(array_map('strval', (array) $this->get('forms.contact.content_types', $d->contentTypes))),
+            contentTypes: array_values(array_map(strval(...), (array) $this->get('forms.contact.content_types', $d->contentTypes))),
             fieldsField: (string) $this->get('forms.contact.fields_field', $d->fieldsField),
             recipientsField: (string) $this->get('forms.contact.recipients_field', $d->recipientsField),
             senderField: (string) $this->get('forms.contact.sender_field', $d->senderField),
@@ -156,8 +156,8 @@ final class SettingsProvider implements ResetInterface
 
         return new NewsletterSettings(
             fromAddress: $this->address('newsletter.from_address') ?? $this->address('forms.from_address'),
-            subject: self::newsletterText($name, $subject, $d->subject, $d->subject . ' — ' . $name),
-            listName: self::newsletterText($name, $listName, $d->listName, 'the ' . $name . ' newsletter'),
+            subject: self::newsletterText($name, $subject, $d->subject, $d->subject.' — '.$name),
+            listName: self::newsletterText($name, $listName, $d->listName, 'the '.$name.' newsletter'),
             confirmationTemplate: (string) $this->get('newsletter.confirmation_template', $d->confirmationTemplate),
             statusTemplate: (string) $this->get('newsletter.status_template', $d->statusTemplate),
             listId: (string) $this->get('newsletter.list_id', $d->listId),
@@ -191,7 +191,7 @@ final class SettingsProvider implements ResetInterface
     /** @return list<string> The block types of a list ("auto_items", "featured", "all_posts") that the current site turns on */
     public function listTypes(string $list): array
     {
-        return array_values(array_map('strval', (array) $this->get('blocks.lists.' . $list . '.types', [])));
+        return array_values(array_map(strval(...), (array) $this->get('blocks.lists.'.$list.'.types', [])));
     }
 
     /**
@@ -202,11 +202,11 @@ final class SettingsProvider implements ResetInterface
         $p = 'blocks.lists.auto_items.';
 
         return [
-            'source_field' => (string) $this->get($p . 'source_field', 'item_source'),
-            'source_value' => (string) $this->get($p . 'source_value', 'auto'),
-            'type_field' => (string) $this->get($p . 'type_field', 'item_type'),
-            'count_field' => (string) $this->get($p . 'count_field', 'items_count'),
-            'default_count' => max(1, (int) $this->get($p . 'default_count', 3)),
+            'source_field' => (string) $this->get($p.'source_field', 'item_source'),
+            'source_value' => (string) $this->get($p.'source_value', 'auto'),
+            'type_field' => (string) $this->get($p.'type_field', 'item_type'),
+            'count_field' => (string) $this->get($p.'count_field', 'items_count'),
+            'default_count' => max(1, (int) $this->get($p.'default_count', 3)),
         ];
     }
 
@@ -218,9 +218,9 @@ final class SettingsProvider implements ResetInterface
         $p = 'blocks.lists.featured.';
 
         return [
-            'field' => (string) $this->get($p . 'field', 'view_type'),
-            'value' => (string) $this->get($p . 'value', 'Featured'),
-            'template' => (string) $this->get($p . 'template', self::FEATURED_TEMPLATE),
+            'field' => (string) $this->get($p.'field', 'view_type'),
+            'value' => (string) $this->get($p.'value', 'Featured'),
+            'template' => (string) $this->get($p.'template', self::FEATURED_TEMPLATE),
         ];
     }
 
@@ -233,13 +233,13 @@ final class SettingsProvider implements ResetInterface
     /** @return list<string> The view types the bundle shows for the block types a theme names */
     public function viewTypes(): array
     {
-        return array_values(array_map('strval', (array) $this->get('blocks.view_types', ['blocks', 'block_item', 'line'])));
+        return array_values(array_map(strval(...), (array) $this->get('blocks.view_types', ['blocks', 'block_item', 'line'])));
     }
 
     /** @return list<string> Block types the project renders itself */
     public function handledByProject(): array
     {
-        return array_values(array_map('strval', (array) $this->get('blocks.handled_by_project', [])));
+        return array_values(array_map(strval(...), (array) $this->get('blocks.handled_by_project', [])));
     }
 
     public function flattenFields(): bool
@@ -254,7 +254,7 @@ final class SettingsProvider implements ResetInterface
      */
     public function themeDirectories(array $default): array
     {
-        return array_values(array_map('strval', (array) $this->get('themes.directories', $default)));
+        return array_values(array_map(strval(...), (array) $this->get('themes.directories', $default)));
     }
 
     /**
@@ -264,7 +264,7 @@ final class SettingsProvider implements ResetInterface
      */
     public function modelDirectories(array $always): array
     {
-        return array_values(array_unique([...$always, ...array_map('strval', (array) $this->get('model.directories', []))]));
+        return array_values(array_unique([...$always, ...array_map(strval(...), (array) $this->get('model.directories', []))]));
     }
 
     /** Whether the newsletter is on for the current site. */

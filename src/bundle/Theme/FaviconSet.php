@@ -11,7 +11,7 @@ namespace Masilia\Bundle\IbexaBlocks\Theme;
 final readonly class FaviconSet
 {
     /** File => the link it gets. The apple-touch-icon is the 192px Android icon, as the layout has always linked it. */
-    public const FILES = [
+    public const array FILES = [
         ['android-chrome-192x192.png', ['rel' => 'apple-touch-icon', 'sizes' => '180x180']],
         ['favicon-32x32.png', ['rel' => 'icon', 'type' => 'image/png', 'sizes' => '32x32']],
         ['favicon-16x16.png', ['rel' => 'icon', 'type' => 'image/png', 'sizes' => '16x16']],
@@ -35,7 +35,7 @@ final readonly class FaviconSet
         $links = [];
         foreach (self::FILES as [$file, $attributes]) {
             if (isset($present[$file])) {
-                $links[] = $attributes + ['href' => $directory . '/' . $file];
+                $links[] = $attributes + ['href' => $directory.'/'.$file];
             }
         }
 
@@ -45,7 +45,7 @@ final readonly class FaviconSet
     /** @return list<string> The names of the files of the folder, as the disk spells them (empty when it is not there) */
     public function files(string $directory): array
     {
-        $path = $this->publicDir . '/' . trim($directory, '/');
+        $path = $this->publicDir.'/'.trim($directory, '/');
 
         $names = is_dir($path) ? scandir($path) : false;
 

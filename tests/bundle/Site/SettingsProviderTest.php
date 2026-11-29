@@ -106,7 +106,7 @@ final class SettingsProviderTest extends TestCase
             {
                 ++$this->calls;
 
-                return 'Subject of ' . $this->site;
+                return 'Subject of '.$this->site;
             }
 
             public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool

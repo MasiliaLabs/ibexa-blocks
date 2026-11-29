@@ -45,9 +45,9 @@ final class Configuration extends SiteAccessAware\Configuration
         return $tree;
     }
 
-    private function limit(string $name, string $what): \Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition
+    private function limit(string $name, string $what): ArrayNodeDefinition
     {
-        $node = (new \Symfony\Component\Config\Definition\Builder\TreeBuilder($name))->getRootNode();
+        $node = (new TreeBuilder($name))->getRootNode();
         $node
             ->info(sprintf('%s: at most `limit` requests from one address in each `interval` ("10 minutes"); unset: not limited', $what))
             ->children()

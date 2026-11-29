@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Model;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\FieldTypeService;
 use Ibexa\Contracts\Core\Repository\Repository;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Conventions;
 
 /** Compares the definitions with the repository and says what is left to create. Reads only. */
@@ -126,7 +126,7 @@ final readonly class ModelPlanner
             return null;
         }
 
-        return $field === null ? null : array_values(array_map('strval', (array) ($field->getFieldSettings()['selectionContentTypes'] ?? [])));
+        return $field === null ? null : array_values(array_map(strval(...), (array) ($field->getFieldSettings()['selectionContentTypes'] ?? [])));
     }
 
     private function groupExists(string $identifier): bool

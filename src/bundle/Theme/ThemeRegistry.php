@@ -17,7 +17,7 @@ use Symfony\Component\Yaml\Yaml;
  */
 final class ThemeRegistry
 {
-    public const FILE = 'theme.yaml';
+    public const string FILE = 'theme.yaml';
 
     /** @var array<string, ThemeManifest|null> */
     private array $manifests = [];
@@ -42,7 +42,7 @@ final class ThemeRegistry
     public function manifest(string $theme): ?ThemeManifest
     {
         // Kept by the directories too: a worker serves sites that do not look in the same places.
-        $key = implode('|', $this->directories()) . '#' . $theme;
+        $key = implode('|', $this->directories()).'#'.$theme;
         if (!array_key_exists($key, $this->manifests)) {
             $this->manifests[$key] = $this->load($theme);
         }
@@ -57,8 +57,8 @@ final class ThemeRegistry
     {
         $names = [];
         foreach ($this->directories() as $directory) {
-            $files = glob($directory . '/*/' . self::FILE);
-        foreach ($files === false ? [] : $files as $file) {
+            $files = glob($directory.'/*/'.self::FILE);
+            foreach ($files === false ? [] : $files as $file) {
                 $names[basename(dirname($file))] = true;
             }
         }

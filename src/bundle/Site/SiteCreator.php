@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Site;
 
-use Masilia\Contracts\IbexaSites\Problem;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
 use Masilia\Contracts\IbexaSites\SiteInvalid;
@@ -19,7 +18,7 @@ use RuntimeException;
  */
 final readonly class SiteCreator
 {
-    private const SHORT_CODES = ['eng' => 'en', 'fre' => 'fr', 'ger' => 'de', 'ara' => 'ar', 'spa' => 'es', 'ita' => 'it', 'por' => 'pt', 'dut' => 'nl', 'rus' => 'ru', 'chi' => 'zh', 'jpn' => 'ja', 'pol' => 'pl', 'tur' => 'tr'];
+    private const array SHORT_CODES = ['eng' => 'en', 'fre' => 'fr', 'ger' => 'de', 'ara' => 'ar', 'spa' => 'es', 'ita' => 'it', 'por' => 'pt', 'dut' => 'nl', 'rus' => 'ru', 'chi' => 'zh', 'jpn' => 'ja', 'pol' => 'pl', 'tur' => 'tr'];
 
     /** @param SiteRegistry|null $registry Present when masilia/ibexa-sites is installed */
     public function __construct(
@@ -43,7 +42,7 @@ final readonly class SiteCreator
         $contentLanguage = $languages[0];
 
         // Run again on a site that is registered: the tree is checked (it creates nothing twice) and the site is left as it is.
-        $existing = $this->registry?->find($slug . '_group');
+        $existing = $this->registry?->find($slug.'_group');
 
         // Before writing any content: what the registry already refuses (design, hosts, languages).
         if ($this->registry !== null && $existing === null) {
@@ -109,16 +108,16 @@ final readonly class SiteCreator
         $siteaccesses = [];
         foreach ($languages as $i => $language) {
             $short = $language === null ? null : (self::SHORT_CODES[substr($language, 0, 3)] ?? strtolower(substr($language, 0, 2)));
-            $siteaccesses[] = ['name' => $i === 0 ? $slug : $slug . '_' . $short, 'languages' => $language === null ? [] : [$language], 'host' => $host, 'prefix' => $i === 0 ? null : $short];
+            $siteaccesses[] = ['name' => $i === 0 ? $slug : $slug.'_'.$short, 'languages' => $language === null ? [] : [$language], 'host' => $host, 'prefix' => $i === 0 ? null : $short];
         }
 
         // The admin of the site: one siteaccess on its own host, in the languages of the site.
         $admins = [];
         if ($adminHost !== null && trim($adminHost) !== '') {
-            $admins[] = ['name' => 'admin_' . $slug, 'languages' => array_values(array_filter($languages, static fn (?string $language): bool => $language !== null && $language !== '')), 'host' => strtolower(trim($adminHost)), 'prefix' => null];
+            $admins[] = ['name' => 'admin_'.$slug, 'languages' => array_values(array_filter($languages, static fn (?string $language): bool => $language !== null && $language !== '')), 'host' => strtolower(trim($adminHost)), 'prefix' => null];
         }
 
-        return ['identifier' => $slug . '_group', 'name' => $name, 'design' => $design, 'root' => $root, 'layout' => $layout, 'siteaccesses' => $siteaccesses, 'admins' => $admins];
+        return ['identifier' => $slug.'_group', 'name' => $name, 'design' => $design, 'root' => $root, 'layout' => $layout, 'siteaccesses' => $siteaccesses, 'admins' => $admins];
     }
 
     /** @param array{identifier: string, name: string, design: string, root: int, layout: ?string, siteaccesses: list<array{name: string, languages: list<string>, host: string, prefix: ?string}>, admins: list<array{name: string, languages: list<string>, host: string, prefix: ?string}>} $draft */
@@ -140,13 +139,13 @@ final readonly class SiteCreator
     private function config(array $draft): string
     {
         $names = array_column($draft['siteaccesses'], 'name');
-        $lines = ['ibexa:', '    siteaccess:', '        list: [' . implode(', ', $names) . ']', '        groups:', '            ' . $draft['identifier'] . ': [' . implode(', ', $names) . ']', '    system:', '        ' . $draft['identifier'] . ':', '            design: ' . $draft['design'], '            content: { tree_root: { location_id: ' . $draft['root'] . ' } }', '# Match each siteaccess to its host (and prefix):'];
+        $lines = ['ibexa:', '    siteaccess:', '        list: ['.implode(', ', $names).']', '        groups:', '            '.$draft['identifier'].': ['.implode(', ', $names).']', '    system:', '        '.$draft['identifier'].':', '            design: '.$draft['design'], '            content: { tree_root: { location_id: '.$draft['root'].' } }', '# Match each siteaccess to its host (and prefix):'];
         foreach ([...$draft['siteaccesses'], ...$draft['admins']] as $s) {
             $lines[] = sprintf('#   %s: %s/%s, languages: %s', $s['name'], $s['host'], $s['prefix'] ?? '', implode(', ', $s['languages']));
         }
-        $lines[] = '# masilia_ibexa_blocks.system.' . $draft['identifier'] . '.layout_remote_id: ' . ($draft['layout'] ?? '');
+        $lines[] = '# masilia_ibexa_blocks.system.'.$draft['identifier'].'.layout_remote_id: '.($draft['layout'] ?? '');
 
-        return implode("
-", $lines);
+        return implode('
+', $lines);
     }
 }

@@ -22,7 +22,7 @@ final readonly class ThemeShownBlocks implements ShownBlocks, ShownViews
     public function __construct(
         private ThemeRegistry $themes,
         private ConfigResolverInterface $config,
-        #[Autowire('%ibexa.design.list%')]
+        #[Autowire(param: 'ibexa.design.list')]
         private array $designs,
     ) {
     }
@@ -53,7 +53,7 @@ final readonly class ThemeShownBlocks implements ShownBlocks, ShownViews
             }
         }
         unset($types[BlockRegistry::ANY]);
-        $types = array_map('strval', array_keys($types));
+        $types = array_map(strval(...), array_keys($types));
         sort($types);
 
         return $types;

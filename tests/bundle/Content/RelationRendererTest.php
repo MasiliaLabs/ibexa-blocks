@@ -4,11 +4,10 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Content;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\ContentService;
-use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\FieldType\Relation\Value as RelationValue;
 use Ibexa\Core\FieldType\RelationList\Value as RelationListValue;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
@@ -20,23 +19,26 @@ use Masilia\Contracts\IbexaBlocks\AdminMetaProvider;
 use Masilia\Contracts\IbexaBlocks\BreadcrumbProvider;
 use Masilia\Contracts\IbexaBlocks\CacheTagger;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 use Symfony\Component\DependencyInjection\ServiceLocator;
+use Throwable;
 
 final class RelationRendererTest extends TestCase
 {
     use Fixtures;
 
     /**
-     * @param array<int, Content|\Throwable> $related What loading each related content gives
+     * @param array<int, Content|Throwable> $related What loading each related content gives
      */
     private function renderer(array $related, ?LoggerInterface $logger = null, array $summaryTypes = []): RelationRenderer
     {
         $contents = $this->createStub(ContentService::class);
         $contents->method('loadContent')->willReturnCallback(static function (int $id) use ($related): Content {
             $result = $related[$id];
-            if ($result instanceof \Throwable) {
+            if ($result instanceof Throwable) {
                 throw $result;
             }
 
@@ -89,7 +91,7 @@ final class RelationRendererTest extends TestCase
             self::stringContains('could not be loaded'),
             self::callback(static fn (array $context): bool => $context['id'] === 2 && $context['message'] === 'the database is gone'),
         );
-        $renderer = $this->renderer([1 => $this->content($this->type('hero', []), [], 1), 2 => new \RuntimeException('the database is gone')], $logger);
+        $renderer = $this->renderer([1 => $this->content($this->type('hero', []), [], 1), 2 => new RuntimeException('the database is gone')], $logger);
 
         self::assertCount(1, $this->render($renderer, new RelationListValue([1, 2])));
     }

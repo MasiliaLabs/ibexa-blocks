@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\View;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\Repository;
 use Ibexa\Core\MVC\Symfony\View\ContentView;
 use Ibexa\Core\MVC\Symfony\View\View;
 use Ibexa\Core\MVC\Symfony\View\ViewProvider;
 use Masilia\Bundle\IbexaBlocks\Controller\BlocksFolderController;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Content\BlocksFolder;
 use Masilia\IbexaBlocks\Conventions;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
@@ -41,7 +41,7 @@ final readonly class BlocksFolderViewProvider implements ViewProvider
         }
 
         $provided = new ContentView();
-        $provided->setControllerReference(new ControllerReference(BlocksFolderController::class . '::notFound'));
+        $provided->setControllerReference(new ControllerReference(BlocksFolderController::class.'::notFound'));
 
         return $provided;
     }

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Form;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 use Masilia\Bundle\IbexaBlocks\Form\ContactAddresses;
 use Masilia\Bundle\IbexaBlocks\Form\ContactFormParameters;
@@ -12,8 +11,11 @@ use Masilia\Bundle\IbexaBlocks\Form\MatrixFormBuilder;
 use Masilia\Bundle\IbexaBlocks\Mail\ContactMailer;
 use Masilia\IbexaBlocks\Block\ViewState;
 use Masilia\IbexaBlocks\Form\ContactSettings;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use ReflectionClass;
+use ReflectionProperty;
 use Symfony\Component\Form\Extension\Csrf\CsrfExtension;
 use Symfony\Component\Form\Extension\HttpFoundation\HttpFoundationExtension;
 use Symfony\Component\Form\Extension\Validator\ValidatorExtension;
@@ -39,7 +41,7 @@ final class ContactFormTest extends TestCase
     private bool $failing = false;
     private RequestStack $requests;
 
-    private const ROWS = [
+    private const array ROWS = [
         ['label' => 'Full Name', 'type' => 'text', 'is_required' => true, 'values' => ''],
         ['label' => 'E-mail', 'type' => 'email', 'is_required' => true, 'values' => ''],
         ['label' => 'Topic', 'type' => 'select', 'is_required' => false, 'values' => 'Press, Partnership'],
@@ -48,11 +50,26 @@ final class ContactFormTest extends TestCase
 
     private function provider(?Request $request): ContactFormParameters
     {
-        $tokens = new class() implements CsrfTokenManagerInterface {
-            public function getToken(string $tokenId): CsrfToken { return new CsrfToken($tokenId, 'good'); }
-            public function refreshToken(string $tokenId): CsrfToken { return new CsrfToken($tokenId, 'good'); }
-            public function removeToken(string $tokenId): ?string { return null; }
-            public function isTokenValid(CsrfToken $token): bool { return $token->getValue() === 'good'; }
+        $tokens = new class implements CsrfTokenManagerInterface {
+            public function getToken(string $tokenId): CsrfToken
+            {
+                return new CsrfToken($tokenId, 'good');
+            }
+
+            public function refreshToken(string $tokenId): CsrfToken
+            {
+                return new CsrfToken($tokenId, 'good');
+            }
+
+            public function removeToken(string $tokenId): ?string
+            {
+                return null;
+            }
+
+            public function isTokenValid(CsrfToken $token): bool
+            {
+                return $token->getValue() === 'good';
+            }
         };
         $factory = Forms::createFormFactoryBuilder()
             ->addExtension(new HttpFoundationExtension())
@@ -66,8 +83,10 @@ final class ContactFormTest extends TestCase
             $this->requests->push($request);
         }
 
-        $mailer = new class($this) implements MailerInterface {
-            public function __construct(private ContactFormTest $test) {}
+        $mailer = new readonly class($this) implements MailerInterface {
+            public function __construct(private ContactFormTest $test)
+            {
+            }
 
             public function send(RawMessage $message, ?\Symfony\Component\Mailer\Envelope $envelope = null): void
             {
@@ -104,10 +123,10 @@ final class ContactFormTest extends TestCase
 
     private function block(): RenderableContent
     {
-        $block = (new \ReflectionClass(RenderableContent::class))->newInstanceWithoutConstructor();
+        $block = (new ReflectionClass(RenderableContent::class))->newInstanceWithoutConstructor();
         $content = $this->createStub(\Ibexa\Contracts\Core\Repository\Values\Content\Content::class);
         $content->method('getContentType')->willReturn(new \Ibexa\Core\Repository\Values\ContentType\ContentType(['identifier' => 'form']));
-        (new \ReflectionProperty(RenderableContent::class, 'content'))->setValue($block, $content);
+        (new ReflectionProperty(RenderableContent::class, 'content'))->setValue($block, $content);
 
         return $block;
     }
@@ -122,7 +141,7 @@ final class ContactFormTest extends TestCase
         $parameters = $this->provider(Request::create('/contact'))->parameters($this->block(), $this->fields(), new ViewState('blocks'));
 
         self::assertSame(['contact_form'], array_keys($parameters));
-        self::assertSame(['full_name', 'e_mail', 'topic', 'message', 'send', '_token'], array_keys($parameters['contact_form']->children + ['_token' => 1]) );
+        self::assertSame(['full_name', 'e_mail', 'topic', 'message', 'send', '_token'], array_keys($parameters['contact_form']->children + ['_token' => 1]));
         self::assertSame([], $this->sent);
     }
 

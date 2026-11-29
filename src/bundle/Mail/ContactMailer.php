@@ -37,14 +37,14 @@ final readonly class ContactMailer
      */
     public function send(array $recipients, ?string $sender, array $fields, array $answers): void
     {
-        $recipients = array_values(array_filter(array_map('trim', $recipients), static fn (string $r): bool => $r !== ''));
+        $recipients = array_values(array_filter(array_map(trim(...), $recipients), static fn (string $r): bool => $r !== ''));
         $sender ??= $this->settings()->fromAddress;
         if ($recipients === [] || $sender === null) {
             return;
         }
 
         $parameters = $fields + ['form_data' => $answers, 'full_name' => self::contactName($answers)];
-        $template = $this->twig->load('@ibexadesign/' . ltrim($this->settings()->template, '/'));
+        $template = $this->twig->load('@ibexadesign/'.ltrim($this->settings()->template, '/'));
 
         $email = (new Email())
             ->from(new Address($sender))
@@ -56,7 +56,7 @@ final readonly class ContactMailer
         $confirmation = null;
         $visitor = self::visitorEmail($answers);
         if ($visitor !== null) {
-            $confirmationTemplate = $this->twig->load('@ibexadesign/' . ltrim($this->settings()->confirmationTemplate, '/'));
+            $confirmationTemplate = $this->twig->load('@ibexadesign/'.ltrim($this->settings()->confirmationTemplate, '/'));
             $confirmation = (new Email())
                 ->from(new Address($sender))
                 ->to(new Address($visitor))

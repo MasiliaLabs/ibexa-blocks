@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Search;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
-use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\SearchService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
@@ -15,12 +13,14 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition as FieldDefinitionContract;
-use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Ibexa\Core\Base\Exceptions\NotFoundException;
+use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Search\LatestContents;
-use Masilia\IbexaBlocks\Search\SearchSettings;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 final class LatestContentsTest extends TestCase
 {
@@ -43,7 +43,7 @@ final class LatestContentsTest extends TestCase
         $types->method('loadContentTypeByIdentifier')->willReturnCallback(static fn () => $typeExists ? $type : throw new NotFoundException('type', 'x'));
         $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturn(2);
-        $factory = (new \ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor();
+        $factory = (new ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor();
 
         (new LatestContents($search, $locations, $factory, $config, TestSettings::fromParameters([]), $types))->of('partner', 6);
 

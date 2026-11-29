@@ -32,7 +32,7 @@ final readonly class SearchRequest
     public static function fromArray(array $data, SearchSettings $settings): self
     {
         $types = $data['content_types'] ?? $settings->defaultContentTypes;
-        $types = array_values(array_intersect(array_map('strval', is_array($types) ? $types : [$types]), $settings->allowedContentTypes));
+        $types = array_values(array_intersect(array_map(strval(...), is_array($types) ? $types : [$types]), $settings->allowedContentTypes));
 
         $tags = $data['tags'] ?? [];
 

@@ -110,7 +110,7 @@ final class ConfigurationTest extends TestCase
         (new MasiliaIbexaBlocksExtension())->load([[]], $container);
 
         foreach (['conventions', 'search', 'forms', 'newsletter', 'model.directories', 'themes.directories', 'configured_templates', 'blocks.view_types'] as $gone) {
-            self::assertFalse($container->hasParameter('masilia_blocks.' . $gone), 'a setting is read for the site of the request, never kept at compilation: ' . $gone);
+            self::assertFalse($container->hasParameter('masilia_blocks.'.$gone), 'a setting is read for the site of the request, never kept at compilation: '.$gone);
         }
         self::assertTrue($container->has(\Masilia\Bundle\IbexaBlocks\Theme\ThemeSettings::class));
     }

@@ -4,17 +4,19 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Block;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Masilia\Bundle\IbexaBlocks\Block\Provider\AutoItemsParameters;
 use Masilia\Bundle\IbexaBlocks\Block\Provider\FeaturedParameters;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 use Masilia\Bundle\IbexaBlocks\Search\ContentLister;
 use Masilia\IbexaBlocks\Block\ViewState;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use ReflectionProperty;
 
 final class ListProvidersTest extends TestCase
 {
-    private const AUTO = ['source_field' => 'item_source', 'source_value' => 'auto', 'type_field' => 'item_type', 'count_field' => 'items_count', 'default_count' => 3];
+    private const array AUTO = ['source_field' => 'item_source', 'source_value' => 'auto', 'type_field' => 'item_type', 'count_field' => 'items_count', 'default_count' => 3];
 
     /** @var list<array{string, int}> */
     private array $asked = [];
@@ -22,7 +24,9 @@ final class ListProvidersTest extends TestCase
     private function lister(): ContentLister
     {
         return new class($this->asked) implements ContentLister {
-            public function __construct(private array &$asked) {}
+            public function __construct(private array &$asked)
+            {
+            }
 
             public function of(string $contentType, int $limit): array
             {
@@ -38,7 +42,7 @@ final class ListProvidersTest extends TestCase
     {
         $p = ['masilia_ibexa_blocks:blocks.lists.auto_items.types' => ['grid_cards'], 'masilia_ibexa_blocks:blocks.lists.featured.types' => ['grid_cards']];
         foreach ($more as $name => $value) {
-            $p['masilia_ibexa_blocks:' . $name] = $value;
+            $p['masilia_ibexa_blocks:'.$name] = $value;
         }
 
         return TestSettings::fromParameters($p);
@@ -46,10 +50,10 @@ final class ListProvidersTest extends TestCase
 
     private function block(string $type = 'grid_cards'): RenderableContent
     {
-        $block = (new \ReflectionClass(RenderableContent::class))->newInstanceWithoutConstructor();
+        $block = (new ReflectionClass(RenderableContent::class))->newInstanceWithoutConstructor();
         $content = $this->createStub(\Ibexa\Contracts\Core\Repository\Values\Content\Content::class);
         $content->method('getContentType')->willReturn(new \Ibexa\Core\Repository\Values\ContentType\ContentType(['identifier' => $type]));
-        (new \ReflectionProperty(RenderableContent::class, 'content'))->setValue($block, $content);
+        (new ReflectionProperty(RenderableContent::class, 'content'))->setValue($block, $content);
 
         return $block;
     }

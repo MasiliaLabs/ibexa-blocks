@@ -31,21 +31,54 @@ final class RenderableContentTest extends TestCase
     private function services(): RenderableServices
     {
         $links = new class($this->linksMade) implements LinkProvider {
-            public function __construct(private int &$made) {}
-            public function forLocation(Location $location): Link { ++$this->made; return new Link('/p/' . $location->getId(), 'Name', ['identifier' => 'page']); }
-            public function urlForLocation(int $locationId, ?string $siteaccess = null): string { return '/p/' . $locationId; }
+            public function __construct(private int &$made)
+            {
+            }
+
+            public function forLocation(Location $location): Link
+            {
+                ++$this->made;
+
+                return new Link('/p/'.$location->getId(), 'Name', ['identifier' => 'page']);
+            }
+
+            public function urlForLocation(int $locationId, ?string $siteaccess = null): string
+            {
+                return '/p/'.$locationId;
+            }
         };
         $breadcrumbs = new class($this->trailsMade) implements BreadcrumbProvider {
-            public function __construct(private int &$made) {}
-            public function forLocation(Location $location): array { ++$this->made; return [new Link('/', 'Home')]; }
+            public function __construct(private int &$made)
+            {
+            }
+
+            public function forLocation(Location $location): array
+            {
+                ++$this->made;
+
+                return [new Link('/', 'Home')];
+            }
         };
         $tagger = new class($this->tagged) implements CacheTagger {
-            public function __construct(private array &$tagged) {}
-            public function tagContents(array $contentIds): void { $this->tagged[] = 'content:' . implode(',', $contentIds); }
-            public function tagLocations(array $locationIds): void { $this->tagged[] = 'location:' . implode(',', $locationIds); }
+            public function __construct(private array &$tagged)
+            {
+            }
+
+            public function tagContents(array $contentIds): void
+            {
+                $this->tagged[] = 'content:'.implode(',', $contentIds);
+            }
+
+            public function tagLocations(array $locationIds): void
+            {
+                $this->tagged[] = 'location:'.implode(',', $locationIds);
+            }
         };
-        $adminMeta = new class() implements AdminMetaProvider {
-            public function forContent(Content $content): array { return ['content_id' => $content->getContentInfo()->getId()]; }
+        $adminMeta = new class implements AdminMetaProvider {
+            public function forContent(Content $content): array
+            {
+                return ['content_id' => $content->getContentInfo()->getId()];
+            }
         };
 
         return new RenderableServices(new FieldRendererRegistry(new ServiceLocator([])), $links, $breadcrumbs, $adminMeta, $tagger);
@@ -64,7 +97,7 @@ final class RenderableContentTest extends TestCase
         $loads = 0;
         $contents = $this->createMock(ContentService::class);
         $contents->method('loadContent')->willReturnCallback(function () use (&$loads) { ++$loads; });
-        $factory = new ContentFactory($contents, $this->createMock(LocationService::class), $this->services());
+        $factory = new ContentFactory($contents, $this->createStub(LocationService::class), $this->services());
 
         $renderable = $factory->fromContentId(42);
 
@@ -80,7 +113,7 @@ final class RenderableContentTest extends TestCase
         $contents->expects(self::once())->method('loadContent')->with(42)->willReturn($content);
         $mainLocation = $this->location(9);
         $content->getContentInfo()->method('getMainLocation')->willReturn($mainLocation);
-        $factory = new ContentFactory($contents, $this->createMock(LocationService::class), $this->services());
+        $factory = new ContentFactory($contents, $this->createStub(LocationService::class), $this->services());
 
         $renderable = $factory->fromContentId(42);
 
@@ -94,7 +127,7 @@ final class RenderableContentTest extends TestCase
     {
         $content = $this->content($this->type('page', []), [], 42);
         $content->getContentInfo()->method('getMainLocation')->willReturn($this->location(9));
-        $factory = new ContentFactory($this->createMock(ContentService::class), $this->createMock(LocationService::class), $this->services());
+        $factory = new ContentFactory($this->createStub(ContentService::class), $this->createStub(LocationService::class), $this->services());
         $renderable = $factory->fromContent($content);
 
         self::assertSame(0, $this->linksMade + $this->trailsMade, 'nothing is made until it is asked for');
@@ -114,7 +147,7 @@ final class RenderableContentTest extends TestCase
     {
         $content = $this->content($this->type('block', []), [], 5);
         $content->getContentInfo()->method('getMainLocation')->willReturn(null);
-        $renderable = (new ContentFactory($this->createMock(ContentService::class), $this->createMock(LocationService::class), $this->services()))->fromContent($content);
+        $renderable = (new ContentFactory($this->createStub(ContentService::class), $this->createStub(LocationService::class), $this->services()))->fromContent($content);
 
         self::assertSame('', $renderable->url());
         self::assertNull($renderable->link());
@@ -128,7 +161,7 @@ final class RenderableContentTest extends TestCase
         $location->method('getContent')->willReturn($content);
         $locations = $this->createMock(LocationService::class);
         $locations->expects(self::once())->method('loadLocation')->with(9)->willReturn($location);
-        $renderable = (new ContentFactory($this->createMock(ContentService::class), $locations, $this->services()))->fromLocationId(9);
+        $renderable = (new ContentFactory($this->createStub(ContentService::class), $locations, $this->services()))->fromLocationId(9);
 
         self::assertSame(9, $renderable->locationId());
         self::assertSame('/p/9', $renderable->url(), 'the url needs only the location id');

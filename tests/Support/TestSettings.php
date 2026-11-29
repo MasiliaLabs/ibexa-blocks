@@ -26,12 +26,12 @@ final class TestSettings
 
             public function getParameter(string $paramName, ?string $namespace = null, ?string $scope = null): mixed
             {
-                return $this->parameters[$namespace . ':' . $paramName];
+                return $this->parameters[$namespace.':'.$paramName];
             }
 
             public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
             {
-                return array_key_exists($namespace . ':' . $paramName, $this->parameters);
+                return array_key_exists($namespace.':'.$paramName, $this->parameters);
             }
 
             public function setDefaultNamespace(string $defaultNamespace): void
@@ -49,7 +49,7 @@ final class TestSettings
     {
         $p = [];
         $set = static function (string $name, mixed $value) use (&$p): void {
-            $p['masilia_ibexa_blocks:' . $name] = $value;
+            $p['masilia_ibexa_blocks:'.$name] = $value;
         };
         if ($forms !== null) {
             $set('forms.content_types', $forms->contentTypes);

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Controller;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
@@ -28,8 +27,8 @@ use Masilia\Contracts\IbexaBlocks\BreadcrumbProvider;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
 use Masilia\IbexaBlocks\Block\ViewState;
-use Masilia\IbexaBlocks\Conventions;
 use Masilia\IbexaBlocks\Tests\bundle\Content\Fixtures;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Masilia\IbexaBlocks\Value\Link;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
@@ -43,15 +42,15 @@ final class BlockControllerTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->dir = sys_get_temp_dir() . '/blocks-ctrl-' . bin2hex(random_bytes(4));
-        mkdir($this->dir . '/standard', 0777, true);
-        file_put_contents($this->dir . '/standard/theme.yaml', "views:\n  blocks:\n    hero:\n      template: blocks/hero.twig\n      variations: { image: banner }\n    grid: blocks/grid.twig\n");
+        $this->dir = sys_get_temp_dir().'/blocks-ctrl-'.bin2hex(random_bytes(4));
+        mkdir($this->dir.'/standard', 0o777, true);
+        file_put_contents($this->dir.'/standard/theme.yaml', "views:\n  blocks:\n    hero:\n      template: blocks/hero.twig\n      variations: { image: banner }\n    grid: blocks/grid.twig\n");
     }
 
     protected function tearDown(): void
     {
-        unlink($this->dir . '/standard/theme.yaml');
-        rmdir($this->dir . '/standard');
+        unlink($this->dir.'/standard/theme.yaml');
+        rmdir($this->dir.'/standard');
         rmdir($this->dir);
     }
 
@@ -60,22 +59,32 @@ final class BlockControllerTest extends TestCase
      */
     private function controller(bool $flatten = false, array $providers = []): BlockController
     {
-        $renderer = new class() implements FieldRenderer {
+        $renderer = new class implements FieldRenderer {
             public function render(Content $content, string $identifier, FieldDefinition $definition): mixed
             {
-                return $identifier === 'image' ? static fn (string $variation = 'original'): string => 'image@' . $variation : 'value of ' . $identifier;
+                return $identifier === 'image' ? static fn (string $variation = 'original'): string => 'image@'.$variation : 'value of '.$identifier;
             }
         };
         $registry = new FieldRendererRegistry(new ServiceLocator(['ibexa_string' => fn () => $renderer, 'ibexa_image' => fn () => $renderer]));
-        $links = new class() implements LinkProvider {
-            public function forLocation(Location $location): Link { return new Link('/block', 'Block'); }
-            public function urlForLocation(int $locationId, ?string $siteaccess = null): string { return '/block'; }
+        $links = new class implements LinkProvider {
+            public function forLocation(Location $location): Link
+            {
+                return new Link('/block', 'Block');
+            }
+
+            public function urlForLocation(int $locationId, ?string $siteaccess = null): string
+            {
+                return '/block';
+            }
         };
-        $trail = new class() implements BreadcrumbProvider {
-            public function forLocation(Location $location): array { return []; }
+        $trail = new class implements BreadcrumbProvider {
+            public function forLocation(Location $location): array
+            {
+                return [];
+            }
         };
         $services = new RenderableServices($registry, $links, $trail, new NullAdminMetaProvider(), new NullCacheTagger());
-        $factory = new ContentFactory($this->createMock(ContentService::class), $this->createMock(LocationService::class), $services);
+        $factory = new ContentFactory($this->createStub(ContentService::class), $this->createStub(LocationService::class), $services);
 
         $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturn('standard');
@@ -131,7 +140,7 @@ final class BlockControllerTest extends TestCase
 
     public function testAProviderAddsParametersAndCanChangeTheTemplate(): void
     {
-        $provider = new class() implements BlockViewParameters {
+        $provider = new class implements BlockViewParameters {
             public function parameters(RenderableContent $block, array $fields, ViewState $view): array
             {
                 $view->useTemplate('blocks/latest_news.twig');

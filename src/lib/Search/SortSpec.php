@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Search;
 
+use InvalidArgumentException;
+
 /** How a sort key of the search is applied: by a field of a content type, or (with no field) by the date of publication. */
 final readonly class SortSpec
 {
@@ -24,11 +26,11 @@ final readonly class SortSpec
     {
         $field = $data['field'] ?? null;
         if ($field !== null && (!is_array($field) || count($field) !== 2)) {
-            throw new \InvalidArgumentException(sprintf('The sort "%s": field must be [content type, field identifier].', $key));
+            throw new InvalidArgumentException(sprintf('The sort "%s": field must be [content type, field identifier].', $key));
         }
         $direction = strtolower((string) ($data['direction'] ?? 'desc'));
         if (!in_array($direction, ['asc', 'desc'], true)) {
-            throw new \InvalidArgumentException(sprintf('The sort "%s": direction must be asc or desc.', $key));
+            throw new InvalidArgumentException(sprintf('The sort "%s": direction must be asc or desc.', $key));
         }
 
         return new self($field === null ? null : [(string) $field[0], (string) $field[1]], $direction === 'asc', (bool) ($data['name'] ?? false));

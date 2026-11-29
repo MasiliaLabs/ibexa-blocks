@@ -12,17 +12,17 @@ namespace Masilia\IbexaBlocks\Search;
 final readonly class SearchSettings
 {
     /**
-     * @param list<string>                       $allowedContentTypes The content types a request may search; any other is dropped
-     * @param list<string>                       $defaultContentTypes What is searched when a request names none
-     * @param list<string>                       $pageContentTypes    What the search page searches
-     * @param array<string, SortSpec>            $sorts               Sort key => how it sorts
-     * @param array<string, string>              $variations          Field identifier => image variation of the results
-     * @param array<string, string>              $facets              Facet name => the field of the search index that holds its values
-     * @param list<string>                       $popularSearches
-     * @param array<string, string>              $autoItemSortFields  Content type => the field its latest items are sorted by
-     * @param int                                $maxTermLength       A longer search term, category or tag is cut to this length
-     * @param int                                $maxTags             The tags of a request beyond this many are dropped
-     * @param int                                $suggestionsCacheTtl Seconds the suggestions may be cached (0: not)
+     * @param list<string>            $allowedContentTypes The content types a request may search; any other is dropped
+     * @param list<string>            $defaultContentTypes What is searched when a request names none
+     * @param list<string>            $pageContentTypes    What the search page searches
+     * @param array<string, SortSpec> $sorts               Sort key => how it sorts
+     * @param array<string, string>   $variations          Field identifier => image variation of the results
+     * @param array<string, string>   $facets              Facet name => the field of the search index that holds its values
+     * @param list<string>            $popularSearches
+     * @param array<string, string>   $autoItemSortFields  Content type => the field its latest items are sorted by
+     * @param int                     $maxTermLength       A longer search term, category or tag is cut to this length
+     * @param int                     $maxTags             The tags of a request beyond this many are dropped
+     * @param int                     $suggestionsCacheTtl Seconds the suggestions may be cached (0: not)
      */
     public function __construct(
         public array $allowedContentTypes = ['article'],
@@ -64,9 +64,9 @@ final readonly class SearchSettings
             'title_desc' => new SortSpec(null, false, true),
         ];
 
-        $allowed = array_values(array_map('strval', (array) ($settings['allowed_content_types'] ?? $d->allowedContentTypes)));
-        $default = array_values(array_map('strval', (array) ($settings['default_content_types'] ?? $allowed)));
-        $page = array_values(array_map('strval', (array) ($settings['page']['content_types'] ?? $default)));
+        $allowed = array_values(array_map(strval(...), (array) ($settings['allowed_content_types'] ?? $d->allowedContentTypes)));
+        $default = array_values(array_map(strval(...), (array) ($settings['default_content_types'] ?? $allowed)));
+        $page = array_values(array_map(strval(...), (array) ($settings['page']['content_types'] ?? $default)));
 
         return new self(
             allowedContentTypes: array_values(array_unique([...$allowed, ...$default, ...$page])),
@@ -77,12 +77,12 @@ final readonly class SearchSettings
             maxItems: (int) ($settings['api']['max_items'] ?? $d->maxItems),
             defaultSort: (string) ($settings['default_sort'] ?? $d->defaultSort),
             sorts: $sorts,
-            variations: array_map('strval', (array) ($settings['variations'] ?? [])),
-            facets: array_map('strval', (array) ($settings['facets'] ?? [])),
+            variations: array_map(strval(...), (array) ($settings['variations'] ?? [])),
+            facets: array_map(strval(...), (array) ($settings['facets'] ?? [])),
             categoryField: (string) ($settings['category_field'] ?? $d->categoryField),
             tagsField: (string) ($settings['tags_field'] ?? $d->tagsField),
-            popularSearches: array_values(array_map('strval', (array) ($settings['page']['popular_searches'] ?? []))),
-            autoItemSortFields: array_map('strval', (array) ($settings['auto_item_sort_fields'] ?? [])),
+            popularSearches: array_values(array_map(strval(...), (array) ($settings['page']['popular_searches'] ?? []))),
+            autoItemSortFields: array_map(strval(...), (array) ($settings['auto_item_sort_fields'] ?? [])),
             autoItemDefaultSortField: (string) ($settings['auto_item_default_sort_field'] ?? $d->autoItemDefaultSortField),
             maxTermLength: max(1, (int) ($settings['api']['max_term_length'] ?? $d->maxTermLength)),
             maxTags: max(0, (int) ($settings['api']['max_tags'] ?? $d->maxTags)),

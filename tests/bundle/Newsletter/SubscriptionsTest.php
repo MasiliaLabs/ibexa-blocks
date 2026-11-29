@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Newsletter;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
+use LogicException;
 use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
 use Masilia\Bundle\IbexaBlocks\Newsletter\SubscriberStore;
 use Masilia\Bundle\IbexaBlocks\Newsletter\SubscriptionMailer;
 use Masilia\Bundle\IbexaBlocks\Newsletter\Subscriptions;
 use Masilia\IbexaBlocks\Newsletter\NewsletterSettings;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Mailer\Envelope;
@@ -31,9 +32,14 @@ final class SubscriptionsTest extends TestCase
     private function storeOf(): SubscriberStore
     {
         return new class($this->subscribers, $this->saves) implements SubscriberStore {
-            public function __construct(private array &$subscribers, private int &$saves) {}
+            public function __construct(private array &$subscribers, private int &$saves)
+            {
+            }
 
-            public function byEmail(string $email, string $listId = 'default'): ?Subscriber { return $this->subscribers[$listId . '|' . $email] ?? null; }
+            public function byEmail(string $email, string $listId = 'default'): ?Subscriber
+            {
+                return $this->subscribers[$listId.'|'.$email] ?? null;
+            }
 
             public function byToken(string $token, string $listId = 'default'): ?Subscriber
             {
@@ -46,13 +52,25 @@ final class SubscriptionsTest extends TestCase
                 return null;
             }
 
-            public function count(?string $listId = null): int { return count(array_filter($this->subscribers, static fn (Subscriber $s): bool => $listId === null || $s->getListId() === $listId)); }
+            public function count(?string $listId = null): int
+            {
+                return count(array_filter($this->subscribers, static fn (Subscriber $s): bool => $listId === null || $s->getListId() === $listId));
+            }
 
-            public function latest(int $limit, ?string $listId = null): array { return array_slice(array_reverse(array_values(array_filter($this->subscribers, static fn (Subscriber $s): bool => $listId === null || $s->getListId() === $listId))), 0, $limit); }
+            public function latest(int $limit, ?string $listId = null): array
+            {
+                return array_slice(array_reverse(array_values(array_filter($this->subscribers, static fn (Subscriber $s): bool => $listId === null || $s->getListId() === $listId))), 0, $limit);
+            }
 
-            public function add(Subscriber $subscriber): void { $this->subscribers[$subscriber->getListId() . '|' . $subscriber->getEmail()] = $subscriber; }
+            public function add(Subscriber $subscriber): void
+            {
+                $this->subscribers[$subscriber->getListId().'|'.$subscriber->getEmail()] = $subscriber;
+            }
 
-            public function save(): void { ++$this->saves; }
+            public function save(): void
+            {
+                ++$this->saves;
+            }
         };
     }
 
@@ -60,20 +78,30 @@ final class SubscriptionsTest extends TestCase
     {
         $store = $this->storeOf();
         $mailer = new class($this->sent) implements MailerInterface {
-            public function __construct(private array &$sent) {}
-
-            public function send(RawMessage $message, ?Envelope $envelope = null): void { $this->sent[] = $message; }
-        };
-        $twig = new Environment(new ArrayLoader(['@ibexadesign/emails/subscription_confirmation.html.twig' => 'Hello {{ subscriber.name }}: {{ confirmUrl }}']));
-        $urls = new class() implements UrlGeneratorInterface {
-            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+            public function __construct(private array &$sent)
             {
-                return ($referenceType === self::ABSOLUTE_URL ? 'https://site.test' : '') . '/' . $name . '/' . ($parameters['token'] ?? '');
             }
 
-            public function setContext(\Symfony\Component\Routing\RequestContext $context): void {}
+            public function send(RawMessage $message, ?Envelope $envelope = null): void
+            {
+                $this->sent[] = $message;
+            }
+        };
+        $twig = new Environment(new ArrayLoader(['@ibexadesign/emails/subscription_confirmation.html.twig' => 'Hello {{ subscriber.name }}: {{ confirmUrl }}']));
+        $urls = new class implements UrlGeneratorInterface {
+            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+            {
+                return ($referenceType === self::ABSOLUTE_URL ? 'https://site.test' : '').'/'.$name.'/'.($parameters['token'] ?? '');
+            }
 
-            public function getContext(): \Symfony\Component\Routing\RequestContext { return new \Symfony\Component\Routing\RequestContext(); }
+            public function setContext(\Symfony\Component\Routing\RequestContext $context): void
+            {
+            }
+
+            public function getContext(): \Symfony\Component\Routing\RequestContext
+            {
+                return new \Symfony\Component\Routing\RequestContext();
+            }
         };
         $settings = TestSettings::provider(newsletter: new NewsletterSettings($from, 'Confirm please', 'the Example newsletter', listId: $list));
 
@@ -92,7 +120,7 @@ final class SubscriptionsTest extends TestCase
         self::assertCount(1, $this->sent);
         self::assertSame('Confirm please', $this->sent[0]->getSubject());
         self::assertSame('news@example.org', $this->sent[0]->getFrom()[0]->getAddress());
-        self::assertSame('Hello Ada: https://site.test/subscription_confirm/' . $subscriber->getConfirmationToken(), $this->sent[0]->getHtmlBody());
+        self::assertSame('Hello Ada: https://site.test/subscription_confirm/'.$subscriber->getConfirmationToken(), $this->sent[0]->getHtmlBody());
     }
 
     public function testABadAddressIsRefusedAndARobotIsToldItWorkedWithNothingKept(): void
@@ -152,7 +180,7 @@ final class SubscriptionsTest extends TestCase
         $subscriber = $this->subscribers['default|ada@example.org'];
 
         $url = $subscriptions->unsubscribeUrl($subscriber);
-        self::assertSame('https://site.test/subscription_unsubscribe/' . $subscriber->getConfirmationToken(), $url);
+        self::assertSame('https://site.test/subscription_unsubscribe/'.$subscriber->getConfirmationToken(), $url);
         $left = $subscriptions->unsubscribe((string) $subscriber->getConfirmationToken());
         self::assertTrue($left->success);
         self::assertFalse($subscriber->isActive());
@@ -167,7 +195,7 @@ final class SubscriptionsTest extends TestCase
 
     public function testWithoutAnAddressToWriteFromItSaysSo(): void
     {
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('newsletter.from_address');
 
         $this->subscriptions(null)->subscribe(['email' => 'ada@example.org']);

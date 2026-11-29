@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Block;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Block\BlockRegistry;
 use Masilia\Bundle\IbexaBlocks\Theme\DesignChain;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
-use Masilia\IbexaBlocks\Conventions;
 use Masilia\IbexaBlocks\Tests\bundle\Content\Fixtures;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Twig\Loader\ArrayLoader;
 use Twig\Loader\LoaderInterface;
@@ -24,16 +23,16 @@ final class BlockRegistryTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->dir = sys_get_temp_dir() . '/blocks-registry-' . bin2hex(random_bytes(4));
-        mkdir($this->dir . '/standard', 0777, true);
+        $this->dir = sys_get_temp_dir().'/blocks-registry-'.bin2hex(random_bytes(4));
+        mkdir($this->dir.'/standard', 0o777, true);
     }
 
     protected function tearDown(): void
     {
-        foreach (glob($this->dir . '/*/*') ?: [] as $file) {
+        foreach (glob($this->dir.'/*/*') ?: [] as $file) {
             unlink($file);
         }
-        foreach (glob($this->dir . '/*') ?: [] as $folder) {
+        foreach (glob($this->dir.'/*') ?: [] as $folder) {
             rmdir($folder);
         }
         rmdir($this->dir);
@@ -45,11 +44,11 @@ final class BlockRegistryTest extends TestCase
     private function registry(array $templates, string $manifest = '', ?\Masilia\Bundle\IbexaBlocks\Site\SettingsProvider $conventions = null): BlockRegistry
     {
         if ($manifest !== '') {
-            file_put_contents($this->dir . '/standard/theme.yaml', $manifest);
+            file_put_contents($this->dir.'/standard/theme.yaml', $manifest);
         }
         $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturn('standard');
-        $loader = new ArrayLoader(array_combine(array_map(static fn (string $t) => '@ibexadesign/' . $t, $templates), array_fill(0, count($templates), '')));
+        $loader = new ArrayLoader(array_combine(array_map(static fn (string $t) => '@ibexadesign/'.$t, $templates), array_fill(0, count($templates), '')));
 
         return new BlockRegistry(new ThemeRegistry([$this->dir]), new DesignChain($config, ['standard' => ['standard']]), $loader, $conventions ?? TestSettings::fromParameters([]));
     }
@@ -144,7 +143,7 @@ final class BlockRegistryTest extends TestCase
     {
         $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturn('standard');
-        file_put_contents($this->dir . '/standard/theme.yaml', "views:\n  blocks:\n    hero: blocks/hero.twig\n");
+        file_put_contents($this->dir.'/standard/theme.yaml', "views:\n  blocks:\n    hero: blocks/hero.twig\n");
         $registry = new BlockRegistry(new ThemeRegistry([$this->dir]), new DesignChain($config, ['standard' => ['standard']]));
 
         self::assertSame('@ibexadesign/blocks/hero.twig', $registry->find('blocks', 'hero')?->template);
@@ -153,7 +152,7 @@ final class BlockRegistryTest extends TestCase
 
     public function testAnAnswerIsRememberedPerDesign(): void
     {
-        $loader = new class() implements LoaderInterface {
+        $loader = new class implements LoaderInterface {
             public int $asked = 0;
 
             public function getSourceContext(string $name): Source
