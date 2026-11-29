@@ -9,7 +9,6 @@ use Masilia\Contracts\IbexaBlocks\SharedConventions;
 use Masilia\IbexaBlocks\Conventions;
 use Masilia\IbexaBlocks\Form\ContactSettings;
 use Masilia\IbexaBlocks\Form\FormSettings;
-use Masilia\IbexaBlocks\Newsletter\NewsletterSettings;
 use Masilia\IbexaBlocks\Search\SearchSettings;
 use Symfony\Contracts\Service\ResetInterface;
 
@@ -158,52 +157,6 @@ final class SettingsProvider implements ResetInterface, SharedConventions
         );
     }
 
-    /**
-     * The name of the site in the registry of the sites comes first, as its address does: a site that has one is named in the
-     * texts whatever the configuration says ("<subject> — <name>", "the <name> newsletter"), unless the configured text says
-     * `{site_name}`, which is where the name goes. Without a name in the registry the configured texts apply as they are.
-     */
-    public function newsletter(): NewsletterSettings
-    {
-        $d = new NewsletterSettings();
-        $name = $this->siteName();
-        $subject = (string) $this->get('newsletter.subject', null);
-        $listName = (string) $this->get('newsletter.list_name', null);
-
-        return new NewsletterSettings(
-            fromAddress: $this->address('newsletter.from_address') ?? $this->address('forms.from_address'),
-            subject: self::newsletterText($name, $subject, $d->subject, $d->subject.' — '.$name),
-            listName: self::newsletterText($name, $listName, $d->listName, 'the '.$name.' newsletter'),
-            confirmationTemplate: (string) $this->get('newsletter.confirmation_template', $d->confirmationTemplate),
-            statusTemplate: (string) $this->get('newsletter.status_template', $d->statusTemplate),
-            listId: (string) $this->get('newsletter.list_id', $d->listId),
-        );
-    }
-
-    /**
-     * A text of the newsletter: the one the registry names (`$named`) when the site has a name there, unless the configured text
-     * says `{site_name}` (where the name goes); the configured one (or the default) without a name.
-     */
-    public static function newsletterText(?string $name, string $configured, string $default, string $named): string
-    {
-        return match (true) {
-            $name === null => $configured !== '' ? $configured : $default,
-            str_contains($configured, '{site_name}') => str_replace('{site_name}', $name, $configured),
-            default => $named,
-        };
-    }
-
-    /** The name of the site in the registry of the sites, when it has one. */
-    public function siteName(): ?string
-    {
-        [$found, $name] = $this->lookup('site_name', 'masilia_ibexa_sites');
-        if ($found && is_string($name) && $name !== '') {
-            return $name;
-        }
-
-        return null;
-    }
-
     /** @return list<string> The block types of a list ("auto_items", "featured", "all_posts") that the current site turns on */
     public function listTypes(string $list): array
     {
@@ -281,12 +234,6 @@ final class SettingsProvider implements ResetInterface, SharedConventions
     public function modelDirectories(array $always): array
     {
         return array_values(array_unique([...$always, ...array_map(strval(...), (array) $this->get('model.directories', []))]));
-    }
-
-    /** Whether the newsletter is on for the current site. */
-    public function newsletterEnabled(): bool
-    {
-        return (bool) $this->get('newsletter.enabled', false);
     }
 
     /** The address of the registry of the sites when the site has one, else the configured one. */

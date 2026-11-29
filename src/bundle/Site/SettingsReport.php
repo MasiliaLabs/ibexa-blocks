@@ -25,7 +25,7 @@ final readonly class SettingsReport
     private const array WHOLE = ['layout_remote_id', 'layout_menus', 'favicons'];
 
     /** What the registry of the sites says first, and the settings it comes before. */
-    private const array REGISTRY = ['site_email' => 'forms.from_address, newsletter.from_address', 'site_name' => 'newsletter.subject, newsletter.list_name'];
+    private const array REGISTRY = ['site_email' => 'forms.from_address'];
 
     /**
      * @param list<string> $scopes The scopes the project gave settings to (keys of `system`)
@@ -92,17 +92,9 @@ final readonly class SettingsReport
         }
         $email = $registry['site_email']['value'] ?? null;
         if (is_string($email) && $email !== '') {
-            foreach (['forms.from_address', 'newsletter.from_address'] as $name) {
+            foreach (['forms.from_address'] as $name) {
                 $values[$name] = ['value' => $email, 'from' => 'registry (site_email)'];
             }
-        }
-        $siteName = $registry['site_name']['value'] ?? null;
-        if (is_string($siteName) && $siteName !== '') {
-            $defaults = new \Masilia\IbexaBlocks\Newsletter\NewsletterSettings();
-            $subject = (string) ($values['newsletter.subject']['value'] ?? '');
-            $list = (string) ($values['newsletter.list_name']['value'] ?? '');
-            $values['newsletter.subject'] = ['value' => SettingsProvider::newsletterText($siteName, $subject, $defaults->subject, $defaults->subject.' — '.$siteName), 'from' => 'registry (site_name)'];
-            $values['newsletter.list_name'] = ['value' => SettingsProvider::newsletterText($siteName, $list, $defaults->listName, 'the '.$siteName.' newsletter'), 'from' => 'registry (site_name)'];
         }
 
         return ['values' => $values, 'registry' => $registry];

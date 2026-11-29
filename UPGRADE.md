@@ -1,5 +1,26 @@
 # Upgrade
 
+## From 0.9 to 0.10
+
+**The newsletter is the package [`masilia/ibexa-newsletter`](https://github.com/MasiliaLabs/ibexa-newsletter).** Nothing is lost: it keeps the same table (`app_subscriber`), the same URLs and the same behaviour.
+
+1. `composer require masilia/ibexa-newsletter` and `php bin/console doctrine:migrations:migrate` (the migrations of the package adopt the table that exists; nothing is made twice).
+2. Import its routes instead of `routing_newsletter.yaml` of this package:
+
+   ```yaml
+   # before
+   masilia_ibexa_blocks_newsletter:
+       resource: '@MasiliaIbexaBlocksBundle/Resources/config/routing_newsletter.yaml'
+   # after
+   masilia_ibexa_newsletter:
+       resource: '@MasiliaIbexaNewsletterBundle/Resources/config/routing.yaml'
+   ```
+
+3. The settings `masilia_ibexa_blocks.system.<scope>.newsletter` and `rate_limit.subscribe` are still **accepted** here (deprecated) and are read by `masilia/ibexa-newsletter`, so nothing breaks at once; move them to `masilia_ibexa_newsletter.system.<scope>` when you can (same names, `rate_limit.subscribe` stays under `rate_limit`).
+4. The names of the routes (`api_subscribe`, `subscription_confirm`, `subscription_unsubscribe`…) are deprecated aliases in the new package; the URLs are the same.
+5. The contract `Masilia\Contracts\IbexaBlocks\Subscribers` is `Masilia\Contracts\IbexaNewsletter\Subscribers`. `masilia/ibexa-ai-craft` 5 reads it there.
+6. `doctrine/orm` and `doctrine/doctrine-migrations-bundle` are not suggested by this package any more.
+
 ## From 0.7 to 0.8
 
 Every setting is now **per site** and lives under `system`. A setting at the root of `masilia_ibexa_blocks` is refused when the container is compiled. Move each section under `system.default` (it is the global configuration: what all the sites share), and what differs for a site under its group (`<identifier>_group` with `masilia/ibexa-sites`) or siteaccess:

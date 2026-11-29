@@ -64,21 +64,21 @@ final class ScopesWithIbexaResolverTest extends TestCase
     public function testASettingComesFromTheSiteaccessThenItsGroupThenDefaultSettingBySetting(): void
     {
         $system = [
-            'default' => ['newsletter' => ['subject' => 'Default subject', 'list_name' => 'the default list', 'from_address' => 'default@example.org']],
-            'fossil_group' => ['newsletter' => ['subject' => 'Group subject', 'list_name' => 'the group list']],
-            'fossil_fr' => ['newsletter' => ['subject' => 'Sujet fr']],
+            'default' => ['forms' => ['title_field' => 'default_title', 'recipients_field' => 'default_to', 'from_address' => 'default@example.org']],
+            'fossil_group' => ['forms' => ['title_field' => 'group_title', 'recipients_field' => 'group_to']],
+            'fossil_fr' => ['forms' => ['title_field' => 'title_fr']],
         ];
 
-        $fr = $this->provider($system, 'fossil_fr')->newsletter();
-        self::assertSame('Sujet fr', $fr->subject, 'the siteaccess');
-        self::assertSame('the group list', $fr->listName, 'else its group');
+        $fr = $this->provider($system, 'fossil_fr')->forms();
+        self::assertSame('title_fr', $fr->titleField, 'the siteaccess');
+        self::assertSame('group_to', $fr->recipientsField, 'else its group');
         self::assertSame('default@example.org', $fr->fromAddress, 'else default');
 
-        $en = $this->provider($system, 'fossil')->newsletter();
-        self::assertSame('Group subject', $en->subject);
+        $en = $this->provider($system, 'fossil')->forms();
+        self::assertSame('group_title', $en->titleField);
 
-        $imal = $this->provider($system, 'imal')->newsletter();
-        self::assertSame(['Default subject', 'the default list'], [$imal->subject, $imal->listName], 'a site that says nothing has default');
+        $imal = $this->provider($system, 'imal')->forms();
+        self::assertSame(['default_title', 'default_to'], [$imal->titleField, $imal->recipientsField], 'a site that says nothing has default');
     }
 
     public function testAListOrATableOfAMoreSpecificScopeReplacesTheOneBelow(): void
@@ -117,21 +117,21 @@ final class ScopesWithIbexaResolverTest extends TestCase
     public function testTheReportSaysWhereEachValueComesFromAndWhichScopesAreTypos(): void
     {
         $system = [
-            'default' => ['newsletter' => ['subject' => 'Default subject', 'enabled' => true]],
-            'fossil_group' => ['newsletter' => ['subject' => 'Group subject']],
+            'default' => ['forms' => ['title_field' => 'default_title', 'max_fields' => 20]],
+            'fossil_group' => ['forms' => ['title_field' => 'group_title']],
             'fossil_fr' => ['favicons' => 'build/icons'],
-            'fosil_group' => ['newsletter' => ['subject' => 'a typo']],
+            'fosil_group' => ['forms' => ['title_field' => 'a typo']],
         ];
         [$chain, $accesses, $container] = $this->build($system, 'fossil_fr');
         $report = new \Masilia\Bundle\IbexaBlocks\Site\SettingsReport($chain, $accesses, $container->getParameter('masilia_blocks.scopes'));
 
         $values = $report->of('fossil_fr')['values'];
-        self::assertSame(['value' => 'Group subject', 'from' => 'fossil_group'], $values['newsletter.subject']);
-        self::assertSame(['value' => true, 'from' => 'default'], $values['newsletter.enabled']);
+        self::assertSame(['value' => 'group_title', 'from' => 'fossil_group'], $values['forms.title_field']);
+        self::assertSame(['value' => 20, 'from' => 'default'], $values['forms.max_fields']);
         self::assertSame(['value' => 'build/icons', 'from' => 'fossil_fr'], $values['favicons']);
-        self::assertSame(['value' => null, 'from' => 'code'], $values['newsletter.list_name'], 'what nobody says is left to the code');
+        self::assertSame(['value' => null, 'from' => 'code'], $values['forms.recipients_field'], 'what nobody says is left to the code');
         self::assertSame(['fosil_group'], $report->unknownScopes());
-        self::assertContains('newsletter.subject', \Masilia\Bundle\IbexaBlocks\Site\SettingsReport::names());
+        self::assertContains('forms.title_field', \Masilia\Bundle\IbexaBlocks\Site\SettingsReport::names());
         self::assertContains('blocks.lists.auto_items.types', \Masilia\Bundle\IbexaBlocks\Site\SettingsReport::names());
         self::assertContains('conventions.items_field_by_type', \Masilia\Bundle\IbexaBlocks\Site\SettingsReport::names());
     }
@@ -139,8 +139,8 @@ final class ScopesWithIbexaResolverTest extends TestCase
     public function testASecondGroupAndTheRegistryAreInTheValueTheSiteReallyHas(): void
     {
         $system = [
-            'default' => ['newsletter' => ['subject' => 'Default subject', 'from_address' => 'default@example.org']],
-            'extra_group' => ['newsletter' => ['list_name' => 'the extra list']],
+            'default' => ['forms' => ['title_field' => 'default_title', 'from_address' => 'default@example.org']],
+            'extra_group' => ['forms' => ['recipients_field' => 'extra_to']],
         ];
         [$chain, $accesses, $container] = $this->build($system, 'fossil_fr');
         $container->setParameter('masilia_ibexa_sites.fossil_fr.site_email', 'hello@fossil.example');
@@ -148,13 +148,11 @@ final class ScopesWithIbexaResolverTest extends TestCase
         $report = new \Masilia\Bundle\IbexaBlocks\Site\SettingsReport($chain, $accesses, []);
 
         $values = $report->of('fossil_fr')['values'];
-        self::assertSame(['value' => 'hello@fossil.example', 'from' => 'registry (site_email)'], $values['newsletter.from_address']);
-        self::assertSame(['value' => 'Confirm your subscription — Fossil Exit', 'from' => 'registry (site_name)'], $values['newsletter.subject']);
-        self::assertSame(['value' => 'the Fossil Exit newsletter', 'from' => 'registry (site_name)'], $values['newsletter.list_name']);
+        self::assertSame(['value' => 'hello@fossil.example', 'from' => 'registry (site_email)'], $values['forms.from_address']);
 
         $plain = $this->build($system, 'fossil_fr');
         $report = new \Masilia\Bundle\IbexaBlocks\Site\SettingsReport($plain[0], $plain[1], []);
-        self::assertSame(['value' => 'the extra list', 'from' => 'extra_group'], $report->of('fossil_fr')['values']['newsletter.list_name'], 'a value of the second group is the group\'s, not the siteaccess\'');
-        self::assertSame('default', $report->of('imal')['values']['newsletter.subject']['from']);
+        self::assertSame(['value' => 'extra_to', 'from' => 'extra_group'], $report->of('fossil_fr')['values']['forms.recipients_field'], 'a value of the second group is the group\'s, not the siteaccess\'');
+        self::assertSame('default', $report->of('imal')['values']['forms.title_field']['from']);
     }
 }

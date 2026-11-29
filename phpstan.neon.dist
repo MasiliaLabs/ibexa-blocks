@@ -59,10 +59,6 @@ parameters:
             identifier: method.childReturnType
             path: src/bundle/View/*
             reportUnmatched: false
-        # Doctrine gives the identifier of an entity: by reflection.
-        -
-            identifier: property.unusedType
-            path: src/bundle/Entity/Subscriber.php
         # An ArrayAccess gets any offset at run time (a template can give a number); the type of the parameter says string only in the doc.
         -
             identifier: function.alreadyNarrowedType

@@ -8,7 +8,6 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Form\ContactSettings;
 use Masilia\IbexaBlocks\Form\FormSettings;
-use Masilia\IbexaBlocks\Newsletter\NewsletterSettings;
 
 /** A SettingsProvider over fixed values, for the tests of the classes that read the settings of the site. */
 final class TestSettings
@@ -45,7 +44,7 @@ final class TestSettings
         });
     }
 
-    public static function provider(?FormSettings $forms = null, ?ContactSettings $contact = null, ?NewsletterSettings $newsletter = null): SettingsProvider
+    public static function provider(?FormSettings $forms = null, ?ContactSettings $contact = null): SettingsProvider
     {
         $p = [];
         $set = static function (string $name, mixed $value) use (&$p): void {
@@ -72,15 +71,6 @@ final class TestSettings
             $set('forms.contact.confirmation_template', $contact->confirmationTemplate);
             $set('forms.contact.captcha', $contact->captcha);
             $set('forms.from_address', $contact->fromAddress);
-        }
-        if ($newsletter !== null) {
-            $set('newsletter.enabled', true);
-            $set('newsletter.from_address', $newsletter->fromAddress);
-            $set('newsletter.subject', $newsletter->subject);
-            $set('newsletter.list_name', $newsletter->listName);
-            $set('newsletter.confirmation_template', $newsletter->confirmationTemplate);
-            $set('newsletter.status_template', $newsletter->statusTemplate);
-            $set('newsletter.list_id', $newsletter->listId);
         }
 
         return self::fromParameters($p);

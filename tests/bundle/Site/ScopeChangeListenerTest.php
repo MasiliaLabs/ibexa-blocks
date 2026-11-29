@@ -27,7 +27,7 @@ final class ScopeChangeListenerTest extends TestCase
 
             public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool
             {
-                return $paramName === 'newsletter.subject';
+                return $paramName === 'forms.title_field';
             }
 
             public function setDefaultNamespace(string $defaultNamespace): void
@@ -42,15 +42,15 @@ final class ScopeChangeListenerTest extends TestCase
         $settings = new SettingsProvider($resolver);
         $listener = new ScopeChangeListener($settings);
 
-        self::assertSame('Subject of imal', $settings->newsletter()->subject);
+        self::assertSame('Subject of imal', $settings->forms()->titleField);
 
         $scope = 'fossil'; // the preview of a content in another siteaccess: Ibexa changes the scope of its resolvers
         $listener->forget();
-        self::assertSame('Subject of fossil', $settings->newsletter()->subject);
+        self::assertSame('Subject of fossil', $settings->forms()->titleField);
 
         $scope = 'imal'; // and restores it
         $listener->forget();
-        self::assertSame('Subject of imal', $settings->newsletter()->subject);
+        self::assertSame('Subject of imal', $settings->forms()->titleField);
     }
 
     public function testItListensToTheChangeAndTheRestoreOfTheScopeAfterIbexa(): void

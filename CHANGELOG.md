@@ -4,6 +4,10 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+### Removed
+- **Breaking:** the newsletter (the endpoint, the subscribe, confirm and unsubscribe pages, the `Subscriber` entity and its migrations, the `Subscribers` contract) is the package `masilia/ibexa-newsletter`, see [UPGRADE.md](UPGRADE.md). The settings `newsletter` and `rate_limit.subscribe` stay accepted (deprecated) so that the new package can read them: nothing in a project's configuration breaks at once.
+- `SettingsProvider::newsletter()`, `newsletterEnabled()`, `newsletterText()` and `siteName()` with `NewsletterSettings`; `masilia:blocks:settings` does not report the newsletter any more.
+
 ### Changed
 - The logic that does not depend on the bundle (43 classes: the content model, the renderers of fields, the search, the themes, the mails, the site creation) is in `src/lib`, namespace `Masilia\IbexaBlocks\…`, instead of `src/bundle`, namespace `Masilia\Bundle\IbexaBlocks\…`. The bundle keeps what is wiring: commands, controllers, the extension, the Twig extension, the views and the routes. These classes were `@internal`, so no alias is left; what projects use stays where it is: `Content\RenderableContent`, `Content\ContentFactory`, `Site\SettingsProvider`, the value objects and the contracts. If a project replaced one of the moved services by its id (`Masilia\Bundle\IbexaBlocks\Theme\ThemeChecker`, say), the id is now `Masilia\IbexaBlocks\Theme\ThemeChecker`.
 

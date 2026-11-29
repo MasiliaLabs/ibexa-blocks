@@ -29,41 +29,13 @@ use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
 use Symfony\Component\DependencyInjection\Extension\Extension;
-use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 /** @internal */
-final class MasiliaIbexaBlocksExtension extends Extension implements PrependExtensionInterface
+final class MasiliaIbexaBlocksExtension extends Extension
 {
-    /** The subscribers table and its entity belong to the bundle, next to the project's own: mapped, and migrated, when the newsletter is on. */
-    public function prepend(ContainerBuilder $container): void
-    {
-        $enabled = false;
-        foreach ($container->getExtensionConfig($this->getAlias()) as $config) {
-            foreach ((array) ($config['system'] ?? []) as $scope) {
-                $enabled = $enabled || (bool) ($scope['newsletter']['enabled'] ?? false);
-            }
-        }
-        if (!$enabled || !$container->hasExtension('doctrine')) {
-            return;
-        }
-
-        $container->prependExtensionConfig('doctrine', ['orm' => ['mappings' => ['MasiliaIbexaBlocks' => [
-            'type' => 'attribute',
-            'is_bundle' => false,
-            'dir' => __DIR__.'/../Entity',
-            'prefix' => 'Masilia\\Bundle\\IbexaBlocks\\Entity',
-            'alias' => 'MasiliaIbexaBlocks',
-        ]]]]);
-        if ($container->hasExtension('doctrine_migrations')) {
-            $container->prependExtensionConfig('doctrine_migrations', ['migrations_paths' => [
-                'Masilia\\Bundle\\IbexaBlocks\\Migrations' => __DIR__.'/../Migrations',
-            ]]);
-        }
-    }
-
     public function getAlias(): string
     {
         return 'masilia_ibexa_blocks';
@@ -76,12 +48,7 @@ final class MasiliaIbexaBlocksExtension extends Extension implements PrependExte
         $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('default_settings.yaml');
         $loader->load('services.yaml');
-        // The newsletter is a set of services and routes: they are there as soon as one scope turns it on, and each site answers
-        // only if its own scope does (the controller says 404 otherwise).
         $scopes = $config['system'] ?? [];
-        if (array_filter($scopes, static fn (array $scope): bool => (bool) ($scope['newsletter']['enabled'] ?? false)) !== []) {
-            $loader->load('newsletter.yaml');
-        }
 
         // Which scopes the project gave settings to (for masilia:blocks:settings: a name that is no siteaccess nor group is a typo).
         $container->setParameter('masilia_blocks.scopes', array_keys($scopes));
@@ -93,7 +60,8 @@ final class MasiliaIbexaBlocksExtension extends Extension implements PrependExte
         $processor->mapSetting('layout_remote_id', $config);
         $processor->mapSetting('layout_menus', $config);
         $processor->mapSetting('favicons', $config);
-        // The sections read setting by setting, so that a site that says one leaves the others to its group or to "default".
+        // The sections read setting by setting, so that a site that says one leaves the others to its group or to "default". The
+        // "newsletter" section is not read here any more: masilia/ibexa-newsletter reads it (deprecated) from the resolver.
         foreach ($scopes as $scope => $settings) {
             foreach (['conventions', 'search', 'fields', 'forms', 'newsletter', 'blocks', 'themes', 'model', 'rate_limit'] as $section) {
                 foreach (self::leaves((array) ($settings[$section] ?? []), $section) as $name => $value) {

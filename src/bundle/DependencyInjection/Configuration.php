@@ -96,7 +96,8 @@ final class Configuration extends SiteAccessAware\Configuration
     {
         $node = (new TreeBuilder('newsletter'))->getRootNode();
         $node
-                ->info('Subscribing to a newsletter with a confirmation mail (POST /api/subscribe, /subscription/confirm/{token}, /subscription/unsubscribe/{token}). Needs doctrine/orm and the routes of routing_newsletter.yaml.')
+                ->setDeprecated('masilia/ibexa-blocks', '0.10', 'The newsletter is the package masilia/ibexa-newsletter: move "masilia_ibexa_blocks.newsletter" to "masilia_ibexa_newsletter" (this node is still read by that package, and ignored here).')
+                ->info('Moved to masilia/ibexa-newsletter. Still accepted, for that package to read, until the project has moved it.')
                 ->children()
                     ->booleanNode('enabled')->end()
                     ->scalarNode('from_address')->info('The confirmation mail is sent from it (forms.from_address when null)')->end()
@@ -298,7 +299,7 @@ final class Configuration extends SiteAccessAware\Configuration
                     ->info('How often a visitor may use the public endpoints that send a mail (needs symfony/rate-limiter). Nothing is limited by default.')
                     ->children()
                         ->append($this->limit('forms_submit', 'POST /api/forms/submit'))
-                        ->append($this->limit('subscribe', 'POST /api/subscribe'))
+                        ->append($this->limit('subscribe', 'POST /api/subscribe (moved to masilia/ibexa-newsletter: still accepted, for that package to read)'))
                     ->end();
 
         return $node;
