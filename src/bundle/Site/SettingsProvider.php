@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaBlocks\Site;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use Masilia\Contracts\IbexaBlocks\SharedConventions;
 use Masilia\IbexaBlocks\Conventions;
 use Masilia\IbexaBlocks\Form\ContactSettings;
 use Masilia\IbexaBlocks\Form\FormSettings;
@@ -20,7 +21,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * resolver of Ibexa gives the value of the siteaccess, else of its group, else of "default"; a setting nobody says keeps the
  * default of the value object. The address a site has in the registry of the sites comes before the configured one.
  */
-final class SettingsProvider implements ResetInterface
+final class SettingsProvider implements ResetInterface, SharedConventions
 {
     private const string NAMESPACE = 'masilia_ibexa_blocks';
 
@@ -75,6 +76,21 @@ final class SettingsProvider implements ResetInterface
     public function conventions(): Conventions
     {
         return Conventions::fromSettings($this->section('conventions', self::CONVENTIONS));
+    }
+
+    public function sharedConventions(): array
+    {
+        $c = $this->conventions();
+
+        return [
+            'page_type' => $c->pageType,
+            'blocks_field' => $c->blocksField,
+            'items_field' => $c->itemsField,
+            'items_field_by_type' => $c->itemsFieldByType,
+            'block_group' => $c->blockGroup,
+            'content_groups' => $c->contentGroups,
+            'blocks_folder_suffix' => $c->blocksFolderSuffix,
+        ];
     }
 
     public function search(): SearchSettings

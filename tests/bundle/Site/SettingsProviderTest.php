@@ -32,6 +32,20 @@ final class SettingsProviderTest extends TestCase
         self::assertFalse($provider->contact()->captcha);
     }
 
+    public function testTheConventionsAreSharedByTheNamesOfTheirSettings(): void
+    {
+        $provider = TestSettings::fromParameters([
+            'masilia_ibexa_blocks:conventions.page_type' => 'article',
+            'masilia_ibexa_blocks:conventions.blocks_field' => 'sections',
+        ]);
+
+        $shared = $provider->sharedConventions();
+
+        self::assertSame('article', $shared['page_type']);
+        self::assertSame('sections', $shared['blocks_field']);
+        self::assertSame(['page_type', 'blocks_field', 'items_field', 'items_field_by_type', 'block_group', 'content_groups', 'blocks_folder_suffix'], array_keys($shared));
+    }
+
     public function testTheAddressOfTheRegistryComesBeforeTheConfiguredOne(): void
     {
         $provider = TestSettings::fromParameters([
