@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Masilia\IbexaBlocks\Tests\bundle\Site;
 
 use Masilia\Bundle\IbexaBlocks\Model\ModelSource;
-use Masilia\Bundle\IbexaBlocks\Model\TypeDefinition;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
+use Masilia\IbexaBlocks\Model\TypeDefinition;
 use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 

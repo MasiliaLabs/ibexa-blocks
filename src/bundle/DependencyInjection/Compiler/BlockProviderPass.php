@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\DependencyInjection\Compiler;
 
-use Masilia\Bundle\IbexaBlocks\Block\BlockProviders;
 use Masilia\Bundle\IbexaBlocks\MasiliaIbexaBlocksBundle;
+use Masilia\IbexaBlocks\Block\BlockProviders;
 use Symfony\Component\DependencyInjection\Compiler\CompilerPassInterface;
 use Symfony\Component\DependencyInjection\Compiler\ServiceLocatorTagPass;
 use Symfony\Component\DependencyInjection\ContainerBuilder;

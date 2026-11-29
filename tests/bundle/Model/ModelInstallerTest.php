@@ -14,10 +14,10 @@ use Ibexa\Core\Repository\Values\ContentType\ContentTypeDraft;
 use Ibexa\Core\Repository\Values\ContentType\ContentTypeGroup;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinitionCollection;
-use Masilia\Bundle\IbexaBlocks\Model\ModelInstaller;
-use Masilia\Bundle\IbexaBlocks\Model\ModelPlan;
-use Masilia\Bundle\IbexaBlocks\Model\TypeDefinition;
-use Masilia\Bundle\IbexaBlocks\Site\SiteTreeInitializer;
+use Masilia\IbexaBlocks\Model\ModelInstaller;
+use Masilia\IbexaBlocks\Model\ModelPlan;
+use Masilia\IbexaBlocks\Model\TypeDefinition;
+use Masilia\IbexaBlocks\Site\SiteTreeInitializer;
 use PHPUnit\Framework\TestCase;
 
 final class ModelInstallerTest extends TestCase

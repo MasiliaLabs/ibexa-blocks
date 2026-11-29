@@ -8,6 +8,7 @@ use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Masilia\IbexaBlocks\Content\RenderableServices;
 
 /**
  * Makes the renderable content a template reads, from what the application has: a content, a content id or a location id.

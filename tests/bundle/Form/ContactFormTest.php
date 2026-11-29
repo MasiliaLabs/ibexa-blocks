@@ -5,11 +5,11 @@ declare(strict_types=1);
 namespace Masilia\IbexaBlocks\Tests\bundle\Form;
 
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
-use Masilia\Bundle\IbexaBlocks\Form\ContactAddresses;
 use Masilia\Bundle\IbexaBlocks\Form\ContactFormParameters;
 use Masilia\Bundle\IbexaBlocks\Form\MatrixFormBuilder;
 use Masilia\Bundle\IbexaBlocks\Mail\ContactMailer;
 use Masilia\IbexaBlocks\Block\ViewState;
+use Masilia\IbexaBlocks\Form\ContactAddresses;
 use Masilia\IbexaBlocks\Form\ContactSettings;
 use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;

@@ -12,23 +12,23 @@ parameters:
         # read each value as the type of its field says (and the tests give them values that read the same way).
         -
             identifier: property.notFound
-            path: src/bundle/Content/Renderer/*
+            path: src/lib/Content/Renderer/*
             reportUnmatched: false
         -
             identifier: property.dynamicName
-            path: src/bundle/Content/Renderer/ScalarRenderer.php
+            path: src/lib/Content/Renderer/ScalarRenderer.php
             reportUnmatched: false
         -
             identifier: method.notFound
-            path: src/bundle/Content/Renderer/MatrixRenderer.php
+            path: src/lib/Content/Renderer/MatrixRenderer.php
             reportUnmatched: false
         -
             identifier: nullsafe.neverNull
-            path: src/bundle/Content/Renderer/*
+            path: src/lib/Content/Renderer/*
             reportUnmatched: false
         -
             identifier: property.nonObject
-            path: src/bundle/Content/Renderer/*
+            path: src/lib/Content/Renderer/*
             reportUnmatched: false
         # Packages that this one works with when they are installed, and that are not required: their classes are not there to analyse.
         -
@@ -66,7 +66,7 @@ parameters:
         # An ArrayAccess gets any offset at run time (a template can give a number); the type of the parameter says string only in the doc.
         -
             identifier: function.alreadyNarrowedType
-            path: src/bundle/Content/ContentFields.php
+            path: src/lib/Content/ContentFields.php
             reportUnmatched: false
         # The captcha is the one of gregwar/captcha-bundle, which is suggested and not required: it is only used when the class exists.
         -

@@ -8,6 +8,7 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\ContentType;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Theme\DesignChain;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
+use Masilia\IbexaBlocks\Block\ResolvedView;
 use Masilia\IbexaBlocks\Conventions;
 use Masilia\IbexaBlocks\Theme\ViewDefinition;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;

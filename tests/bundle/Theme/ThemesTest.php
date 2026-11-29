@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace Masilia\IbexaBlocks\Tests\bundle\Theme;
 
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Masilia\Bundle\IbexaBlocks\Block\BlockProviders;
 use Masilia\Bundle\IbexaBlocks\Block\BlockRegistry;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 use Masilia\Bundle\IbexaBlocks\Theme\DesignChain;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\Contracts\IbexaBlocks\BlockViewParameters;
+use Masilia\IbexaBlocks\Block\BlockProviders;
 use Masilia\IbexaBlocks\Block\ViewState;
 use Masilia\IbexaBlocks\Theme\InvalidThemeManifest;
 use PHPUnit\Framework\TestCase;

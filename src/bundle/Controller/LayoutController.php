@@ -8,10 +8,10 @@ use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
-use Masilia\Bundle\IbexaBlocks\Site\LanguageSwitcher;
-use Masilia\Bundle\IbexaBlocks\Site\LayoutProvider;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\MenuProvider;
+use Masilia\IbexaBlocks\Site\LanguageSwitcher;
+use Masilia\IbexaBlocks\Site\LayoutProvider;
 use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 

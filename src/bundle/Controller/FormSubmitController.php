@@ -6,12 +6,12 @@ namespace Masilia\Bundle\IbexaBlocks\Controller;
 
 use InvalidArgumentException;
 use JsonException;
-use Masilia\Bundle\IbexaBlocks\Mail\FormDefinitionLoader;
 use Masilia\Bundle\IbexaBlocks\Mail\FormMailer;
 use Masilia\Bundle\IbexaBlocks\RateLimit\RequestRateLimits;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Form\FormSettings;
 use Masilia\IbexaBlocks\Form\FormSubmission;
+use Masilia\IbexaBlocks\Mail\FormDefinitionLoader;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;

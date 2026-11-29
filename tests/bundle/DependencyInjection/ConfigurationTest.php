@@ -112,7 +112,7 @@ final class ConfigurationTest extends TestCase
         foreach (['conventions', 'search', 'forms', 'newsletter', 'model.directories', 'themes.directories', 'configured_templates', 'blocks.view_types'] as $gone) {
             self::assertFalse($container->hasParameter('masilia_blocks.'.$gone), 'a setting is read for the site of the request, never kept at compilation: '.$gone);
         }
-        self::assertTrue($container->has(\Masilia\Bundle\IbexaBlocks\Theme\ThemeSettings::class));
+        self::assertTrue($container->has(\Masilia\IbexaBlocks\Theme\ThemeSettings::class));
     }
 
     public function testTheLimitsOfThePublicSearchHaveSafeDefaultsAndAreChecked(): void

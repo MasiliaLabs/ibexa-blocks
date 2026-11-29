@@ -6,7 +6,7 @@ namespace Masilia\Bundle\IbexaBlocks\Templating;
 
 use InvalidArgumentException;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
-use Masilia\Bundle\IbexaBlocks\Theme\ThemeSettings;
+use Masilia\IbexaBlocks\Theme\ThemeSettings;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 use Twig\Environment;

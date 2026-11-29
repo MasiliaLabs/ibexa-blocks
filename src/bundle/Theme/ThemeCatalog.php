@@ -10,6 +10,8 @@ use InvalidArgumentException;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\Themes;
 use Masilia\IbexaBlocks\Conventions;
+use Masilia\IbexaBlocks\Theme\ThemeChecker;
+use Masilia\IbexaBlocks\Theme\ThemeNotCreated;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**

@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Block;
 
-use Masilia\Bundle\IbexaBlocks\Block\Provider\AutoItemsParameters;
-use Masilia\Bundle\IbexaBlocks\Block\Provider\FeaturedParameters;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
-use Masilia\Bundle\IbexaBlocks\Search\ContentLister;
+use Masilia\IbexaBlocks\Block\Provider\AutoItemsParameters;
+use Masilia\IbexaBlocks\Block\Provider\FeaturedParameters;
 use Masilia\IbexaBlocks\Block\ViewState;
+use Masilia\IbexaBlocks\Search\ContentLister;
 use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

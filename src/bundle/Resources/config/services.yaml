@@ -8,23 +8,33 @@ services:
     Masilia\Bundle\IbexaBlocks\Content\:
         resource: '../../Content/'
         exclude:
-            - '../../Content/ContentFields.php'
             - '../../Content/RenderableContent.php'
-            - '../../Content/UnsupportedFieldType.php'
+    Masilia\IbexaBlocks\Content\:
+        resource: '../../../lib/Content/'
+        exclude:
+            - '../../../lib/Content/BlocksFolder.php'
+            - '../../../lib/Content/ContentFields.php'
+            - '../../../lib/Content/UnsupportedFieldType.php'
 
     # The renderers get their locator from FieldRendererPass: they are built when their field type is first read.
     Masilia\Bundle\IbexaBlocks\Content\FieldRendererRegistry:
         arguments:
             $logger: '@logger'
 
-    Masilia\Bundle\IbexaBlocks\Search\:
-        resource: '../../Search/'
+    Masilia\IbexaBlocks\Search\:
+        resource: '../../../lib/Search/'
+        exclude:
+            - '../../../lib/Search/SearchRequest.php'
+            - '../../../lib/Search/SearchSettings.php'
+            - '../../../lib/Search/SortSpec.php'
     Masilia\Bundle\IbexaBlocks\Controller\SearchController: ~
 
     # Forms submitted by mail.
     Masilia\Bundle\IbexaBlocks\Mail\:
         resource: '../../Mail/'
-        exclude: '../../Mail/FormDefinition.php'
+    Masilia\IbexaBlocks\Mail\:
+        resource: '../../../lib/Mail/'
+        exclude: '../../../lib/Mail/FormDefinition.php'
     Masilia\Bundle\IbexaBlocks\Controller\FormSubmitController: ~
 
     # Contact forms (a matrix of questions on the page): the settings, the builder; the provider is made by the extension.
@@ -37,35 +47,51 @@ services:
     # Themes and the blocks they show.
     Masilia\Bundle\IbexaBlocks\Theme\:
         resource: '../../Theme/'
+    Masilia\IbexaBlocks\Theme\:
+        resource: '../../../lib/Theme/'
+        exclude:
+            - '../../../lib/Theme/InvalidThemeManifest.php'
+            - '../../../lib/Theme/ThemeAssets.php'
+            - '../../../lib/Theme/ThemeFavicons.php'
+            - '../../../lib/Theme/ThemeManifest.php'
+            - '../../../lib/Theme/ViewDefinition.php'
     # For the assistant (masilia/ibexa-ai-craft): which blocks a siteaccess can show.
     Masilia\Contracts\IbexaBlocks\ShownBlocks: '@Masilia\Bundle\IbexaBlocks\Theme\ThemeShownBlocks'
     Masilia\Contracts\IbexaBlocks\ShownViews: '@Masilia\Bundle\IbexaBlocks\Theme\ThemeShownBlocks'
     Masilia\Contracts\IbexaBlocks\Themes: '@Masilia\Bundle\IbexaBlocks\Theme\ThemeCatalog'
     Masilia\Contracts\IbexaBlocks\SharedConventions: '@Masilia\Bundle\IbexaBlocks\Site\SettingsProvider'
-    Masilia\Contracts\IbexaBlocks\ListPreview: '@Masilia\Bundle\IbexaBlocks\Search\ListedContents'
-    Masilia\Bundle\IbexaBlocks\Search\ContentLister: '@Masilia\Bundle\IbexaBlocks\Search\LatestContents'
+    Masilia\Contracts\IbexaBlocks\ListPreview: '@Masilia\IbexaBlocks\Search\ListedContents'
+    Masilia\IbexaBlocks\Search\ContentLister: '@Masilia\IbexaBlocks\Search\LatestContents'
     Masilia\Bundle\IbexaBlocks\Block\:
         resource: '../../Block/'
         exclude:
-            - '../../Block/ResolvedView.php'
             # Made by the extension, from the settings of the lists.
             - '../../Block/Provider/'
+    Masilia\IbexaBlocks\Block\:
+        resource: '../../../lib/Block/'
+        exclude:
+            - '../../../lib/Block/ResolvedView.php'
+            - '../../../lib/Block/ViewState.php'
+            # Made by the extension, from the settings of the lists.
+            - '../../../lib/Block/Provider/'
     # The content model: the socle of the package and the definitions of the project.
     Masilia\Bundle\IbexaBlocks\Model\:
         resource: '../../Model/'
+    Masilia\IbexaBlocks\Model\:
+        resource: '../../../lib/Model/'
         exclude:
-            - '../../Model/InvalidModel.php'
-            - '../../Model/TypeDefinition.php'
-            - '../../Model/ModelPlan.php'
-    Masilia\Bundle\IbexaBlocks\Site\SiteCreator:
+            - '../../../lib/Model/InvalidModel.php'
+            - '../../../lib/Model/TypeDefinition.php'
+            - '../../../lib/Model/ModelPlan.php'
+    Masilia\IbexaBlocks\Site\SiteCreator:
         arguments:
             $registry: '@?Masilia\Contracts\IbexaSites\SiteRegistry'
     Masilia\Bundle\IbexaBlocks\Command\:
         resource: '../../Command/'
-    Masilia\Bundle\IbexaBlocks\Theme\FaviconSet:
+    Masilia\IbexaBlocks\Theme\FaviconSet:
         arguments:
             $publicDir: '%kernel.project_dir%/public'
-    Masilia\Bundle\IbexaBlocks\Theme\ThemeChecker:
+    Masilia\IbexaBlocks\Theme\ThemeChecker:
         arguments:
             $projectDir: '%kernel.project_dir%'
             $referenceDirs: ['%kernel.project_dir%/src', '%kernel.project_dir%/config/packages']
@@ -91,6 +117,8 @@ services:
     # meta or cache tags are made.
     Masilia\Bundle\IbexaBlocks\Site\:
         resource: '../../Site/'
+    Masilia\IbexaBlocks\Site\:
+        resource: '../../../lib/Site/'
     Masilia\Bundle\IbexaBlocks\Command\SettingsCommand:
         arguments:
             $defaultSiteaccess: '%ibexa.site_access.default%'
@@ -98,17 +126,17 @@ services:
         arguments:
             $accesses: '@Ibexa\Core\MVC\Symfony\SiteAccess\Provider\ChainSiteAccessProvider'
             $scopes: '%masilia_blocks.scopes%'
-    Masilia\Bundle\IbexaBlocks\Site\LayoutProvider:
+    Masilia\IbexaBlocks\Site\LayoutProvider:
         arguments:
             $config: '@ibexa.config.resolver'
 
     Masilia\Contracts\IbexaBlocks\MenuProvider:
-        alias: Masilia\Bundle\IbexaBlocks\Site\NullMenuProvider
+        alias: Masilia\IbexaBlocks\Site\NullMenuProvider
     Masilia\Contracts\IbexaBlocks\LinkProvider:
         alias: Masilia\Bundle\IbexaBlocks\Site\UrlAliasLinkProvider
     Masilia\Contracts\IbexaBlocks\BreadcrumbProvider:
-        alias: Masilia\Bundle\IbexaBlocks\Site\LocationBreadcrumbProvider
+        alias: Masilia\IbexaBlocks\Site\LocationBreadcrumbProvider
     Masilia\Contracts\IbexaBlocks\AdminMetaProvider:
-        alias: Masilia\Bundle\IbexaBlocks\Site\NullAdminMetaProvider
+        alias: Masilia\IbexaBlocks\Site\NullAdminMetaProvider
     Masilia\Contracts\IbexaBlocks\CacheTagger:
-        alias: Masilia\Bundle\IbexaBlocks\Site\NullCacheTagger
+        alias: Masilia\IbexaBlocks\Site\NullCacheTagger

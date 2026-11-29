@@ -8,9 +8,9 @@ use Closure;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use LogicException;
-use Masilia\Bundle\IbexaBlocks\Content\ContentFields;
 use Masilia\Bundle\IbexaBlocks\Content\FieldRendererRegistry;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
+use Masilia\IbexaBlocks\Content\ContentFields;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 

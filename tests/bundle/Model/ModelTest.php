@@ -12,10 +12,10 @@ use Ibexa\Core\Repository\Values\ContentType\ContentType;
 use Ibexa\Core\Repository\Values\ContentType\ContentTypeGroup;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinitionCollection;
-use Masilia\Bundle\IbexaBlocks\Model\InvalidModel;
-use Masilia\Bundle\IbexaBlocks\Model\ModelPlanner;
 use Masilia\Bundle\IbexaBlocks\Model\ModelSource;
-use Masilia\Bundle\IbexaBlocks\Model\TypeDefinition;
+use Masilia\IbexaBlocks\Model\InvalidModel;
+use Masilia\IbexaBlocks\Model\ModelPlanner;
+use Masilia\IbexaBlocks\Model\TypeDefinition;
 use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 
