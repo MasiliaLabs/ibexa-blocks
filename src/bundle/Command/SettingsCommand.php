@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaBlocks\Command;
 
 use Masilia\Bundle\IbexaBlocks\Site\SettingsReport;
-use Masilia\Bundle\IbexaBlocks\Theme\ThemeChecker;
+use Masilia\IbexaBlocks\Theme\ThemeChecker;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;

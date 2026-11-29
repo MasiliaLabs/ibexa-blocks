@@ -9,6 +9,7 @@ use Masilia\Bundle\IbexaBlocks\Mail\ContactMailer;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\BlockViewParameters;
 use Masilia\IbexaBlocks\Block\ViewState;
+use Masilia\IbexaBlocks\Form\ContactAddresses;
 use Masilia\IbexaBlocks\Form\ContactSettings;
 use Symfony\Component\Form\FormInterface;
 use Symfony\Component\HttpFoundation\RequestStack;

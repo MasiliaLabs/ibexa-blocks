@@ -4,17 +4,17 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Content;
 
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\AuthorRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\CountryRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\KeywordRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\MapLocationRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\MatrixRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\ScalarRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\SelectionRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\TextRenderer;
-use Masilia\Bundle\IbexaBlocks\Content\Renderer\UrlRenderer;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\AuthorRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\CountryRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\KeywordRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\MapLocationRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\MatrixRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\ScalarRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\SelectionRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\TextRenderer;
+use Masilia\IbexaBlocks\Content\Renderer\UrlRenderer;
 use Masilia\IbexaBlocks\Value\Coordinates;
 use Masilia\IbexaBlocks\Value\Link;
 use Masilia\IbexaBlocks\Value\Text;
@@ -125,8 +125,8 @@ final class RendererTest extends TestCase
     public function testEveryRendererDeclaresTheTypesItHandles(): void
     {
         $declared = [];
-        foreach (glob(__DIR__.'/../../../src/bundle/Content/Renderer/*.php') as $file) {
-            $class = 'Masilia\\Bundle\\IbexaBlocks\\Content\\Renderer\\'.basename($file, '.php');
+        foreach (glob(__DIR__.'/../../../src/lib/Content/Renderer/*.php') as $file) {
+            $class = 'Masilia\\IbexaBlocks\\Content\\Renderer\\'.basename($file, '.php');
             $attributes = (new ReflectionClass($class))->getAttributes(AsFieldRenderer::class);
             self::assertCount(1, $attributes, $class.' must carry #[AsFieldRenderer]');
             self::assertTrue(is_subclass_of($class, FieldRenderer::class), $class.' must implement FieldRenderer');

@@ -5,6 +5,9 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 ## [Unreleased]
 
 ### Changed
+- The logic that does not depend on the bundle (43 classes: the content model, the renderers of fields, the search, the themes, the mails, the site creation) is in `src/lib`, namespace `Masilia\IbexaBlocks\…`, instead of `src/bundle`, namespace `Masilia\Bundle\IbexaBlocks\…`. The bundle keeps what is wiring: commands, controllers, the extension, the Twig extension, the views and the routes. These classes were `@internal`, so no alias is left; what projects use stays where it is: `Content\RenderableContent`, `Content\ContentFactory`, `Site\SettingsProvider`, the value objects and the contracts. If a project replaced one of the moved services by its id (`Masilia\Bundle\IbexaBlocks\Theme\ThemeChecker`, say), the id is now `Masilia\IbexaBlocks\Theme\ThemeChecker`.
+
+### Changed
 - The classes of the library (`src/lib`) and of the bundle (`src/bundle`) are marked `@internal`, with the exception of the bundle class: what a project can rely on is the contracts, the configuration, the console commands, the routes and the Twig functions, as it always was. Nothing changes at run time.
 - The release workflow compares the version with the previous one (`roave/backward-compatibility-check`) and reports what it finds; it never stops a release.
 

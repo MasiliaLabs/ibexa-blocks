@@ -17,7 +17,7 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
-use Masilia\Bundle\IbexaBlocks\Search\LatestContents;
+use Masilia\IbexaBlocks\Search\LatestContents;
 use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

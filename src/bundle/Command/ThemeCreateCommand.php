@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Command;
 
-use Masilia\Bundle\IbexaBlocks\Theme\ThemeNotCreated;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeScaffold;
+use Masilia\IbexaBlocks\Theme\ThemeNotCreated;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;

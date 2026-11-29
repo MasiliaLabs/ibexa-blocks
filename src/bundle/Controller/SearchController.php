@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaBlocks\Controller;
 
 use JsonException;
-use Masilia\Bundle\IbexaBlocks\Search\SearchService;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Search\SearchRequest;
+use Masilia\IbexaBlocks\Search\SearchService;
 use Masilia\IbexaBlocks\Search\SearchSettings;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\JsonResponse;

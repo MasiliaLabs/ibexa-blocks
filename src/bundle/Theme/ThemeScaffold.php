@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Theme;
 
+use Masilia\IbexaBlocks\Theme\ThemeNotCreated;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**

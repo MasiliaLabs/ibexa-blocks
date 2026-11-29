@@ -5,10 +5,10 @@ declare(strict_types=1);
 namespace Masilia\Bundle\IbexaBlocks\Controller;
 
 use Ibexa\Core\MVC\Symfony\View\ContentView;
-use Masilia\Bundle\IbexaBlocks\Block\BlockProviders;
 use Masilia\Bundle\IbexaBlocks\Block\BlockRegistry;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
+use Masilia\IbexaBlocks\Block\BlockProviders;
 use Masilia\IbexaBlocks\Block\ViewState;
 use Masilia\IbexaBlocks\Conventions;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;

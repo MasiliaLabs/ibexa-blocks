@@ -8,6 +8,8 @@ use Closure;
 use DateTimeInterface;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Masilia\IbexaBlocks\Content\ContentFields;
+use Masilia\IbexaBlocks\Content\RenderableServices;
 use Masilia\IbexaBlocks\Value\Link;
 
 /**

@@ -13,12 +13,12 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Repository\Values\Content\Location;
 use Ibexa\Core\Repository\Values\ContentType\ContentType;
-use Masilia\Bundle\IbexaBlocks\Site\SiteCreator;
-use Masilia\Bundle\IbexaBlocks\Site\SiteTreeInitializer;
 use Masilia\Contracts\IbexaSites\Problem;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
+use Masilia\IbexaBlocks\Site\SiteCreator;
+use Masilia\IbexaBlocks\Site\SiteTreeInitializer;
 use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 

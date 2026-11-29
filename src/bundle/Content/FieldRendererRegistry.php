@@ -7,6 +7,7 @@ namespace Masilia\Bundle\IbexaBlocks\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
+use Masilia\IbexaBlocks\Content\UnsupportedFieldType;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
