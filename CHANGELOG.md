@@ -4,6 +4,9 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+### Changed
+- PHPStan refuses an import of a class of another Masilia package (the rule of the layers of `masilia/ibexa-dev-tools` 0.2): a package uses another through its contracts. `masilia/ibexa-dev-tools` is `^0.2`.
+
 ### Added
 - `Masilia\Contracts\IbexaBlocks\SharedConventions`: how a site is built, for the site of the request, as a package that builds pages (an assistant, an importer) has to follow it. `SettingsProvider` implements it and the service is aliased: such a package no longer needs a class of this bundle.
 
