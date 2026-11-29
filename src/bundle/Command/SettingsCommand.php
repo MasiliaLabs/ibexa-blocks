@@ -38,7 +38,7 @@ final class SettingsCommand extends Command
             ++$problems;
         }
 
-        $siteaccesses = $input->getOption('all') ? $this->report->siteaccesses() : [(string) ($input->hasOption('siteaccess') && $input->getOption('siteaccess') ? $input->getOption('siteaccess') : $this->defaultSiteaccess)];
+        $siteaccesses = $input->getOption('all') === true ? $this->report->siteaccesses() : [$this->siteaccessOption($input)];
         foreach ($siteaccesses as $siteaccess) {
             $io->section($siteaccess);
             $report = $this->report->of($siteaccess);
@@ -51,7 +51,7 @@ final class SettingsCommand extends Command
                 array_values($rows),
             ));
             foreach ($report['registry'] as $name => $row) {
-                $io->writeln(sprintf('  registry of the sites: <info>%s</info> = %s, before %s', $name, json_encode($row['value'], JSON_UNESCAPED_UNICODE), $row['replaces']));
+                $io->writeln(sprintf('  registry of the sites: <info>%s</info> = %s, before %s', $name, json_encode($row['value'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $row['replaces']));
             }
 
             foreach ($this->checker->faviconIssuesOf(($report['values']['favicons']['from'] ?? 'code') === 'code' ? null : $report['values']['favicons']['value']) as [$level, $message]) {
@@ -62,6 +62,14 @@ final class SettingsCommand extends Command
             }
         }
 
-        return $problems > 0 && $input->getOption('strict') ? Command::FAILURE : Command::SUCCESS;
+        return $problems > 0 && $input->getOption('strict') === true ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    /** The siteaccess to report on: the one that was asked for, else the default of the project. */
+    private function siteaccessOption(InputInterface $input): string
+    {
+        $asked = $input->hasOption('siteaccess') ? $input->getOption('siteaccess') : null;
+
+        return is_string($asked) && $asked !== '' ? $asked : $this->defaultSiteaccess;
     }
 }

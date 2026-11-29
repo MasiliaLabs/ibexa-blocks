@@ -15,6 +15,7 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Query;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Aggregation;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\Criterion;
 use Ibexa\Contracts\Core\Repository\Values\Content\Query\SortClause;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
@@ -50,7 +51,7 @@ final readonly class SearchService
         }
 
         $posts = [];
-        foreach ($result?->searchHits ?? [] as $hit) {
+        foreach ($result->searchHits ?? [] as $hit) {
             $content = $this->factory->fromContent($hit->valueObject);
             $link = $content->link();
             $posts[] = $content->fields()->all($this->settings()->variations) + [
@@ -60,7 +61,7 @@ final readonly class SearchService
             ];
         }
 
-        $total = $result?->totalCount ?? 0;
+        $total = $result->totalCount ?? 0;
         $pages = ceil($total / $request->limit);
 
         return [
@@ -97,7 +98,7 @@ final readonly class SearchService
 
         $result = $this->search->findContent(new Query([
             'filter' => new Criterion\LogicalAnd([
-                new Criterion\ContentTypeIdentifier(array_values(array_intersect($contentTypes, $this->settings()->allowedContentTypes)) ?: $this->settings()->defaultContentTypes),
+                new Criterion\ContentTypeIdentifier($this->allowedTypes($contentTypes)),
                 new Criterion\Visibility(Criterion\Visibility::VISIBLE),
                 new Criterion\Subtree($this->subtree($parentSubtree)),
             ]),
@@ -113,7 +114,13 @@ final readonly class SearchService
         return $facets;
     }
 
-    /** What a page of posts needs to start with: its first results and the values of its filters. */
+    /**
+     * What a page of posts needs to start with: its first results and the values of its filters.
+     *
+     * @param list<string> $contentTypes
+     *
+     * @return array<string, mixed>
+     */
     public function initial(array $contentTypes, int $itemsPerPage, string $sort, string $parentSubtree = ''): array
     {
         $request = new SearchRequest($contentTypes === [] ? $this->settings()->defaultContentTypes : $contentTypes, limit: $itemsPerPage, sort: isset($this->settings()->sorts[$sort]) ? $sort : $this->settings()->defaultSort, parentSubtree: $parentSubtree);
@@ -173,6 +180,8 @@ final readonly class SearchService
     }
 
     /**
+     * @param SearchResult<Content> $result
+     *
      * @return array<int|string, string> The name of each taxonomy content a facet has, by its content id
      */
     private function values(SearchResult $result, string $name): array
@@ -181,7 +190,7 @@ final readonly class SearchService
         $aggregation = $result->aggregations->toArray()[$name] ?? null;
         foreach ($aggregation !== null && method_exists($aggregation, 'getEntries') ? $aggregation->getEntries() : [] as $entry) {
             $key = $entry->getKey();
-            if (!empty($key) && $key !== 'All' && $entry->getCount() > 0) {
+            if (!in_array($key, [null, '', 0, '0', false], true) && $key !== 'All' && $entry->getCount() > 0) {
                 try {
                     $values[$key] = $this->contents->loadContent((int) $key)->getContentInfo()->getName();
                 } catch (NotFoundException|UnauthorizedException) {
@@ -196,5 +205,19 @@ final readonly class SearchService
     private function settings(): SearchSettings
     {
         return $this->provider->search();
+    }
+
+    /**
+     * The content types that were asked for among the ones that may be searched, or the default ones when none is.
+     *
+     * @param list<string> $contentTypes
+     *
+     * @return list<string>
+     */
+    private function allowedTypes(array $contentTypes): array
+    {
+        $allowed = array_values(array_intersect($contentTypes, $this->settings()->allowedContentTypes));
+
+        return $allowed === [] ? $this->settings()->defaultContentTypes : $allowed;
     }
 }

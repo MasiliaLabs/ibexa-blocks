@@ -43,7 +43,11 @@ final readonly class ThemeSettings
         return $this->links($site->directory, $site->links);
     }
 
-    /** @return list<array{rel: string, href: string, sizes?: string, type?: string}> */
+    /**
+     * @param list<array{rel: string, href: string, sizes?: string, type?: string}>|null $links
+     *
+     * @return list<array{rel: string, href: string, sizes?: string, type?: string}>
+     */
     private function links(?string $directory, ?array $links): array
     {
         if ($links !== null) {

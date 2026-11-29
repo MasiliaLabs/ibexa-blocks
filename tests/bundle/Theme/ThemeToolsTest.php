@@ -161,6 +161,7 @@ final class ThemeToolsTest extends TestCase
             $this->registry(),
             $this->project,
             ['site' => ['standard'], 'standard' => []],
+            $this->createStub(\Ibexa\Contracts\Core\Repository\UserService::class),
         );
 
         $tester = new CommandTester($command);
@@ -184,6 +185,7 @@ final class ThemeToolsTest extends TestCase
             $this->registry(),
             $this->project,
             ['standard' => []],
+            $this->createStub(\Ibexa\Contracts\Core\Repository\UserService::class),
         ));
 
         $tester = $make();

@@ -37,7 +37,7 @@ final readonly class Subscriptions
             return new SubscriptionResult(false, 'Please provide a valid email address.', 422);
         }
         // The honeypot: a robot fills in every field. It is told it worked and nothing is kept.
-        if (!empty($data['website'])) {
+        if (isset($data['website']) && $data['website'] !== '' && $data['website'] !== '0') {
             return new SubscriptionResult(true, 'Thank you for subscribing!');
         }
 
@@ -90,7 +90,7 @@ final readonly class Subscriptions
         $this->store->save();
         $this->logger->info('Subscriber confirmed');
 
-        return new SubscriptionResult(true, sprintf('Thank you, %s! You are now subscribed to %s.', $subscriber->getName() ?: 'subscriber', $this->settings()->listName));
+        return new SubscriptionResult(true, sprintf('Thank you, %s! You are now subscribed to %s.', $subscriber->getName() === '' ? 'subscriber' : $subscriber->getName(), $this->settings()->listName));
     }
 
     /** Whether the link of an unsubscribe belongs to a subscriber: it changes nothing, it is what the confirmation page asks first. */

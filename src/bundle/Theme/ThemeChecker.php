@@ -21,7 +21,7 @@ final readonly class ThemeChecker
     public function __construct(
         private ThemeRegistry $themes,
         private string $projectDir,
-        /** Directories (besides the themes) whose files may refer to templates: the code of providers, say */
+        /** @var list<string> Directories (besides the themes) whose files may refer to templates: the code of providers, say */
         private array $referenceDirs = [],
         /** The settings of the site: the templates they name (the one of the Featured list) are used, though no file says so */
         private ?SettingsProvider $settings = null,
@@ -54,7 +54,7 @@ final readonly class ThemeChecker
         // What each theme says: the template exists on disk (in the theme, or one below it that the design will find).
         $referenced = [];
         foreach ($manifests as $theme => $manifest) {
-            foreach ($manifest?->views ?? [] as $viewType => $types) {
+            foreach ($manifest->views ?? [] as $viewType => $types) {
                 foreach ($types as $type => $definition) {
                     $referenced[$definition->template] = true;
                     if ($definition->variations === [] && $definition->params === [] && $definition->template === sprintf('%s/%s.twig', BlockRegistry::folders($viewType)[0], $type)) {
@@ -193,6 +193,7 @@ final readonly class ThemeChecker
     }
 
     /** The path of a template of a theme of the chain: the first theme that has it. */
+    /** @param list<string> $chain */
     private function find(array $chain, string $template): ?string
     {
         foreach ($chain as $theme) {
@@ -250,7 +251,8 @@ final readonly class ThemeChecker
     {
         $found = [];
         foreach ($this->themes->directories() as $directory) {
-            foreach (glob(sprintf('%s/%s/%s/*.twig', rtrim($directory, '/'), $theme, $folder)) ?: [] as $path) {
+            $paths = glob(sprintf('%s/%s/%s/*.twig', rtrim($directory, '/'), $theme, $folder));
+            foreach ($paths === false ? [] : $paths as $path) {
                 $found[] = $folder . '/' . basename($path);
             }
         }
@@ -259,6 +261,7 @@ final readonly class ThemeChecker
     }
 
     /** All the text that may name a template: the templates of the chain and the files of the reference directories. */
+    /** @param list<string> $chain */
     private function mentions(array $chain): string
     {
         $text = '';

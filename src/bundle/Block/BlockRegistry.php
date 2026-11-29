@@ -113,7 +113,11 @@ final class BlockRegistry
         return null;
     }
 
-    /** The folders where the templates of a view type are, in the order they are looked in. */
+    /**
+     * The folders where the templates of a view type are, in the order they are looked in.
+     *
+     * @return list<string>
+     */
     public static function folders(string $viewType): array
     {
         return self::FOLDERS[$viewType] ?? [$viewType];

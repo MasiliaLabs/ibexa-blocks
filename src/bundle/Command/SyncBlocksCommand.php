@@ -50,7 +50,7 @@ final class SyncBlocksCommand extends Command
 
             return Command::SUCCESS;
         }
-        if ($input->getOption('dry-run')) {
+        if ($input->getOption('dry-run') === true) {
             $io->note('Dry run: nothing written.');
 
             return Command::SUCCESS;

@@ -57,7 +57,7 @@ final readonly class SearchSettings
             $sorts[(string) $key] = SortSpec::fromArray((string) $key, (array) $spec);
         }
         // Without sorts of its own a site sorts by date of publication and by name.
-        $sorts = $sorts ?: [
+        $sorts = $sorts !== [] ? $sorts : [
             'published_desc' => new SortSpec(null, false),
             'published_asc' => new SortSpec(null, true),
             'title_asc' => new SortSpec(null, true, true),

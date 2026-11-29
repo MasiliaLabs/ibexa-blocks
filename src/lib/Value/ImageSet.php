@@ -35,7 +35,7 @@ final class ImageSet implements \JsonSerializable
 
     public function getUri(): string
     {
-        return $this->at()?->uri ?? '';
+        return $this->at()->uri ?? '';
     }
 
     public function getAlt(): ?string

@@ -38,7 +38,7 @@ final readonly class ImageRenderer implements FieldRenderer
         }
 
         $value = $content->getFieldValue($identifier);
-        if ($value instanceof ImageAssetValue && $value->destinationContentId) {
+        if ($value instanceof ImageAssetValue && $value->destinationContentId !== null) {
             $content = $this->contents->loadContent($value->destinationContentId);
             $identifier = 'image';
         }
@@ -48,7 +48,10 @@ final readonly class ImageRenderer implements FieldRenderer
                 return null;
             }
             $field = $content->getField($identifier);
-            $variationUri = $this->images->getImageVariation($field, $content->getVersionInfo(), $variation)?->uri ?: '';
+            if ($field === null) {
+                return null;
+            }
+            $variationUri = $this->images->getImageVariation($field, $content->getVersionInfo(), $variation)?->uri ?? '';
 
             return new Image($variationUri, $field->value->alternativeText, $this->registry->render($content, 'caption'));
         });

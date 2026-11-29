@@ -54,17 +54,34 @@ final readonly class ThemeFavicons
                 throw new InvalidThemeManifest(sprintf('%s: favicons[%d] needs a rel ("icon") and an href that is a path in public/ ("build/images/site/logo.svg").', $where, $i));
             }
             $entry = ['rel' => $rel, 'href' => $href];
-            foreach (['sizes', 'type'] as $key) {
-                if (isset($link[$key])) {
-                    if (!is_string($link[$key]) || preg_match('/^[\w.+\/-]+$/', $link[$key]) !== 1) {
-                        throw new InvalidThemeManifest(sprintf('%s: favicons[%d].%s is not valid.', $where, $i, $key));
-                    }
-                    $entry[$key] = $link[$key];
-                }
+            $sizes = self::optional($link, 'sizes', $where, $i);
+            if ($sizes !== null) {
+                $entry['sizes'] = $sizes;
+            }
+            $type = self::optional($link, 'type', $where, $i);
+            if ($type !== null) {
+                $entry['type'] = $type;
             }
             $links[] = $entry;
         }
 
         return new self(null, $links);
+    }
+
+    /**
+     * The value of an optional attribute of a link ("sizes", "type"): null when the manifest does not give it.
+     *
+     * @param array<mixed> $link
+     */
+    private static function optional(array $link, string $key, string $where, int $i): ?string
+    {
+        if (!isset($link[$key])) {
+            return null;
+        }
+        if (!is_string($link[$key]) || preg_match('/^[\w.+\/-]+$/', $link[$key]) !== 1) {
+            throw new InvalidThemeManifest(sprintf('%s: favicons[%d].%s is not valid.', $where, $i, $key));
+        }
+
+        return $link[$key];
     }
 }

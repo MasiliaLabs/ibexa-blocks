@@ -35,12 +35,12 @@ final class ThemeCreateCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $io = new SymfonyStyle($input, $output);
-        if ($input->getOption('standalone') && $input->getOption('extends') !== null) {
+        if ($input->getOption('standalone') === true && $input->getOption('extends') !== null) {
             $io->error('Choose: --standalone (builds on none) or --extends=<theme>.');
 
             return Command::INVALID;
         }
-        $parent = $input->getOption('standalone') ? null : (string) ($input->getOption('extends') ?? 'standard');
+        $parent = $input->getOption('standalone') === true ? null : (string) ($input->getOption('extends') ?? 'standard');
         try {
             $created = $this->scaffold->create((string) $input->getArgument('name'), $parent, $input->getOption('directory') !== null ? (string) $input->getOption('directory') : null);
         } catch (ThemeNotCreated $e) {

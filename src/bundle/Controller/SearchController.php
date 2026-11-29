@@ -37,10 +37,10 @@ final readonly class SearchController
     #[Route('/search', name: 'search_page', methods: ['GET'], condition: "not siteaccess_in_group('%admin_group_name%')")]
     public function page(Request $request): Response
     {
-        $type = (string) $request->query->get('type', 'all');
+        $type = $request->query->get('type', 'all');
         $types = $type !== 'all' && in_array($type, $this->settings()->pageContentTypes, true) ? [$type] : $this->settings()->pageContentTypes;
         $page = max(1, (int) $request->query->get('page', 1));
-        $term = (string) $request->query->get('q', '');
+        $term = $request->query->get('q', '');
 
         try {
             $result = $this->search->search(new SearchRequest($types, $term, page: $page, limit: $this->settings()->pageItems, sort: 'published_desc'));
@@ -88,7 +88,7 @@ final readonly class SearchController
     #[Route('/api/posts/suggestions', name: 'api_posts_suggestions', methods: ['GET'])]
     public function suggestions(Request $request): JsonResponse
     {
-        $term = mb_substr(trim((string) $request->query->get('q', '')), 0, $this->settings()->maxTermLength);
+        $term = mb_substr(trim($request->query->get('q', '')), 0, $this->settings()->maxTermLength);
         if (mb_strlen($term) < 2) {
             return new JsonResponse(['success' => true, 'data' => []]);
         }
@@ -96,7 +96,7 @@ final readonly class SearchController
         $response = $this->json($request, function () use ($request, $term): array {
             $result = $this->search->search(SearchRequest::fromArray([
                 'search' => $term,
-                'content_types' => explode(',', (string) $request->query->get('content_types', '')),
+                'content_types' => explode(',', $request->query->get('content_types', '')),
                 'limit' => 5,
             ], $this->settings()));
 

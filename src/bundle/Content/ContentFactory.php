@@ -56,7 +56,10 @@ final readonly class ContentFactory
     {
         $location = null;
         $loadLocation = function () use ($locationId, &$location): Location {
-            return $location ??= $this->tagLocation($this->locations->loadLocation($locationId));
+            $loaded = $location ?? $this->tagLocation($this->locations->loadLocation($locationId));
+            $location = $loaded;
+
+            return $loaded;
         };
 
         return new RenderableContent(
@@ -75,6 +78,13 @@ final readonly class ContentFactory
         return $content;
     }
 
+    /**
+     * @template T of Location|null
+     *
+     * @param T $location
+     *
+     * @return T
+     */
     private function tagLocation(?Location $location): ?Location
     {
         if ($location !== null) {

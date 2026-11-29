@@ -40,7 +40,7 @@ final class InstallModelCommand extends Command
     {
         $io = new SymfonyStyle($input, $output);
         try {
-            $definitions = $input->getOption('no-socle') ? [] : $this->source->socle();
+            $definitions = $input->getOption('no-socle') === true ? [] : $this->source->socle();
             array_push($definitions, ...$this->source->project());
             if ((array) $input->getOption('only') !== []) {
                 $only = array_map('strval', (array) $input->getOption('only'));
@@ -76,7 +76,7 @@ final class InstallModelCommand extends Command
 
             return Command::SUCCESS;
         }
-        if ($input->getOption('dry-run')) {
+        if ($input->getOption('dry-run') === true) {
             $io->note(sprintf('%d change(s) would be made (dry run).', $plan->changes()));
 
             return Command::SUCCESS;

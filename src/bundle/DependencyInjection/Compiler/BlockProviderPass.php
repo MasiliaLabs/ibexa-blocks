@@ -25,8 +25,8 @@ final class BlockProviderPass implements CompilerPassInterface
         foreach ($container->findTaggedServiceIds(MasiliaIbexaBlocksBundle::TAG_BLOCK_PARAMETERS) as $id => $tags) {
             $refs[$id] = new Reference($id);
             foreach ($tags as $attributes) {
-                $viewTypes = array_values(array_filter(array_map('trim', explode(',', (string) ($attributes['viewTypes'] ?? '')))));
-                foreach (array_filter(array_map('trim', explode(',', (string) ($attributes['types'] ?? '')))) as $type) {
+                $viewTypes = array_values(array_filter(array_map('trim', explode(',', (string) ($attributes['viewTypes'] ?? ''))), static fn (string $type): bool => $type !== ''));
+                foreach (array_filter(array_map('trim', explode(',', (string) ($attributes['types'] ?? ''))), static fn (string $type): bool => $type !== '') as $type) {
                     $byType[$type][] = ['id' => $id, 'viewTypes' => $viewTypes, 'priority' => (int) ($attributes['priority'] ?? 0)];
                 }
             }

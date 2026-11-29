@@ -4,6 +4,16 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+### Changed
+- PHPStan runs at level 8 with the strict rules (the shared configuration of `masilia/ibexa-dev-tools`, a development dependency). What stays ignored is in `phpstan.neon.dist`, each with its reason: the properties that the values of Ibexa field types expose (and that their base class does not declare), what Ibexa marks `@internal` and this package has to read, the optional packages that it works with and does not require, and the entities of Doctrine. The CI uses the shared workflow (with a `--prefer-lowest` run).
+- `ibexa/fieldtype-matrix` and `ibexa/fieldtype-richtext` are development dependencies: the renderers of those fields are analysed and tested against them.
+- `masilia:blocks:theme:check` loads its user with the user service instead of building Ibexa's internal `UserReference`; the command takes the `UserService` as its last argument (autowired).
+- `RenderableContent::creationDate()` and `modificationDate()` return a `DateTimeInterface`, never null (a content always has both).
+
+### Fixed
+- An image whose field is missing is left out instead of failing.
+- A theme manifest whose `favicons` have a `sizes` or `type` that is not valid is refused for each of them, as before, with the favicon that is at fault named.
+
 ## [0.8.0] - 2026-11-27
 
 ### Changed

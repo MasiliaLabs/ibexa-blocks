@@ -80,7 +80,7 @@ final readonly class ContactFormParameters implements BlockViewParameters
     {
         $answers = [];
         foreach ($form->all() as $name => $field) {
-            if (in_array($name, ['captcha', 'send'], true) || empty($field->getData())) {
+            if (in_array($name, ['captcha', 'send'], true) || in_array($field->getData(), [null, '', [], false, 0, '0'], true)) {
                 continue;
             }
             $answers[(string) $field->getConfig()->getOption('label')] = $field->getData();

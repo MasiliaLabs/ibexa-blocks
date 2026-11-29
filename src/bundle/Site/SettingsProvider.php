@@ -227,7 +227,7 @@ final class SettingsProvider implements ResetInterface
     /** @return list<string> The templates a setting names, used though no file says so (the one of the Featured list, when the site turns it on) */
     public function configuredTemplates(): array
     {
-        return $this->listTypes('featured') === [] ? [] : [(string) $this->featured()['template']];
+        return $this->listTypes('featured') === [] ? [] : [$this->featured()['template']];
     }
 
     /** @return list<string> The view types the bundle shows for the block types a theme names */

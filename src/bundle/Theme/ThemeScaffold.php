@@ -38,8 +38,8 @@ final readonly class ThemeScaffold
         }
 
         $assetsDirectory = 'assets/themes/' . $name;
-        $styles = $parentAssets?->styles ?? [];
-        $extra = $parentAssets?->extra ?? [];
+        $styles = $parentAssets->styles ?? [];
+        $extra = $parentAssets->extra ?? [];
         $yaml = [
             $parent !== null
                 ? sprintf('# The theme "%s", built on "%s": it shows the pages as that theme does, and says here and in its templates what differs.', $name, $parent)

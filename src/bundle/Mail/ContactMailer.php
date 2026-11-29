@@ -89,11 +89,12 @@ final readonly class ContactMailer
     }
 
     /** The answer to the question that asks for a name: the last label that has "name" in it. */
+    /** @param array<string, mixed> $answers */
     private static function contactName(array $answers): string
     {
         $name = '';
         foreach ($answers as $label => $value) {
-            if (str_contains(self::normalize((string) $label), 'name') && is_scalar($value)) {
+            if (str_contains(self::normalize($label), 'name') && is_scalar($value)) {
                 $name = (string) $value;
             }
         }
@@ -101,11 +102,15 @@ final readonly class ContactMailer
         return trim($name);
     }
 
-    /** The first answer to a question that asks for an email address, if it is one. */
+    /**
+     * The first answer to a question that asks for an email address, if it is one.
+     *
+     * @param array<string, mixed> $answers
+     */
     private static function visitorEmail(array $answers): ?string
     {
         foreach ($answers as $label => $value) {
-            $key = self::normalize((string) $label);
+            $key = self::normalize($label);
             if ((str_contains($key, 'email') || str_contains($key, 'e-mail')) && is_string($value) && filter_var($value, FILTER_VALIDATE_EMAIL) !== false) {
                 return $value;
             }

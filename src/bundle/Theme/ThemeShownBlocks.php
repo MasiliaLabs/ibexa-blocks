@@ -35,7 +35,7 @@ final readonly class ThemeShownBlocks implements ShownBlocks, ShownViews
     public function contentTypes(string $siteaccess, string $view): array
     {
         $design = (string) $this->config->getParameter('design', null, $siteaccess);
-        $chain = array_values(array_unique([$design, ...(array) ($this->designs[$design] ?? [])]));
+        $chain = array_values(array_unique([$design, ...($this->designs[$design] ?? [])]));
         $folders = BlockRegistry::folders($view);
 
         $types = [];
@@ -45,14 +45,15 @@ final readonly class ThemeShownBlocks implements ShownBlocks, ShownViews
             }
             foreach ($this->themes->directories() as $directory) {
                 foreach ($folders as $folder) {
-                    foreach (glob(sprintf('%s/%s/%s/*.twig', rtrim($directory, '/'), $theme, $folder)) ?: [] as $file) {
+                    $files = glob(sprintf('%s/%s/%s/*.twig', rtrim($directory, '/'), $theme, $folder));
+                    foreach ($files === false ? [] : $files as $file) {
                         $types[basename($file, '.twig')] = true;
                     }
                 }
             }
         }
         unset($types[BlockRegistry::ANY]);
-        $types = array_keys($types);
+        $types = array_map('strval', array_keys($types));
         sort($types);
 
         return $types;
