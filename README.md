@@ -24,9 +24,9 @@ The **front office** of an Ibexa site whose pages are made of blocks. A page hol
 - **List blocks**: automatic items (the latest of a type), featured items and "all posts", driven by configuration.
 - **Search** (`/search` and JSON endpoints) with sorts, facets and popular searches.
 - **Forms by mail**: contact forms built from a matrix of questions, mailed to the recipients the block names.
-- **Newsletter** with double opt-in (`/api/subscribe`, confirmation and unsubscribe links, `app_subscriber` table).
+- **The newsletter** is the package [`masilia/ibexa-newsletter`](https://github.com/MasiliaLabs/ibexa-newsletter) since 0.10 (it was part of this one).
 - **Theme tooling**: `masilia:blocks:themes`, `masilia:blocks:theme:check`, `masilia:blocks:theme:create`.
-- **Contracts** (`Themes`, `ShownViews`, `Subscribers`, `ListPreview`…) for the packages that build on it.
+- **Contracts** (`Themes`, `ShownViews`, `ListPreview`, `SharedConventions`…) for the packages that build on it.
 
 ## Requirements
 
@@ -56,14 +56,6 @@ composer require masilia/ibexa-blocks
    ```yaml
    masilia_ibexa_blocks:
        resource: '@MasiliaIbexaBlocksBundle/Resources/config/routing.yaml'
-   masilia_ibexa_blocks_newsletter:        # only if you use the newsletter
-       resource: '@MasiliaIbexaBlocksBundle/Resources/config/routing_newsletter.yaml'
-   ```
-
-3. If you use the newsletter, create its table (`doctrine/orm` and `doctrine/doctrine-migrations-bundle` are needed for that part):
-
-   ```bash
-   php bin/console doctrine:migrations:migrate
    ```
 
 ### With Symfony Flex
@@ -82,7 +74,7 @@ The Masilia recipes do the first steps for you. Add their endpoint once to the `
 }
 ```
 
-Then `composer require masilia/ibexa-blocks` enables the bundle and writes `config/routes/aa_masilia_ibexa_blocks.yaml` (loaded before Ibexa's routes) and `config/packages/masilia_ibexa_blocks.yaml`. What is left is yours: the content model, a theme and a site (`masilia:blocks:*`), and the newsletter routes if you use it. The manual steps above and below stay valid.
+Then `composer require masilia/ibexa-blocks` enables the bundle and writes `config/routes/aa_masilia_ibexa_blocks.yaml` (loaded before Ibexa's routes) and `config/packages/masilia_ibexa_blocks.yaml`. What is left is yours: the content model, a theme and a site (`masilia:blocks:*`). The manual steps above and below stay valid.
 
 ## Configuration
 
@@ -110,25 +102,17 @@ masilia_ibexa_blocks:
             forms:
                 content_types: [steps_form]
                 from_address: contact@example.org
-            newsletter:
-                enabled: true
-                from_address: contact@example.org
-                subject: Confirm your subscription
         my_site_group:             # what differs for one site
             layout_remote_id: my_layout_config   # the layout of the site (logo, footer)
-            newsletter:
-                subject: Confirm your subscription to My Site
-                list_name: the My Site newsletter
 ```
 
-The sections are `conventions`, `model`, `themes`, `blocks`, `search`, `fields`, `forms`, `newsletter` and `rate_limit`, with `layout_remote_id`, `layout_menus` and `favicons`; the full tree is `bin/console config:dump-reference masilia_ibexa_blocks` (the defaults are those of the code: a setting nobody says is not in the tree).
+The sections are `conventions`, `model`, `themes`, `blocks`, `search`, `fields`, `forms` and `rate_limit` (`newsletter` is still accepted, deprecated: it is read by `masilia/ibexa-newsletter`), with `layout_remote_id`, `layout_menus` and `favicons`; the full tree is `bin/console config:dump-reference masilia_ibexa_blocks` (the defaults are those of the code: a setting nobody says is not in the tree).
 
 #### How a site gets its settings
 
 Each setting is read **when it is used**, for the site of the request, in this order: the **registry of the sites** (`masilia/ibexa-sites`: the `site_email` of the site is the address the mails are sent from, `layout_remote_id` the layout), then the siteaccess, then its group, then `default`, then the default of the code. A setting is looked up on its own: a site that says `newsletter.subject` keeps the `from_address` of `default`. A list (`content_types: [...]`) or a table (`sorts`, `facets`, `variations`, `items_field_by_type`, `auto_item_sort_fields`) is one setting: the more specific scope **replaces** it, it is not merged.
 
-- `newsletter.list_id` names the list of subscribers of a site (`default`): sites that give the same one share them, the others have their own, and the same address can subscribe to both.
-- The newsletter, the list blocks and the contact forms are always there once one scope turns them on; a site that did not answers `404` on the newsletter routes, and the list providers leave its blocks alone.
+- The list blocks and the contact forms are always there once one scope turns them on; the list providers leave the blocks of a site that did not alone.
 - `themes.directories` and `model.directories` are those of the site; a command (`theme:check`, `model:install`) uses the default siteaccess, or `--siteaccess`. A package that adds directories writes them under `system.default`.
 - What the resolver says is kept for the request (the service is reset between two: `kernel.reset`), so reading a setting twice costs a lookup in an array; never keep a setting in a property of your own service.
 - Ibexa does not check the name of a scope: a typo is a setting no siteaccess reads. `bin/console masilia:blocks:settings [--siteaccess=<name> | --all] [--strict]` shows the value each setting has for a site and where it comes from (siteaccess, group or `default`; what nobody says is left to the code), what the registry of the sites says before them (`site_email`, `site_name`), warns of a scope that is no siteaccess nor group, and checks the icons of the site (`--strict` fails on a typo or a missing icon).
@@ -165,10 +149,9 @@ masilia_ibexa_blocks:
         default:
             rate_limit:
                 forms_submit: { limit: 5, interval: '10 minutes' }   # POST /api/forms/submit
-                subscribe:    { limit: 3, interval: '1 hour' }       # POST /api/subscribe
 ```
 
-Over the limit the answer is `429` with a `Retry-After` header. A visitor is told apart by its address (`Request::getClientIp()`): behind a proxy such as Varnish, set `framework.trusted_proxies` (and `trusted_headers`), or every visitor has the address of the proxy and the limit becomes one for the whole site. The unsubscribe link of the newsletter shows a confirmation page first (a theme may write `emails/unsubscribe_confirm.html.twig`; its form posts to the current address); the change is made by the button, so a mail scanner that opens the link unsubscribes nobody.
+Over the limit the answer is `429` with a `Retry-After` header. A visitor is told apart by its address (`Request::getClientIp()`): behind a proxy such as Varnish, set `framework.trusted_proxies` (and `trusted_headers`), or every visitor has the address of the proxy and the limit becomes one for the whole site.
 
 ## Showing pages and blocks
 

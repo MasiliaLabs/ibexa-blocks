@@ -8,9 +8,6 @@ use FilesystemIterator;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
-use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
-use Masilia\Bundle\IbexaBlocks\Newsletter\StoredSubscribers;
-use Masilia\Bundle\IbexaBlocks\Newsletter\SubscriberStore;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeCatalog;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeScaffold;
@@ -23,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 
-/** What the assistant package reads from this one: themes, the views a design shows, the lists, the subscribers. */
+/** What the assistant package reads from this one: themes, the views a design shows, the lists. */
 final class ThemeContractsTest extends TestCase
 {
     private string $project;
@@ -96,22 +93,6 @@ final class ThemeContractsTest extends TestCase
         self::assertNotSame([], $created['next']);
         $this->expectExceptionMessage('already exists');
         $catalog->create('shop', 'standard');
-    }
-
-    public function testASubscriberIsReadWithoutItsToken(): void
-    {
-        $subscriber = (new Subscriber())->setEmail('a@example.org')->setName('Ada')->setConfirmationToken('secret-token')->setConfirmed(true);
-        $subscriber->onPrePersist();
-        $store = $this->createMock(SubscriberStore::class);
-        $store->method('count')->willReturn(1);
-        $store->method('latest')->with(5)->willReturn([$subscriber]);
-        $subscribers = new StoredSubscribers($store);
-
-        self::assertSame(1, $subscribers->count());
-        $row = $subscribers->latest(5)[0];
-        self::assertSame(['email', 'list', 'name', 'confirmed', 'active', 'subscribed_at'], array_keys($row));
-        self::assertSame('a@example.org', $row['email']);
-        self::assertStringNotContainsString('secret-token', json_encode($row, JSON_THROW_ON_ERROR));
     }
 
     public function testAListPreviewGivesTheIdAndTheNameOfWhatTheListShows(): void

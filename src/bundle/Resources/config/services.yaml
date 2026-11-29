@@ -98,7 +98,6 @@ services:
 
     Masilia\Bundle\IbexaBlocks\Controller\:
         resource: '../../Controller/'
-        exclude: '../../Controller/SubscriptionController.php'
         tags: ['controller.service_arguments']
     # The folder of the blocks of a page is storage: 404 on the front (above BlockViewProvider, below the project's content_view).
     Masilia\Bundle\IbexaBlocks\View\BlocksFolderViewProvider:
