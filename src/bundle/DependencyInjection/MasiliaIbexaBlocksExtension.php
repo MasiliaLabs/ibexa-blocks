@@ -13,26 +13,26 @@ use Masilia\Bundle\IbexaBlocks\Block\Provider\FeaturedParameters;
 use Masilia\Bundle\IbexaBlocks\Content\Renderer\RichtextRenderer;
 use Masilia\Bundle\IbexaBlocks\Form\ContactFormParameters;
 use Masilia\Bundle\IbexaBlocks\MasiliaIbexaBlocksBundle;
+use Masilia\Bundle\IbexaBlocks\RateLimit\RequestRateLimits;
 use Masilia\Bundle\IbexaBlocks\Search\LatestContents;
 use Masilia\Bundle\IbexaBlocks\Search\SearchService;
 use Masilia\Bundle\IbexaBlocks\Site\IbexaCacheTagger;
-use Masilia\Bundle\IbexaBlocks\RateLimit\RequestRateLimits;
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Site\NovactiveMenuProvider;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Site\ToolboxAdminMetaProvider;
 use Masilia\Contracts\EditorialToolbox\Meta\AdminMetaBuilderInterface;
 use Masilia\Contracts\IbexaBlocks\AdminMetaProvider;
+use Masilia\Contracts\IbexaBlocks\CacheTagger;
 use Masilia\Contracts\IbexaBlocks\MenuProvider;
 use Novactive\EzMenuManager\Service\MenuBuilder;
-use Masilia\Contracts\IbexaBlocks\CacheTagger;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
-use Symfony\Component\DependencyInjection\Reference;
-use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\DependencyInjection\Extension\Extension;
 use Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface;
 use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
+use Symfony\Component\DependencyInjection\Reference;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
 final class MasiliaIbexaBlocksExtension extends Extension implements PrependExtensionInterface
 {
@@ -52,13 +52,13 @@ final class MasiliaIbexaBlocksExtension extends Extension implements PrependExte
         $container->prependExtensionConfig('doctrine', ['orm' => ['mappings' => ['MasiliaIbexaBlocks' => [
             'type' => 'attribute',
             'is_bundle' => false,
-            'dir' => __DIR__ . '/../Entity',
+            'dir' => __DIR__.'/../Entity',
             'prefix' => 'Masilia\\Bundle\\IbexaBlocks\\Entity',
             'alias' => 'MasiliaIbexaBlocks',
         ]]]]);
         if ($container->hasExtension('doctrine_migrations')) {
             $container->prependExtensionConfig('doctrine_migrations', ['migrations_paths' => [
-                'Masilia\\Bundle\\IbexaBlocks\\Migrations' => __DIR__ . '/../Migrations',
+                'Masilia\\Bundle\\IbexaBlocks\\Migrations' => __DIR__.'/../Migrations',
             ]]);
         }
     }
@@ -72,7 +72,7 @@ final class MasiliaIbexaBlocksExtension extends Extension implements PrependExte
     {
         $config = $this->processConfiguration(new Configuration(), $configs);
 
-        $loader = new YamlFileLoader($container, new FileLocator(__DIR__ . '/../Resources/config'));
+        $loader = new YamlFileLoader($container, new FileLocator(__DIR__.'/../Resources/config'));
         $loader->load('default_settings.yaml');
         $loader->load('services.yaml');
         // The newsletter is a set of services and routes: they are there as soon as one scope turns it on, and each site answers
@@ -184,10 +184,10 @@ final class MasiliaIbexaBlocksExtension extends Extension implements PrependExte
     {
         $leaves = [];
         foreach ($node as $key => $value) {
-            if (is_array($value) && !array_is_list($value) && !in_array($prefix . '.' . $key, SettingsProvider::TABLES, true)) {
-                $leaves += self::leaves($value, $prefix . '.' . $key);
+            if (is_array($value) && !array_is_list($value) && !in_array($prefix.'.'.$key, SettingsProvider::TABLES, true)) {
+                $leaves += self::leaves($value, $prefix.'.'.$key);
             } else {
-                $leaves[$prefix . '.' . $key] = $value;
+                $leaves[$prefix.'.'.$key] = $value;
             }
         }
 

@@ -11,8 +11,8 @@ use Psr\Container\ContainerInterface;
 final readonly class BlockProviders
 {
     /**
-     * @param ContainerInterface                                                                 $providers The providers by service id (set by BlockProviderPass)
-     * @param array<string, list<array{id: string, viewTypes: list<string>, priority: int}>>     $byType    Content type => its providers
+     * @param ContainerInterface                                                             $providers The providers by service id (set by BlockProviderPass)
+     * @param array<string, list<array{id: string, viewTypes: list<string>, priority: int}>> $byType    Content type => its providers
      */
     public function __construct(
         private ContainerInterface $providers,

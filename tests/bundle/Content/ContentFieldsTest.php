@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Content;
 
+use Closure;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
-use Masilia\Bundle\IbexaBlocks\Content\ContentFields;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
+use LogicException;
+use Masilia\Bundle\IbexaBlocks\Content\ContentFields;
 use Masilia\Bundle\IbexaBlocks\Content\FieldRendererRegistry;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use PHPUnit\Framework\TestCase;
@@ -23,8 +25,10 @@ final class ContentFieldsTest extends TestCase
     private function fields(): ContentFields
     {
         $content = $this->content($this->type('page', ['title' => ['type' => 'ibexa_string'], 'image' => ['type' => 'ibexa_image'], 'body' => ['type' => 'ibexa_text']]));
-        $renderer = new class(fn (string $identifier) => $this->rendered[] = $identifier) implements FieldRenderer {
-            public function __construct(private \Closure $seen) {}
+        $renderer = new readonly class(fn (string $identifier) => $this->rendered[] = $identifier) implements FieldRenderer {
+            public function __construct(private Closure $seen)
+            {
+            }
 
             public function render(Content $content, string $identifier, FieldDefinition $definition): mixed
             {
@@ -32,7 +36,7 @@ final class ContentFieldsTest extends TestCase
 
                 return match ($identifier) {
                     'title' => 'Hello',
-                    'image' => static fn (string $variation = 'original'): string => 'image@' . $variation,
+                    'image' => static fn (string $variation = 'original'): string => 'image@'.$variation,
                     default => null,
                 };
             }
@@ -81,15 +85,17 @@ final class ContentFieldsTest extends TestCase
         self::assertCount(3, $fields);
         self::assertSame(['title', 'image', 'body'], array_keys(iterator_to_array($fields)));
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $fields['title'] = 'x';
     }
 
     public function testAnImageSetIsFixedAtTheVariationOfAManifestOrLeftToTheTemplate(): void
     {
-        $set = new \Masilia\IbexaBlocks\Value\ImageSet(static fn (string $variation) => new \Masilia\IbexaBlocks\Value\Image('/img/' . $variation));
-        $renderer = new class($set) implements FieldRenderer {
-            public function __construct(private object $set) {}
+        $set = new \Masilia\IbexaBlocks\Value\ImageSet(static fn (string $variation) => new \Masilia\IbexaBlocks\Value\Image('/img/'.$variation));
+        $renderer = new readonly class($set) implements FieldRenderer {
+            public function __construct(private object $set)
+            {
+            }
 
             public function render(Content $content, string $identifier, FieldDefinition $definition): mixed
             {

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Content\Renderer;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Ibexa\Core\FieldType\RelationList\Value as RelationListValue;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Psr\Log\LoggerInterface;
@@ -76,6 +76,6 @@ final readonly class RelationRenderer implements FieldRenderer
     /** @return list<string> */
     private function summaryTypes(): array
     {
-        return array_values(array_map('strval', (array) ($this->settings?->get('fields.summary_types', []) ?? [])));
+        return array_values(array_map(strval(...), (array) ($this->settings?->get('fields.summary_types', []) ?? [])));
     }
 }

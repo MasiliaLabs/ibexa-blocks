@@ -9,6 +9,7 @@ use Ibexa\Core\MVC\Symfony\SiteAccessGroup;
 use Masilia\Bundle\IbexaBlocks\Controller\SearchController;
 use Masilia\Bundle\IbexaBlocks\Routing\SiteAccessGroupExpression;
 use PHPUnit\Framework\TestCase;
+use ReflectionMethod;
 use Symfony\Component\ExpressionLanguage\ExpressionLanguage;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\Attribute\Route;
@@ -30,7 +31,7 @@ final class SiteAccessGroupExpressionTest extends TestCase
     /** The condition of the route, as written on the controller, with the parameter the router resolves. */
     private function condition(): string
     {
-        $attributes = (new \ReflectionMethod(SearchController::class, 'page'))->getAttributes(Route::class);
+        $attributes = (new ReflectionMethod(SearchController::class, 'page'))->getAttributes(Route::class);
         self::assertCount(1, $attributes);
         $condition = $attributes[0]->newInstance()->getCondition();
         self::assertStringContainsString('%admin_group_name%', (string) $condition);
@@ -68,11 +69,11 @@ final class SiteAccessGroupExpressionTest extends TestCase
         $language = new ExpressionLanguage();
         $language->registerProvider(new SiteAccessGroupExpression());
         $php = $language->compile("siteaccess_in_group('admin_group')", ['request']);
-        self::assertStringContainsString(SiteAccessGroupExpression::class . '::inGroup($request', $php);
+        self::assertStringContainsString(SiteAccessGroupExpression::class.'::inGroup($request', $php);
 
         $admin = $this->request(['admin_group']);
         $front = $this->request(['front_group']);
-        self::assertTrue((static fn (Request $request): bool => eval('return ' . $php . ';'))($admin));
-        self::assertFalse((static fn (Request $request): bool => eval('return ' . $php . ';'))($front));
+        self::assertTrue((static fn (Request $request): bool => eval('return '.$php.';'))($admin));
+        self::assertFalse((static fn (Request $request): bool => eval('return '.$php.';'))($front));
     }
 }

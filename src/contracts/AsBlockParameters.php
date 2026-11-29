@@ -4,11 +4,13 @@ declare(strict_types=1);
 
 namespace Masilia\Contracts\IbexaBlocks;
 
+use Attribute;
+
 /**
  * Declares a class as a provider of parameters for blocks of some content types: #[AsBlockParameters(['grid_cards', 'slider'])].
  * Registered by this attribute alone. Providers of one type run in order of priority, the highest first.
  */
-#[\Attribute(\Attribute::TARGET_CLASS)]
+#[Attribute(Attribute::TARGET_CLASS)]
 final readonly class AsBlockParameters
 {
     /**

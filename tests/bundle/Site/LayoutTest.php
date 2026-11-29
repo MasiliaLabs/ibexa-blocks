@@ -20,6 +20,7 @@ use Masilia\Contracts\IbexaBlocks\LinkProvider;
 use Masilia\Contracts\IbexaBlocks\MenuProvider;
 use Masilia\IbexaBlocks\Value\Link;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -32,17 +33,17 @@ final class LayoutTest extends TestCase
     {
         $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('hasParameter')->willReturnCallback(static fn (string $name) => array_key_exists($name, $values));
-        $config->method('getParameter')->willReturnCallback(static fn (string $name, ?string $namespace = null, ?string $scope = null) => $values[$name . ($scope !== null ? '@' . $scope : '')] ?? null);
+        $config->method('getParameter')->willReturnCallback(static fn (string $name, ?string $namespace = null, ?string $scope = null) => $values[$name.($scope !== null ? '@'.$scope : '')] ?? null);
 
         return $config;
     }
 
     public function testTheLayoutContentIsFoundByTheRemoteIdOfTheSiteAndIsNullWhenThereIsNone(): void
     {
-        $content = $this->createMock(Content::class);
+        $content = $this->createStub(Content::class);
         $contents = $this->createMock(ContentService::class);
         $contents->expects(self::once())->method('loadContentByRemoteId')->with('site_layout')->willReturn($content);
-        $factory = (new \ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor();
+        $factory = (new ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor();
 
         $provider = new LayoutProvider($this->config(['layout_remote_id' => 'site_layout', 'layout_menus' => ['header' => 'main']]), $contents, $factory);
 
@@ -65,9 +66,16 @@ final class LayoutTest extends TestCase
             'languages@site_fr' => ['fre-FR'],
             'languages@site_ar' => ['ara-SA'],
         ]);
-        $links = new class() implements LinkProvider {
-            public function forLocation(Location $location): Link { return new Link('/', 'x'); }
-            public function urlForLocation(int $locationId, ?string $siteaccess = null): string { return sprintf('/%s/%d', $siteaccess ?? 'current', $locationId); }
+        $links = new class implements LinkProvider {
+            public function forLocation(Location $location): Link
+            {
+                return new Link('/', 'x');
+            }
+
+            public function urlForLocation(int $locationId, ?string $siteaccess = null): string
+            {
+                return sprintf('/%s/%d', $siteaccess ?? 'current', $locationId);
+            }
         };
         $version = $this->createMock(VersionInfo::class);
         $version->method('__get')->willReturnCallback(static fn (string $name) => $name === 'languageCodes' ? ['eng-GB', 'fre-FR', 'spa-ES'] : null);
@@ -84,18 +92,21 @@ final class LayoutTest extends TestCase
 
     public function testTheHeaderGetsTheMenuTheLanguagesAndTheLayoutAndTheFooterItsMenus(): void
     {
-        $menus = new class() implements MenuProvider {
-            public function menu(string $type, int $rootLocationId): mixed { return $type . '@' . $rootLocationId; }
+        $menus = new class implements MenuProvider {
+            public function menu(string $type, int $rootLocationId): mixed
+            {
+                return $type.'@'.$rootLocationId;
+            }
         };
         $config = $this->config(['layout_menus' => ['header' => 'main', 'footer' => 'menu_footer', 'footer_bottom' => 'menu_footer_bottom'], 'content.tree_root.location_id' => 62, 'languages' => ['fre-FR']]);
-        $layout = new LayoutProvider($config, $this->createMock(ContentService::class), (new \ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor());
+        $layout = new LayoutProvider($config, $this->createStub(ContentService::class), (new ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor());
         $locations = $this->createMock(LocationService::class);
         $locations->method('loadLocation')->willThrowException(new NotFoundException('location', 1));
         $twig = new Environment(new ArrayLoader([
             '@ibexadesign/layout/header.twig' => 'header {{ menu_header }} {{ switch_languages|length }} {{ current_language }} {{ current_uri }}',
             '@ibexadesign/layout/footer.twig' => 'footer {{ menu_footer }} {{ legal_links }}',
         ]));
-        $controller = new LayoutController($layout, $menus, new LanguageSwitcher($config, $this->createMock(LinkProvider::class)), $locations, $config, $twig);
+        $controller = new LayoutController($layout, $menus, new LanguageSwitcher($config, $this->createStub(LinkProvider::class)), $locations, $config, $twig);
 
         self::assertSame('header main@62 0 fre-FR /about', $controller->header(5, '/about')->getContent());
         self::assertSame('footer menu_footer@62 menu_footer_bottom@62', $controller->footer()->getContent());

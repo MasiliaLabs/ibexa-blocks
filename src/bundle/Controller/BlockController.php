@@ -4,14 +4,13 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Controller;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Core\MVC\Symfony\View\ContentView;
 use Masilia\Bundle\IbexaBlocks\Block\BlockProviders;
 use Masilia\Bundle\IbexaBlocks\Block\BlockRegistry;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Block\ViewState;
 use Masilia\IbexaBlocks\Conventions;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 /**
@@ -70,7 +69,7 @@ final readonly class BlockController
             $page,
             ['block' => $block, 'fields' => $fields, 'item_link' => $block->link()],
         ));
-        $view->setTemplateIdentifier($state->template() !== null ? '@ibexadesign/' . ltrim($state->template(), '/') : $resolved->template);
+        $view->setTemplateIdentifier($state->template() !== null ? '@ibexadesign/'.ltrim($state->template(), '/') : $resolved->template);
 
         return $view;
     }

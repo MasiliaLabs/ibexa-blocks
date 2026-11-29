@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\View;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Core\MVC\Symfony\View\ContentView;
 use Ibexa\Core\MVC\Symfony\View\View;
 use Ibexa\Core\MVC\Symfony\View\ViewProvider;
 use Masilia\Bundle\IbexaBlocks\Block\BlockRegistry;
 use Masilia\Bundle\IbexaBlocks\Controller\BlockController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 
 /**
@@ -20,8 +19,6 @@ use Symfony\Component\HttpKernel\Controller\ControllerReference;
  */
 final readonly class BlockViewProvider implements ViewProvider
 {
-    /**
-     */
     public function __construct(
         private BlockRegistry $registry,
         private SettingsProvider $provider,
@@ -40,7 +37,7 @@ final readonly class BlockViewProvider implements ViewProvider
         }
 
         $provided = new ContentView();
-        $provided->setControllerReference(new ControllerReference(BlockController::class . '::view'));
+        $provided->setControllerReference(new ControllerReference(BlockController::class.'::view'));
 
         return $provided;
     }

@@ -26,11 +26,11 @@ final readonly class ThemeAssets
 
     public function stylesheetSource(): string
     {
-        return $this->directory . '/scss/main.scss';
+        return $this->directory.'/scss/main.scss';
     }
 
     public function scriptSource(): string
     {
-        return $this->directory . '/js/main.js';
+        return $this->directory.'/js/main.js';
     }
 }

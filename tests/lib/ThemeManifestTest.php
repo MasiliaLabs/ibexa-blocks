@@ -68,7 +68,7 @@ final class ThemeManifestTest extends TestCase
         ]);
 
         self::assertSame('assets/themes/fuelexit', $manifest->assets->directory);
-        self::assertSame('fuelexit.css', $manifest->assets->entry . '.css');
+        self::assertSame('fuelexit.css', $manifest->assets->entry.'.css');
         self::assertSame('assets/themes/fuelexit/scss/main.scss', $manifest->assets->stylesheetSource());
         self::assertSame('assets/themes/fuelexit/js/main.js', $manifest->assets->scriptSource());
         self::assertSame(['fa-icons'], $manifest->assets->styles);
@@ -133,7 +133,7 @@ final class ThemeManifestTest extends TestCase
         foreach ([['preconnect' => 'https://x.test'], ['preconnect' => ['http://x.test']], ['preconnect' => ['https://x.test/path']], ['preconnect' => [['origin' => 'https://x.test', 'crossorigin' => 'yes']]], ['preconnect' => [['origin' => 'https://x.test', 'as' => 'font']]]] as $bad) {
             try {
                 ThemeManifest::fromArray('t', $bad);
-                self::fail('must be refused: ' . json_encode($bad));
+                self::fail('must be refused: '.json_encode($bad));
             } catch (InvalidThemeManifest $e) {
                 self::assertStringContainsString('preconnect', $e->getMessage());
             }

@@ -4,13 +4,12 @@ declare(strict_types=1);
 
 namespace Masilia\Tests\IbexaBlocks\Bundle\Site;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\LocationService;
 use Ibexa\Contracts\Core\Repository\Repository;
-use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Ibexa\Core\Repository\Values\Content\Location;
 use Ibexa\Core\Repository\Values\ContentType\ContentType;
@@ -20,7 +19,7 @@ use Masilia\Contracts\IbexaSites\Problem;
 use Masilia\Contracts\IbexaSites\Site;
 use Masilia\Contracts\IbexaSites\SiteRegistry;
 use Masilia\Contracts\IbexaSites\SiteStatus;
-use Masilia\IbexaBlocks\Conventions;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 
 final class SiteCreatorTest extends TestCase
@@ -105,18 +104,48 @@ final class SiteCreatorTest extends TestCase
             public array $created = [];
 
             /** @param list<Problem> $problems */
-            public function __construct(private array $problems, private ?Site $existing = null)
+            public function __construct(private readonly array $problems, private readonly ?Site $existing = null)
             {
             }
 
-            public function list(): array { return []; }
-            public function find(string $identifier): ?Site { return $this->existing; }
-            public function check(Site $site, bool $isNew): array { return $this->problems; }
-            public function problems(Site $site, bool $isNew): array { return []; }
-            public function create(Site $site): Site { return $this->created[] = $site; }
-            public function update(Site $site): Site { return $site; }
-            public function setStatus(string $identifier, SiteStatus $status): Site { return $this->created[0]; }
-            public function delete(string $identifier): void {}
+            public function list(): array
+            {
+                return [];
+            }
+
+            public function find(string $identifier): ?Site
+            {
+                return $this->existing;
+            }
+
+            public function check(Site $site, bool $isNew): array
+            {
+                return $this->problems;
+            }
+
+            public function problems(Site $site, bool $isNew): array
+            {
+                return [];
+            }
+
+            public function create(Site $site): Site
+            {
+                return $this->created[] = $site;
+            }
+
+            public function update(Site $site): Site
+            {
+                return $site;
+            }
+
+            public function setStatus(string $identifier, SiteStatus $status): Site
+            {
+                return $this->created[0];
+            }
+
+            public function delete(string $identifier): void
+            {
+            }
         };
     }
 

@@ -11,15 +11,15 @@ namespace Masilia\IbexaBlocks\Form;
 final readonly class ContactSettings
 {
     /**
-     * @param list<string> $contentTypes        The block types that are contact forms
-     * @param string       $fieldsField         The matrix field: one row per question (label, type, is_required, values)
-     * @param string       $recipientsField     The field (authors, or addresses) of who receives the answers
-     * @param string       $senderField         The field with the address the mails are sent from
-     * @param string       $successField        The field with the message shown when the mail is sent
-     * @param string       $errorField          The field with the message shown when it could not be sent
-     * @param string       $template            The mail to the recipients (blocks "subject" and "body"), relative to the templates of the theme
+     * @param list<string> $contentTypes         The block types that are contact forms
+     * @param string       $fieldsField          The matrix field: one row per question (label, type, is_required, values)
+     * @param string       $recipientsField      The field (authors, or addresses) of who receives the answers
+     * @param string       $senderField          The field with the address the mails are sent from
+     * @param string       $successField         The field with the message shown when the mail is sent
+     * @param string       $errorField           The field with the message shown when it could not be sent
+     * @param string       $template             The mail to the recipients (blocks "subject" and "body"), relative to the templates of the theme
      * @param string       $confirmationTemplate The mail to the visitor, when one of the answers is an email address
-     * @param bool         $captcha             Ask for a captcha (needs gregwar/captcha-bundle)
+     * @param bool         $captcha              Ask for a captcha (needs gregwar/captcha-bundle)
      */
     public function __construct(
         public array $contentTypes = [],
@@ -44,7 +44,7 @@ final readonly class ContactSettings
         $contact = (array) ($settings['contact'] ?? []);
 
         return new self(
-            contentTypes: array_values(array_map('strval', (array) ($contact['content_types'] ?? []))),
+            contentTypes: array_values(array_map(strval(...), (array) ($contact['content_types'] ?? []))),
             fieldsField: (string) ($contact['fields_field'] ?? $d->fieldsField),
             recipientsField: (string) ($contact['recipients_field'] ?? $d->recipientsField),
             senderField: (string) ($contact['sender_field'] ?? $d->senderField),

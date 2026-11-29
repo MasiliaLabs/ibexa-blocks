@@ -13,7 +13,7 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinitionCreateStru
 /** Writes a ModelPlan: creates the groups and the types, adds the missing fields, allows the blocks on the pages. */
 final readonly class ModelInstaller
 {
-    private const SORT_FIELDS = [
+    private const array SORT_FIELDS = [
         'path' => Location::SORT_FIELD_PATH,
         'published' => Location::SORT_FIELD_PUBLISHED,
         'modified' => Location::SORT_FIELD_MODIFIED,
@@ -55,7 +55,7 @@ final readonly class ModelInstaller
                 $done[] = sprintf('type "%s" created (%d fields)', $item['type']->identifier, count($item['add']));
             } elseif ($item['action'] === 'complete') {
                 $this->complete($item['type'], $item['add'], $item['container']);
-                $done[] = sprintf('type "%s" completed: %s', $item['type']->identifier, trim(($item['container'] ? 'now a container ' : '') . implode(', ', $item['add'])));
+                $done[] = sprintf('type "%s" completed: %s', $item['type']->identifier, trim(($item['container'] ? 'now a container ' : '').implode(', ', $item['add'])));
             }
         }
         foreach ($plan->selections as $selection) {

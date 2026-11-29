@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Block\Provider;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 use Masilia\Bundle\IbexaBlocks\Search\SearchService;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\BlockViewParameters;
 use Masilia\IbexaBlocks\Block\ViewState;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;

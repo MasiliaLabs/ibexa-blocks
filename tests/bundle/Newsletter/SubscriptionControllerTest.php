@@ -4,13 +4,13 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Newsletter;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Masilia\Bundle\IbexaBlocks\Controller\SubscriptionController;
 use Masilia\Bundle\IbexaBlocks\Entity\Subscriber;
 use Masilia\Bundle\IbexaBlocks\Newsletter\SubscriberStore;
 use Masilia\Bundle\IbexaBlocks\Newsletter\SubscriptionMailer;
 use Masilia\Bundle\IbexaBlocks\Newsletter\Subscriptions;
 use Masilia\IbexaBlocks\Newsletter\NewsletterSettings;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use Symfony\Component\Mailer\Envelope;
@@ -33,30 +33,58 @@ final class SubscriptionControllerTest extends TestCase
         $this->subscriber = (new Subscriber())->setEmail('ada@example.org')->setName('Ada');
         $this->subscriber->generateConfirmationToken();
         $subscriber = $this->subscriber;
-        $store = new class($subscriber) implements SubscriberStore {
-            public function __construct(private Subscriber $subscriber) {}
+        $store = new readonly class($subscriber) implements SubscriberStore {
+            public function __construct(private Subscriber $subscriber)
+            {
+            }
 
-            public function byEmail(string $email, string $listId = 'default'): ?Subscriber { return $email === $this->subscriber->getEmail() ? $this->subscriber : null; }
+            public function byEmail(string $email, string $listId = 'default'): ?Subscriber
+            {
+                return $email === $this->subscriber->getEmail() ? $this->subscriber : null;
+            }
 
-            public function byToken(string $token, string $listId = 'default'): ?Subscriber { return $token === $this->subscriber->getConfirmationToken() ? $this->subscriber : null; }
+            public function byToken(string $token, string $listId = 'default'): ?Subscriber
+            {
+                return $token === $this->subscriber->getConfirmationToken() ? $this->subscriber : null;
+            }
 
-            public function count(?string $listId = null): int { return 1; }
+            public function count(?string $listId = null): int
+            {
+                return 1;
+            }
 
-            public function latest(int $limit, ?string $listId = null): array { return [$this->subscriber]; }
+            public function latest(int $limit, ?string $listId = null): array
+            {
+                return [$this->subscriber];
+            }
 
-            public function add(Subscriber $subscriber): void {}
+            public function add(Subscriber $subscriber): void
+            {
+            }
 
-            public function save(): void {}
+            public function save(): void
+            {
+            }
         };
-        $mailer = new class() implements MailerInterface {
-            public function send(RawMessage $message, ?Envelope $envelope = null): void {}
+        $mailer = new class implements MailerInterface {
+            public function send(RawMessage $message, ?Envelope $envelope = null): void
+            {
+            }
         };
-        $urls = new class() implements UrlGeneratorInterface {
-            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string { return '/' . $name; }
+        $urls = new class implements UrlGeneratorInterface {
+            public function generate(string $name, array $parameters = [], int $referenceType = self::ABSOLUTE_PATH): string
+            {
+                return '/'.$name;
+            }
 
-            public function setContext(RequestContext $context): void {}
+            public function setContext(RequestContext $context): void
+            {
+            }
 
-            public function getContext(): RequestContext { return new RequestContext(); }
+            public function getContext(): RequestContext
+            {
+                return new RequestContext();
+            }
         };
         $settings = $provider ?? TestSettings::provider(newsletter: new NewsletterSettings('news@example.org', 'Confirm', 'the Example newsletter'));
         $twig = new Environment(new ArrayLoader($templates + [

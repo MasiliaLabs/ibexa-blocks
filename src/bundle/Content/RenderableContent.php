@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Content;
 
+use Closure;
+use DateTimeInterface;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Masilia\IbexaBlocks\Value\Link;
@@ -29,14 +31,14 @@ final class RenderableContent
     private ?array $adminMeta = null;
 
     /**
-     * @param \Closure(): Content        $loadContent
-     * @param \Closure(): (Location|null) $loadLocation
+     * @param Closure(): Content         $loadContent
+     * @param Closure(): (Location|null) $loadLocation
      */
     public function __construct(
         private ?int $id,
         private ?int $locationId,
-        private readonly \Closure $loadContent,
-        private readonly \Closure $loadLocation,
+        private readonly Closure $loadContent,
+        private readonly Closure $loadLocation,
         private readonly RenderableServices $services,
     ) {
     }
@@ -54,9 +56,7 @@ final class RenderableContent
     /** The content of the Ibexa repository, for what the rendering does not cover. */
     public function content(): Content
     {
-        if ($this->content === null) {
-            $this->content = ($this->loadContent)();
-        }
+        $this->content ??= ($this->loadContent)();
 
         return $this->content;
     }
@@ -82,12 +82,12 @@ final class RenderableContent
         return $this->content()->getContentType()->identifier;
     }
 
-    public function creationDate(): \DateTimeInterface
+    public function creationDate(): DateTimeInterface
     {
         return $this->content()->getContentInfo()->publishedDate;
     }
 
-    public function modificationDate(): \DateTimeInterface
+    public function modificationDate(): DateTimeInterface
     {
         return $this->content()->getContentInfo()->modificationDate;
     }

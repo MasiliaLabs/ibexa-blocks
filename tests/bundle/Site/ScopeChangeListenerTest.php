@@ -22,7 +22,7 @@ final class ScopeChangeListenerTest extends TestCase
 
             public function getParameter(string $paramName, ?string $namespace = null, ?string $scope = null): mixed
             {
-                return 'Subject of ' . $this->scope;
+                return 'Subject of '.$this->scope;
             }
 
             public function hasParameter(string $paramName, ?string $namespace = null, ?string $scope = null): bool

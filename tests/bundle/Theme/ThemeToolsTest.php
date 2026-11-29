@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Theme;
 
+use FilesystemIterator;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Command\ThemeCreateCommand;
 use Masilia\Bundle\IbexaBlocks\Command\ThemesCommand;
@@ -14,6 +15,8 @@ use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeScaffold;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeSettings;
 use PHPUnit\Framework\TestCase;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
 use Symfony\Component\Console\Tester\CommandTester;
 
 final class ThemeToolsTest extends TestCase
@@ -22,13 +25,13 @@ final class ThemeToolsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->project = sys_get_temp_dir() . '/blocks-tools-' . bin2hex(random_bytes(4));
-        mkdir($this->project . '/templates/themes', 0777, true);
+        $this->project = sys_get_temp_dir().'/blocks-tools-'.bin2hex(random_bytes(4));
+        mkdir($this->project.'/templates/themes', 0o777, true);
     }
 
     protected function tearDown(): void
     {
-        $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($this->project, \FilesystemIterator::SKIP_DOTS), \RecursiveIteratorIterator::CHILD_FIRST);
+        $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($this->project, FilesystemIterator::SKIP_DOTS), RecursiveIteratorIterator::CHILD_FIRST);
         foreach ($it as $file) {
             $file->isDir() ? rmdir($file->getPathname()) : unlink($file->getPathname());
         }
@@ -37,13 +40,13 @@ final class ThemeToolsTest extends TestCase
 
     private function write(string $path, string $content): void
     {
-        @mkdir(dirname($this->project . '/' . $path), 0777, true);
-        file_put_contents($this->project . '/' . $path, $content);
+        @mkdir(dirname($this->project.'/'.$path), 0o777, true);
+        file_put_contents($this->project.'/'.$path, $content);
     }
 
     private function registry(): ThemeRegistry
     {
-        return new ThemeRegistry([$this->project . '/templates/themes']);
+        return new ThemeRegistry([$this->project.'/templates/themes']);
     }
 
     private function standardTheme(): void
@@ -64,7 +67,7 @@ final class ThemeToolsTest extends TestCase
         $this->write('templates/themes/site/layout.twig', '<html>a copy</html>');
 
         $issues = (new ThemeChecker($this->registry(), $this->project))->check(['site', 'standard'], ['hero', 'cta', 'map']);
-        $messages = array_map(static fn (array $i): string => $i['level'] . ' ' . ($i['theme'] ?? '-') . ' ' . $i['message'], $issues);
+        $messages = array_map(static fn (array $i): string => $i['level'].' '.($i['theme'] ?? '-').' '.$i['message'], $issues);
         $text = implode("\n", $messages);
 
         self::assertStringContainsString('notice site views.blocks.hero: the template "blocks/hero_site.twig" is in no theme of this design', $text);
@@ -85,7 +88,7 @@ final class ThemeToolsTest extends TestCase
         $this->write('templates/themes/standard/theme.yaml', "assets: { entry: standard }\nviews:\n  blocks:\n    hero: blocks/hero.twig\n    cta: { template: blocks/cta.twig, variations: { image: banner } }\n");
 
         $issues = (new ThemeChecker($this->registry(), $this->project))->check(['standard'], ['hero', 'cta', 'map', 'gone'], ['hero', 'cta', 'map', 'gone']);
-        $text = implode("\n", array_map(static fn (array $i): string => $i['level'] . ' ' . $i['message'], $issues));
+        $text = implode("\n", array_map(static fn (array $i): string => $i['level'].' '.$i['message'], $issues));
 
         self::assertStringNotContainsString('block type "map"', $text, 'blocks/map.twig is found by its name');
         self::assertStringContainsString('error The block type "gone" is shown by no theme of the design', $text);
@@ -101,7 +104,7 @@ final class ThemeToolsTest extends TestCase
         $this->standardTheme();
         $this->write('src/Block/Featured.php', "<?php // useTemplate('blocks/dead.twig')");
 
-        $issues = (new ThemeChecker($this->registry(), $this->project, [$this->project . '/src']))->check(['standard'], ['hero']);
+        $issues = (new ThemeChecker($this->registry(), $this->project, [$this->project.'/src']))->check(['standard'], ['hero']);
 
         self::assertStringNotContainsString('dead.twig', implode("\n", array_column($issues, 'message')));
     }
@@ -132,11 +135,11 @@ final class ThemeToolsTest extends TestCase
 
         self::assertSame(0, $command->execute(['name' => 'blog']));
 
-        $manifest = file_get_contents($this->project . '/templates/themes/blog/theme.yaml');
+        $manifest = file_get_contents($this->project.'/templates/themes/blog/theme.yaml');
         self::assertStringContainsString("directory: assets/themes/blog\n  entry: blog\n  styles: [fa-icons]\n  extra: [admin-toolbar.js]", $manifest);
-        self::assertStringContainsString('@MasiliaIbexaBlocks/layout.twig', (string) file_get_contents($this->project . '/templates/themes/blog/layout.twig'));
-        self::assertStringContainsString("@use '../../standard/scss/main';", (string) file_get_contents($this->project . '/assets/themes/blog/scss/main.scss'));
-        self::assertStringContainsString("import '../../standard/js/main.js';", (string) file_get_contents($this->project . '/assets/themes/blog/js/main.js'));
+        self::assertStringContainsString('@MasiliaIbexaBlocks/layout.twig', (string) file_get_contents($this->project.'/templates/themes/blog/layout.twig'));
+        self::assertStringContainsString("@use '../../standard/scss/main';", (string) file_get_contents($this->project.'/assets/themes/blog/scss/main.scss'));
+        self::assertStringContainsString("import '../../standard/js/main.js';", (string) file_get_contents($this->project.'/assets/themes/blog/js/main.js'));
         self::assertStringContainsString('ibexa_design_engine.design_list.blog: [blog, standard]', $command->getDisplay());
         self::assertStringNotContainsString('views', $manifest, 'templates are found by name: the manifest lists none');
 
@@ -205,25 +208,25 @@ final class ThemeToolsTest extends TestCase
 
         self::assertSame(0, $command->execute(['name' => 'solo', '--standalone' => true]));
 
-        self::assertStringContainsString('standalone', (string) file_get_contents($this->project . '/templates/themes/solo/theme.yaml'));
-        self::assertStringNotContainsString('@use', (string) file_get_contents($this->project . '/assets/themes/solo/scss/main.scss'));
+        self::assertStringContainsString('standalone', (string) file_get_contents($this->project.'/templates/themes/solo/theme.yaml'));
+        self::assertStringNotContainsString('@use', (string) file_get_contents($this->project.'/assets/themes/solo/scss/main.scss'));
         self::assertStringContainsString('ibexa_design_engine.design_list.solo: [solo]', $command->getDisplay());
-        self::assertStringContainsString('notifications: false', (string) file_get_contents($this->project . '/templates/themes/solo/theme.yaml'), 'no notification template below a standalone theme');
-        self::assertFileExists($this->project . '/templates/themes/solo/layout/header.twig');
-        self::assertFileExists($this->project . '/templates/themes/solo/layout/footer.twig');
+        self::assertStringContainsString('notifications: false', (string) file_get_contents($this->project.'/templates/themes/solo/theme.yaml'), 'no notification template below a standalone theme');
+        self::assertFileExists($this->project.'/templates/themes/solo/layout/header.twig');
+        self::assertFileExists($this->project.'/templates/themes/solo/layout/footer.twig');
         self::assertSame(2, $command->execute(['name' => 'both', '--standalone' => true, '--extends' => 'standard']), 'one or the other');
     }
 
     public function testANewThemeNeverOverwritesAndNeedsAParentAndAGoodName(): void
     {
         $this->standardTheme();
-        $create = fn (array $input) => (new CommandTester(new ThemeCreateCommand(new ThemeScaffold($this->registry(), $this->project))));
+        $create = fn (array $input) => new CommandTester(new ThemeCreateCommand(new ThemeScaffold($this->registry(), $this->project)));
 
         $tester = $create([]);
         self::assertSame(2, $tester->execute(['name' => 'Bad Name']));
         self::assertSame(1, $tester->execute(['name' => 'standard']), 'a theme that exists');
         self::assertSame(1, $tester->execute(['name' => 'blog', '--extends' => 'nope']), 'a parent with no theme.yaml');
-        self::assertDirectoryDoesNotExist($this->project . '/templates/themes/blog');
+        self::assertDirectoryDoesNotExist($this->project.'/templates/themes/blog');
     }
 
     public function testTheFirstThemeOfTheChainThatSaysAThingWins(): void
@@ -246,13 +249,13 @@ final class ThemeToolsTest extends TestCase
         $config->method('hasParameter')->willReturn($site !== null);
         $config->method('getParameter')->willReturnCallback(static fn (string $name) => $name === 'favicons' ? $site : $design);
 
-        return new ThemeSettings($this->registry(), new DesignChain($config, [$design => [$design, 'standard']]), new FaviconSet($this->project . '/public'), $config);
+        return new ThemeSettings($this->registry(), new DesignChain($config, [$design => [$design, 'standard']]), new FaviconSet($this->project.'/public'), $config);
     }
 
     private function icons(string ...$files): void
     {
         foreach ($files as $file) {
-            $this->write('public/build/images/acme/icons/' . $file, 'x');
+            $this->write('public/build/images/acme/icons/'.$file, 'x');
         }
     }
 
@@ -292,7 +295,7 @@ final class ThemeToolsTest extends TestCase
         $this->standardTheme();
         $this->icons('Favicon.ico', 'favicon-32x32.png');
         $this->write('public/build/images/logo/logo.svg', 'x');
-        $messages = static fn (array $issues): string => implode("\n", array_map(static fn (array $i): string => $i['level'] . ' ' . $i['message'], $issues));
+        $messages = static fn (array $issues): string => implode("\n", array_map(static fn (array $i): string => $i['level'].' '.$i['message'], $issues));
 
         $acme = $messages($this->checkerOf('build/images/acme/icons')->check(['standard'], []));
         self::assertStringContainsString('error favicons: "build/images/acme/icons/favicon.ico" is there as "Favicon.ico"', $acme);
@@ -349,7 +352,7 @@ final class ThemeToolsTest extends TestCase
         $this->write('templates/themes/standard/cards/metric.twig', 'x');
         $this->write('templates/themes/light/theme.yaml', "layout: { notifications: false }\n");
         $this->write('templates/themes/light/cards/metric.twig', 'x');
-        $text = static fn (array $issues): string => implode("\n", array_map(static fn (array $i): string => ($i['theme'] ?? '') . ': ' . $i['message'], $issues));
+        $text = static fn (array $issues): string => implode("\n", array_map(static fn (array $i): string => ($i['theme'] ?? '').': '.$i['message'], $issues));
 
         $issues = $text((new ThemeChecker($this->registry(), $this->project))->check(['light', 'standard'], []));
 

@@ -6,6 +6,7 @@ namespace Masilia\IbexaBlocks\Tests\bundle\DependencyInjection;
 
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
+use LogicException;
 use Masilia\Bundle\IbexaBlocks\Content\FieldRendererRegistry;
 use Masilia\Bundle\IbexaBlocks\DependencyInjection\Compiler\FieldRendererPass;
 use Masilia\Bundle\IbexaBlocks\MasiliaIbexaBlocksBundle;
@@ -13,7 +14,6 @@ use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Definition;
 
 #[AsFieldRenderer(['x_one', 'x_two'])]
 final class ProbeRenderer implements FieldRenderer
@@ -43,7 +43,7 @@ final class FieldRendererPassTest extends TestCase
         $container = $this->container();
         $container->register(ProbeRenderer::class, ProbeRenderer::class)->setAutoconfigured(true)->setPublic(true);
 
-        $container->compile();
+        $container->compile(true);
         $registry = $container->get(FieldRendererRegistry::class);
 
         self::assertTrue($registry->supports('x_one'));
@@ -57,16 +57,15 @@ final class FieldRendererPassTest extends TestCase
         $container->register('one', ProbeRenderer::class)->setAutoconfigured(true);
         $container->register('two', ProbeRenderer::class)->setAutoconfigured(true);
 
-        $this->expectException(\LogicException::class);
+        $this->expectException(LogicException::class);
         $this->expectExceptionMessage('The field type "x_one" has two renderers');
 
-        $container->compile();
+        $container->compile(true);
     }
 
+    #[\PHPUnit\Framework\Attributes\DoesNotPerformAssertions]
     public function testWithoutARegistryThePassDoesNothing(): void
     {
         (new FieldRendererPass())->process(new ContainerBuilder());
-
-        $this->addToAssertionCount(1);
     }
 }

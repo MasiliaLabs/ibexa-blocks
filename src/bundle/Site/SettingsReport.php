@@ -17,13 +17,13 @@ use Symfony\Component\Config\Definition\PrototypedArrayNode;
  */
 final readonly class SettingsReport
 {
-    private const NAMESPACE = 'masilia_ibexa_blocks';
+    private const string NAMESPACE = 'masilia_ibexa_blocks';
 
     /** Settings that are one value as a whole although the tree gives them children. */
-    private const WHOLE = ['layout_remote_id', 'layout_menus', 'favicons'];
+    private const array WHOLE = ['layout_remote_id', 'layout_menus', 'favicons'];
 
     /** What the registry of the sites says first, and the settings it comes before. */
-    private const REGISTRY = ['site_email' => 'forms.from_address, newsletter.from_address', 'site_name' => 'newsletter.subject, newsletter.list_name'];
+    private const array REGISTRY = ['site_email' => 'forms.from_address, newsletter.from_address', 'site_name' => 'newsletter.subject, newsletter.list_name'];
 
     /**
      * @param list<string> $scopes The scopes the project gave settings to (keys of `system`)
@@ -99,8 +99,8 @@ final readonly class SettingsReport
             $defaults = new \Masilia\IbexaBlocks\Newsletter\NewsletterSettings();
             $subject = (string) ($values['newsletter.subject']['value'] ?? '');
             $list = (string) ($values['newsletter.list_name']['value'] ?? '');
-            $values['newsletter.subject'] = ['value' => SettingsProvider::newsletterText($siteName, $subject, $defaults->subject, $defaults->subject . ' — ' . $siteName), 'from' => 'registry (site_name)'];
-            $values['newsletter.list_name'] = ['value' => SettingsProvider::newsletterText($siteName, $list, $defaults->listName, 'the ' . $siteName . ' newsletter'), 'from' => 'registry (site_name)'];
+            $values['newsletter.subject'] = ['value' => SettingsProvider::newsletterText($siteName, $subject, $defaults->subject, $defaults->subject.' — '.$siteName), 'from' => 'registry (site_name)'];
+            $values['newsletter.list_name'] = ['value' => SettingsProvider::newsletterText($siteName, $list, $defaults->listName, 'the '.$siteName.' newsletter'), 'from' => 'registry (site_name)'];
         }
 
         return ['values' => $values, 'registry' => $registry];
@@ -141,7 +141,7 @@ final readonly class SettingsReport
     {
         $names = [];
         foreach ($node->getChildren() as $key => $child) {
-            $name = $prefix === '' ? $key : $prefix . '.' . $key;
+            $name = $prefix === '' ? $key : $prefix.'.'.$key;
             if ($child instanceof ArrayNode && !$child instanceof PrototypedArrayNode && !in_array($name, self::WHOLE, true) && !in_array($name, SettingsProvider::TABLES, true)) {
                 $names = [...$names, ...self::leaves($child, $name)];
             } else {

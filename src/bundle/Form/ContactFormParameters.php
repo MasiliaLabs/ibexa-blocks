@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Form;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 use Masilia\Bundle\IbexaBlocks\Mail\ContactMailer;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\BlockViewParameters;
 use Masilia\IbexaBlocks\Block\ViewState;
 use Masilia\IbexaBlocks\Form\ContactSettings;

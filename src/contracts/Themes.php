@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Contracts\IbexaBlocks;
 
+use InvalidArgumentException;
+
 /** The themes of the front office, for the packages that help build them: what exists, whether it is sound, and a new one. */
 interface Themes
 {
@@ -17,7 +19,7 @@ interface Themes
      *
      * @return list<array{level: string, theme: ?string, message: string}> level is "error" or "notice"
      *
-     * @throws \InvalidArgumentException When there is no such design
+     * @throws InvalidArgumentException When there is no such design
      */
     public function check(string $design): array;
 
@@ -27,7 +29,7 @@ interface Themes
      *
      * @return array{files: list<string>, next: list<string>} The files written, and what is left to do by hand
      *
-     * @throws \InvalidArgumentException When the name is not valid, the theme exists, or the one to extend does not
+     * @throws InvalidArgumentException When the name is not valid, the theme exists, or the one to extend does not
      */
     public function create(string $name, string $extends = 'standard'): array;
 }

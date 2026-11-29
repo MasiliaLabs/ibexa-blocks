@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Entity;
 
+use DateTimeImmutable;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -33,10 +34,10 @@ class Subscriber
     private bool $isActive = true;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
-    private \DateTimeImmutable $consentedAt;
+    private DateTimeImmutable $consentedAt;
 
     #[ORM\Column(type: Types::DATETIME_IMMUTABLE)]
-    private \DateTimeImmutable $createdAt;
+    private DateTimeImmutable $createdAt;
 
     #[ORM\Column(type: Types::STRING, length: 64, nullable: true)]
     private ?string $confirmationToken = null;
@@ -47,8 +48,8 @@ class Subscriber
     #[ORM\PrePersist]
     public function onPrePersist(): void
     {
-        $this->createdAt = new \DateTimeImmutable();
-        $this->consentedAt = new \DateTimeImmutable();
+        $this->createdAt = new DateTimeImmutable();
+        $this->consentedAt = new DateTimeImmutable();
     }
 
     public function getId(): ?int
@@ -64,6 +65,7 @@ class Subscriber
     public function setName(?string $name): self
     {
         $this->name = $name;
+
         return $this;
     }
 
@@ -87,6 +89,7 @@ class Subscriber
     public function setEmail(string $email): self
     {
         $this->email = $email;
+
         return $this;
     }
 
@@ -98,15 +101,16 @@ class Subscriber
     public function setIsActive(bool $isActive): self
     {
         $this->isActive = $isActive;
+
         return $this;
     }
 
-    public function getConsentedAt(): \DateTimeImmutable
+    public function getConsentedAt(): DateTimeImmutable
     {
         return $this->consentedAt;
     }
 
-    public function getCreatedAt(): \DateTimeImmutable
+    public function getCreatedAt(): DateTimeImmutable
     {
         return $this->createdAt;
     }
@@ -119,6 +123,7 @@ class Subscriber
     public function setConfirmationToken(?string $confirmationToken): self
     {
         $this->confirmationToken = $confirmationToken;
+
         return $this;
     }
 
@@ -130,12 +135,14 @@ class Subscriber
     public function setConfirmed(bool $confirmed): self
     {
         $this->confirmed = $confirmed;
+
         return $this;
     }
 
     public function generateConfirmationToken(): string
     {
         $this->confirmationToken = bin2hex(random_bytes(32));
+
         return $this->confirmationToken;
     }
 }

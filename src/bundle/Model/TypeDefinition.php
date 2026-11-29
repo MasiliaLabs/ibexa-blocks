@@ -12,12 +12,12 @@ namespace Masilia\Bundle\IbexaBlocks\Model;
  */
 final readonly class TypeDefinition
 {
-    private const KNOWN_KEYS = ['identifier', 'group', 'names', 'name_pattern', 'url_name_pattern', 'container', 'sort', 'always_available', 'allowed_on', 'fields'];
-    private const KNOWN_FIELD_KEYS = ['identifier', 'type', 'name', 'names', 'description', 'descriptions', 'required', 'searchable', 'translatable', 'category', 'position', 'settings', 'validator'];
-    private const SORT_FIELDS = ['path', 'published', 'modified', 'section', 'depth', 'class_identifier', 'class_name', 'priority', 'name', 'node_id', 'content_id'];
+    private const array KNOWN_KEYS = ['identifier', 'group', 'names', 'name_pattern', 'url_name_pattern', 'container', 'sort', 'always_available', 'allowed_on', 'fields'];
+    private const array KNOWN_FIELD_KEYS = ['identifier', 'type', 'name', 'names', 'description', 'descriptions', 'required', 'searchable', 'translatable', 'category', 'position', 'settings', 'validator'];
+    private const array SORT_FIELDS = ['path', 'published', 'modified', 'section', 'depth', 'class_identifier', 'class_name', 'priority', 'name', 'node_id', 'content_id'];
 
     /**
-     * @param array<string, string> $names The name by language code; the first one is the main language
+     * @param array<string, string> $names     The name by language code; the first one is the main language
      * @param list<FieldData>       $fields
      * @param list<string>          $allowedOn The content types whose blocks field accepts this block (page, home_page...); empty: none is touched
      */
@@ -57,7 +57,7 @@ final readonly class TypeDefinition
             throw new InvalidModel(sprintf('%s: unknown key "%s" (known: %s).', $source, $unknown, implode(', ', self::KNOWN_KEYS)));
         }
         $group = (string) ($data['group'] ?? '');
-        $names = is_array($data['names'] ?? null) ? array_map('strval', $data['names']) : [];
+        $names = is_array($data['names'] ?? null) ? array_map(strval(...), $data['names']) : [];
         if ($group === '' || $names === []) {
             throw new InvalidModel(sprintf('%s: "group" and "names" (a name by language code) are required.', $source));
         }
@@ -88,7 +88,7 @@ final readonly class TypeDefinition
             $allowedOn[] = $owner;
         }
 
-        $pattern = (string) ($data['name_pattern'] ?? '<' . $fields[0]['identifier'] . '>');
+        $pattern = (string) ($data['name_pattern'] ?? '<'.$fields[0]['identifier'].'>');
 
         return new self($identifier, $group, $names, $pattern, (string) ($data['url_name_pattern'] ?? $pattern), (bool) ($data['container'] ?? false), $sortField, $sortOrder, (bool) ($data['always_available'] ?? true), $fields, $source, $allowedOn);
     }
@@ -117,8 +117,8 @@ final readonly class TypeDefinition
         return [
             'identifier' => $identifier,
             'type' => $type,
-            'names' => is_array($field['names'] ?? null) ? array_map('strval', $field['names']) : ['*' => (string) ($field['name'] ?? $identifier)],
-            'descriptions' => is_array($field['descriptions'] ?? null) ? array_map('strval', $field['descriptions']) : ['*' => (string) ($field['description'] ?? '')],
+            'names' => is_array($field['names'] ?? null) ? array_map(strval(...), $field['names']) : ['*' => (string) ($field['name'] ?? $identifier)],
+            'descriptions' => is_array($field['descriptions'] ?? null) ? array_map(strval(...), $field['descriptions']) : ['*' => (string) ($field['description'] ?? '')],
             'required' => (bool) ($field['required'] ?? false),
             'searchable' => (bool) ($field['searchable'] ?? false),
             'translatable' => (bool) ($field['translatable'] ?? true),

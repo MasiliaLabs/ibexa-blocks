@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Content;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Bundle\IbexaBlocks\Content\FieldRendererRegistry;
 use Masilia\Bundle\IbexaBlocks\Content\UnsupportedFieldType;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\AbstractLogger;
+use Stringable;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 
 final class FieldRendererRegistryTest extends TestCase
@@ -20,17 +21,17 @@ final class FieldRendererRegistryTest extends TestCase
 
     private function renderer(): FieldRenderer
     {
-        return new class() implements FieldRenderer {
+        return new class implements FieldRenderer {
             public function render(Content $content, string $identifier, FieldDefinition $definition): mixed
             {
-                return strtoupper($identifier . ':' . $definition->fieldTypeIdentifier);
+                return strtoupper($identifier.':'.$definition->fieldTypeIdentifier);
             }
         };
     }
 
     private function registry(string $unknown = 'auto', array $ignored = [], bool $debug = false, ?AbstractLogger $logger = null): FieldRendererRegistry
     {
-        $locator = new ServiceLocator(['ibexa_string' => fn (): FieldRenderer => $this->renderer()]);
+        $locator = new ServiceLocator(['ibexa_string' => $this->renderer(...)]);
 
         return new FieldRendererRegistry($locator, TestSettings::fromParameters(['masilia_ibexa_blocks:fields.unknown_type' => $unknown, 'masilia_ibexa_blocks:fields.ignored_types' => $ignored]), $debug, $logger ?? new \Psr\Log\NullLogger());
     }
@@ -72,8 +73,14 @@ final class FieldRendererRegistryTest extends TestCase
 
         $logged = [];
         $logger = new class($logged) extends AbstractLogger {
-            public function __construct(private array &$logged) {}
-            public function log($level, \Stringable|string $message, array $context = []): void { $this->logged[] = [$level, $context['type'] ?? '']; }
+            public function __construct(private array &$logged)
+            {
+            }
+
+            public function log($level, Stringable|string $message, array $context = []): void
+            {
+                $this->logged[] = [$level, $context['type'] ?? ''];
+            }
         };
         self::assertNull($this->registry('auto', [], false, $logger)->render($content, 'author'));
         self::assertSame([['warning', 'ibexa_user']], $logged);

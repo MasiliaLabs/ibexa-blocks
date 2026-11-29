@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Templating;
 
+use InvalidArgumentException;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
-use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeSettings;
+use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
@@ -32,7 +33,7 @@ final readonly class BlocksRuntime implements RuntimeExtensionInterface
             'fonts' => $this->settings->fonts(),
             'preconnect' => $this->settings->preconnect(),
             'notifications' => $this->settings->notifications(),
-            default => throw new \InvalidArgumentException(sprintf('The layout has no "%s" (known: assets, favicons, fonts, preconnect, notifications).', $name)),
+            default => throw new InvalidArgumentException(sprintf('The layout has no "%s" (known: assets, favicons, fonts, preconnect, notifications).', $name)),
         };
     }
 

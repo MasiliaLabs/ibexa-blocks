@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Content;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -17,18 +17,18 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * (so that it is found when a page is built), or a log and null when the project prefers a page that shows less to a page
  * that does not show.
  */
-final class FieldRendererRegistry
+final readonly class FieldRendererRegistry
 {
     /**
-     * @param ContainerInterface $renderers   The renderers by field type, built when first used (set by FieldRendererPass)
-     * @param SettingsProvider|null $settings fields.unknown_type ("error", "null" or "auto": error in debug) and fields.ignored_types of the site
+     * @param ContainerInterface    $renderers The renderers by field type, built when first used (set by FieldRendererPass)
+     * @param SettingsProvider|null $settings  fields.unknown_type ("error", "null" or "auto": error in debug) and fields.ignored_types of the site
      */
     public function __construct(
-        private readonly ContainerInterface $renderers,
-        private readonly ?SettingsProvider $settings = null,
-        #[Autowire('%kernel.debug%')]
-        private readonly bool $debug = false,
-        private readonly LoggerInterface $logger = new NullLogger(),
+        private ContainerInterface $renderers,
+        private ?SettingsProvider $settings = null,
+        #[Autowire(param: 'kernel.debug')]
+        private bool $debug = false,
+        private LoggerInterface $logger = new NullLogger(),
     ) {
     }
 
@@ -75,6 +75,6 @@ final class FieldRendererRegistry
     /** @return list<string> */
     private function ignoredTypes(): array
     {
-        return array_values(array_map('strval', (array) ($this->settings?->get('fields.ignored_types', []) ?? [])));
+        return array_values(array_map(strval(...), (array) ($this->settings?->get('fields.ignored_types', []) ?? [])));
     }
 }

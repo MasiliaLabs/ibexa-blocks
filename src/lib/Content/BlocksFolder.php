@@ -11,19 +11,19 @@ namespace Masilia\IbexaBlocks\Content;
  */
 final class BlocksFolder
 {
-    public const REMOTE_ID_SUFFIX = '_blocks';
+    public const string REMOTE_ID_SUFFIX = '_blocks';
 
     /** "Home" and "Blocks" give "Home Blocks" */
     public static function name(string $pageName, string $suffix = 'Blocks'): string
     {
         $pageName = trim($pageName);
 
-        return $pageName === '' ? $suffix : $pageName . ' ' . $suffix;
+        return $pageName === '' ? $suffix : $pageName.' '.$suffix;
     }
 
     public static function remoteId(string $pageRemoteId): string
     {
-        return $pageRemoteId . self::REMOTE_ID_SUFFIX;
+        return $pageRemoteId.self::REMOTE_ID_SUFFIX;
     }
 
     /** Whether a remote id is one of a folder of blocks */
@@ -37,6 +37,6 @@ final class BlocksFolder
     {
         $folderName = trim($folderName);
 
-        return strcasecmp($folderName, $suffix) === 0 || str_ends_with(strtolower($folderName), ' ' . strtolower($suffix));
+        return strcasecmp($folderName, $suffix) === 0 || str_ends_with(strtolower($folderName), ' '.strtolower($suffix));
     }
 }

@@ -22,16 +22,16 @@ final class ThemesTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->dir = sys_get_temp_dir() . '/blocks-themes-' . bin2hex(random_bytes(4));
+        $this->dir = sys_get_temp_dir().'/blocks-themes-'.bin2hex(random_bytes(4));
         mkdir($this->dir);
     }
 
     protected function tearDown(): void
     {
-        foreach (glob($this->dir . '/*/*') ?: [] as $file) {
+        foreach (glob($this->dir.'/*/*') ?: [] as $file) {
             unlink($file);
         }
-        foreach (glob($this->dir . '/*') ?: [] as $folder) {
+        foreach (glob($this->dir.'/*') ?: [] as $folder) {
             rmdir($folder);
         }
         rmdir($this->dir);
@@ -39,8 +39,8 @@ final class ThemesTest extends TestCase
 
     private function theme(string $name, string $yaml): void
     {
-        mkdir($this->dir . '/' . $name);
-        file_put_contents($this->dir . '/' . $name . '/theme.yaml', $yaml);
+        mkdir($this->dir.'/'.$name);
+        file_put_contents($this->dir.'/'.$name.'/theme.yaml', $yaml);
     }
 
     private function chain(string $design, array $designs): DesignChain
@@ -116,8 +116,14 @@ final class ThemesTest extends TestCase
     public function testProvidersRunByPriorityAndOnlyInTheirViewTypes(): void
     {
         $make = static fn (string $name): BlockViewParameters => new class($name) implements BlockViewParameters {
-            public function __construct(public string $name) {}
-            public function parameters(RenderableContent $block, array $fields, ViewState $view): array { return []; }
+            public function __construct(public string $name)
+            {
+            }
+
+            public function parameters(RenderableContent $block, array $fields, ViewState $view): array
+            {
+                return [];
+            }
         };
         $locator = new ServiceLocator(['low' => fn () => $make('low'), 'high' => fn () => $make('high'), 'items' => fn () => $make('items')]);
         $providers = new BlockProviders($locator, ['grid' => [
@@ -134,14 +140,14 @@ final class ThemesTest extends TestCase
     public function testTheBlocksADesignShowsAreTheTemplatesAndTheManifestsOfItsChain(): void
     {
         $this->theme('standard', "views:\n  blocks:\n    hero: blocks/hero_x.twig\n    '*': blocks/any.twig\n");
-        mkdir($this->dir . '/standard/blocks');
-        file_put_contents($this->dir . '/standard/blocks/cta.twig', '');
+        mkdir($this->dir.'/standard/blocks');
+        file_put_contents($this->dir.'/standard/blocks/cta.twig', '');
         $this->theme('acme', '');
-        mkdir($this->dir . '/acme/blocks');
-        file_put_contents($this->dir . '/acme/blocks/map.twig', '');
-        file_put_contents($this->dir . '/acme/blocks/hero.twig', '');
+        mkdir($this->dir.'/acme/blocks');
+        file_put_contents($this->dir.'/acme/blocks/map.twig', '');
+        file_put_contents($this->dir.'/acme/blocks/hero.twig', '');
 
-        $config = $this->createMock(\Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface::class);
+        $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturnCallback(static fn (string $name, $namespace = null, $scope = null): string => $scope === 'acme_fr' ? 'acme' : 'standard');
         $shown = new \Masilia\Bundle\IbexaBlocks\Theme\ThemeShownBlocks(new ThemeRegistry([$this->dir]), $config, ['acme' => ['acme', 'standard'], 'standard' => ['standard']]);
 
@@ -149,9 +155,9 @@ final class ThemesTest extends TestCase
         self::assertSame(['cta', 'hero'], $shown->forSiteaccess('site'), 'a design of its own themes only');
 
         foreach (['/standard/blocks/cta.twig', '/acme/blocks/map.twig', '/acme/blocks/hero.twig'] as $file) {
-            unlink($this->dir . $file);
+            unlink($this->dir.$file);
         }
-        rmdir($this->dir . '/standard/blocks');
-        rmdir($this->dir . '/acme/blocks');
+        rmdir($this->dir.'/standard/blocks');
+        rmdir($this->dir.'/acme/blocks');
     }
 }

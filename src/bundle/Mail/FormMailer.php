@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Mail;
 
+use DateTimeImmutable;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\IbexaBlocks\Form\FormSettings;
 use Masilia\IbexaBlocks\Form\FormSubmission;
@@ -24,17 +25,17 @@ final readonly class FormMailer
 
     public function send(FormDefinition $form, FormSubmission $submission): void
     {
-        $html = $this->twig->render('@ibexadesign/' . ltrim($this->settings()->template, '/'), [
+        $html = $this->twig->render('@ibexadesign/'.ltrim($this->settings()->template, '/'), [
             'formTitle' => $form->title,
             'formData' => $submission->answers,
-            'submittedAt' => new \DateTimeImmutable(),
+            'submittedAt' => new DateTimeImmutable(),
         ]);
 
         $email = (new Email())
             ->from(new Address($form->sender))
             ->to(...array_map(static fn (string $recipient): Address => new Address($recipient), $form->recipients))
             // A subject is one line: nothing from the form title can add headers.
-            ->subject(trim((string) preg_replace('/\s+/', ' ', $form->title)) . ' - New Submission')
+            ->subject(trim((string) preg_replace('/\s+/', ' ', $form->title)).' - New Submission')
             ->html($html);
 
         $this->mailer->send($email);

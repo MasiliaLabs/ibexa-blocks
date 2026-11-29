@@ -4,19 +4,22 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Controller;
 
+use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
+use InvalidArgumentException;
+use LogicException;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableServices;
-use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Templating\BlocksRuntime;
 use Masilia\Bundle\IbexaBlocks\Theme\DesignChain;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeSettings;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+use Symfony\Component\HttpKernel\Controller\ControllerReference;
+use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 use Twig\TwigFunction;
-use PHPUnit\Framework\TestCase;
-use Symfony\Component\HttpKernel\Controller\ControllerReference;
-use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 
 final class BlocksRuntimeTest extends TestCase
 {
@@ -27,7 +30,7 @@ final class BlocksRuntimeTest extends TestCase
         $fragments->method('render')->willReturnCallback(function (ControllerReference $reference) use (&$shown): string {
             $shown[] = [$reference->controller, $reference->attributes];
 
-            return '<b' . $reference->attributes['contentId'] . '/>';
+            return '<b'.$reference->attributes['contentId'].'/>';
         });
 
         $html = $this->runtime($fragments)->render([self::renderable(11), ['id' => 12], null, self::renderable(13)], ['current_location_id' => 5]);
@@ -50,7 +53,7 @@ final class BlocksRuntimeTest extends TestCase
 
     public function testTheToolbarIsShownOnlyWhenTheToolboxIsInstalledAndSomeoneIsSignedIn(): void
     {
-        $fragments = $this->createMock(FragmentHandler::class);
+        $fragments = $this->createStub(FragmentHandler::class);
 
         self::assertSame('', $this->runtime($fragments)->toolbox(), 'no toolbox, no toolbar');
 
@@ -65,21 +68,21 @@ final class BlocksRuntimeTest extends TestCase
 
     public function testTheLayoutSettingsAreThoseOfTheThemesAndAnUnknownOneIsAMistake(): void
     {
-        $runtime = $this->runtime($this->createMock(FragmentHandler::class));
+        $runtime = $this->runtime($this->createStub(FragmentHandler::class));
 
         self::assertNull($runtime->layout('assets'));
         self::assertSame([], $runtime->layout('fonts'));
         self::assertTrue($runtime->layout('notifications'));
 
-        $this->expectException(\InvalidArgumentException::class);
+        $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('The layout has no "colour"');
         $runtime->layout('colour');
     }
 
     private static function renderable(int $id): RenderableContent
     {
-        $services = (new \ReflectionClass(RenderableServices::class))->newInstanceWithoutConstructor();
+        $services = (new ReflectionClass(RenderableServices::class))->newInstanceWithoutConstructor();
 
-        return new RenderableContent($id, null, static fn () => throw new \LogicException('not loaded'), static fn () => null, $services);
+        return new RenderableContent($id, null, static fn () => throw new LogicException('not loaded'), static fn () => null, $services);
     }
 }

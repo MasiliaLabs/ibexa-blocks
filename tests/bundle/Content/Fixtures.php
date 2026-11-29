@@ -72,9 +72,9 @@ trait Fixtures
  *
  * @internal test-only
  */
-final class StubValue implements \Ibexa\Contracts\Core\FieldType\Value
+final readonly class StubValue implements \Ibexa\Contracts\Core\FieldType\Value
 {
-    public function __construct(private readonly object $wrapped)
+    public function __construct(private object $wrapped)
     {
     }
 

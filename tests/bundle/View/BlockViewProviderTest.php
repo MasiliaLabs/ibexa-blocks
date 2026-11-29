@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\View;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\Values\Content\ContentInfo;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\MVC\Symfony\View\ContentView;
@@ -16,7 +15,7 @@ use Masilia\Bundle\IbexaBlocks\Controller\BlockController;
 use Masilia\Bundle\IbexaBlocks\Theme\DesignChain;
 use Masilia\Bundle\IbexaBlocks\Theme\ThemeRegistry;
 use Masilia\Bundle\IbexaBlocks\View\BlockViewProvider;
-use Masilia\IbexaBlocks\Conventions;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use PHPUnit\Framework\TestCase;
 use Twig\Loader\ArrayLoader;
 
@@ -26,7 +25,7 @@ final class BlockViewProviderTest extends TestCase
     {
         $config = $this->createStub(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturn('standard');
-        $loader = new ArrayLoader(array_combine(array_map(static fn (string $t) => '@ibexadesign/' . $t, $templates), array_fill(0, count($templates), '')));
+        $loader = new ArrayLoader(array_combine(array_map(static fn (string $t) => '@ibexadesign/'.$t, $templates), array_fill(0, count($templates), '')));
         $registry = new BlockRegistry(new ThemeRegistry([]), new DesignChain($config, ['standard' => ['standard']]), $loader, TestSettings::fromParameters([]));
 
         return new BlockViewProvider($registry, TestSettings::fromParameters([]));
@@ -47,7 +46,7 @@ final class BlockViewProviderTest extends TestCase
         $provided = $this->provider(['blocks/hero.twig'])->getView($this->view('hero', 'blocks'));
 
         self::assertNotNull($provided);
-        self::assertSame(BlockController::class . '::view', $provided->getControllerReference()->controller);
+        self::assertSame(BlockController::class.'::view', $provided->getControllerReference()->controller);
     }
 
     public function testAContentNoTemplateShowsIsLeftToTheNextProvider(): void
@@ -58,7 +57,7 @@ final class BlockViewProviderTest extends TestCase
     public function testOnlyTheViewTypesOfTheBlocksAreHandled(): void
     {
         self::assertNull($this->provider(['full/hero.twig'])->getView($this->view('hero', 'full')), 'full is not one of the view types of the blocks');
-        self::assertNull($this->provider(['blocks/hero.twig'])->getView(new class() extends \Ibexa\Core\MVC\Symfony\View\BaseView {
+        self::assertNull($this->provider(['blocks/hero.twig'])->getView(new class extends \Ibexa\Core\MVC\Symfony\View\BaseView {
         }), 'not a content view');
     }
 }

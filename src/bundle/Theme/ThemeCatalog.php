@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Theme;
 
-use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
+use InvalidArgumentException;
+use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Contracts\IbexaBlocks\Themes;
 use Masilia\IbexaBlocks\Conventions;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -22,7 +23,7 @@ final readonly class ThemeCatalog implements Themes
         private ThemeScaffold $scaffold,
         private ContentTypeService $types,
         private SettingsProvider $provider,
-        #[Autowire('%ibexa.design.list%')]
+        #[Autowire(param: 'ibexa.design.list')]
         private array $designs,
     ) {
     }
@@ -43,7 +44,7 @@ final readonly class ThemeCatalog implements Themes
     {
         $designs = $this->designs();
         if (!isset($designs[$design])) {
-            throw new \InvalidArgumentException(sprintf('There is no design "%s" (designs: %s).', $design, implode(', ', array_keys($designs))));
+            throw new InvalidArgumentException(sprintf('There is no design "%s" (designs: %s).', $design, implode(', ', array_keys($designs))));
         }
         $blockTypes = [];
         try {
@@ -70,7 +71,7 @@ final readonly class ThemeCatalog implements Themes
         try {
             return $this->scaffold->create($name, $extends);
         } catch (ThemeNotCreated $e) {
-            throw new \InvalidArgumentException($e->getMessage(), 0, $e);
+            throw new InvalidArgumentException($e->getMessage(), 0, $e);
         }
     }
 

@@ -30,10 +30,10 @@ namespace Masilia\IbexaBlocks\Theme;
  */
 final readonly class ThemeManifest
 {
-    private const KNOWN_KEYS = ['name', 'views', 'assets', 'fonts', 'preconnect', 'layout'];
-    private const KNOWN_ASSET_KEYS = ['directory', 'entry', 'styles', 'extra'];
-    private const KNOWN_LAYOUT_KEYS = ['notifications'];
-    private const KNOWN_VIEW_KEYS = ['template', 'variations', 'params'];
+    private const array KNOWN_KEYS = ['name', 'views', 'assets', 'fonts', 'preconnect', 'layout'];
+    private const array KNOWN_ASSET_KEYS = ['directory', 'entry', 'styles', 'extra'];
+    private const array KNOWN_LAYOUT_KEYS = ['notifications'];
+    private const array KNOWN_VIEW_KEYS = ['template', 'variations', 'params'];
 
     /**
      * @param array<string, array<string, ViewDefinition>> $views View type => content type => definition
@@ -128,13 +128,13 @@ final readonly class ThemeManifest
         foreach (array_diff(array_keys($data), self::KNOWN_ASSET_KEYS) as $unknown) {
             throw new InvalidThemeManifest(sprintf('Theme "%s": unknown key assets.%s (known: %s).', $theme, $unknown, implode(', ', self::KNOWN_ASSET_KEYS)));
         }
-        $directory = trim((string) ($data['directory'] ?? 'assets/themes/' . $theme), '/');
+        $directory = trim((string) ($data['directory'] ?? 'assets/themes/'.$theme), '/');
         $entry = (string) ($data['entry'] ?? $theme);
         if (preg_match('/^[A-Za-z0-9_-]+$/', $entry) !== 1 || str_contains($directory, '..')) {
             throw new InvalidThemeManifest(sprintf('Theme "%s": assets.entry must be a plain name and assets.directory must stay in the project.', $theme));
         }
 
-        return new ThemeAssets($directory, $entry, array_values(array_map('strval', (array) ($data['styles'] ?? []))), array_values(array_map('strval', (array) ($data['extra'] ?? []))));
+        return new ThemeAssets($directory, $entry, array_values(array_map(strval(...), (array) ($data['styles'] ?? []))), array_values(array_map(strval(...), (array) ($data['extra'] ?? []))));
     }
 
     public function view(string $viewType, string $contentType): ?ViewDefinition
@@ -149,7 +149,7 @@ final readonly class ThemeManifest
             $definition = ['template' => $definition];
         }
         if (!is_array($definition)) {
-            throw new InvalidThemeManifest($where . ' must be a template or a map with a template.');
+            throw new InvalidThemeManifest($where.' must be a template or a map with a template.');
         }
         foreach (array_diff(array_keys($definition), self::KNOWN_VIEW_KEYS) as $unknown) {
             throw new InvalidThemeManifest(sprintf('%s: unknown key "%s" (known: %s).', $where, $unknown, implode(', ', self::KNOWN_VIEW_KEYS)));
@@ -157,7 +157,7 @@ final readonly class ThemeManifest
 
         $template = $definition['template'] ?? null;
         if (!is_string($template) || $template === '') {
-            throw new InvalidThemeManifest($where . ' needs a template.');
+            throw new InvalidThemeManifest($where.' needs a template.');
         }
         if (str_starts_with($template, '@') || str_starts_with($template, '/')) {
             throw new InvalidThemeManifest(sprintf('%s: the template "%s" must be relative to the templates of the theme ("blocks/hero.twig"), not a Twig namespace or a path.', $where, $template));

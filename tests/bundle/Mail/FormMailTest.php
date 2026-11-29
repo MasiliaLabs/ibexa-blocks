@@ -4,30 +4,30 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Tests\bundle\Mail;
 
-use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Ibexa\Contracts\Core\Repository\ContentService;
 use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Content;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
+use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Content\FieldRendererRegistry;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableServices;
 use Masilia\Bundle\IbexaBlocks\Controller\FormSubmitController;
-use Masilia\Bundle\IbexaBlocks\Mail\FormDefinition;
 use Masilia\Bundle\IbexaBlocks\Mail\FormDefinitionLoader;
 use Masilia\Bundle\IbexaBlocks\Mail\FormMailer;
 use Masilia\Bundle\IbexaBlocks\Site\NullAdminMetaProvider;
 use Masilia\Bundle\IbexaBlocks\Site\NullCacheTagger;
-use Masilia\Bundle\IbexaBlocks\Site\NullMenuProvider;
 use Masilia\Contracts\IbexaBlocks\BreadcrumbProvider;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
 use Masilia\IbexaBlocks\Form\FormSettings;
 use Masilia\IbexaBlocks\Tests\bundle\Content\Fixtures;
+use Masilia\IbexaBlocks\Tests\Support\TestSettings;
 use Masilia\IbexaBlocks\Value\Link;
-use Ibexa\Contracts\Core\Repository\Values\Content\Content;
-use Ibexa\Contracts\Core\Repository\Values\Content\Location;
-use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
+use ReflectionProperty;
+use RuntimeException;
 use Symfony\Component\DependencyInjection\ServiceLocator;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mailer\MailerInterface;
@@ -45,22 +45,40 @@ final class FormMailTest extends TestCase
     private function controller(string $type = 'steps_form', array $values = []): FormSubmitController
     {
         $values += ['recipients_email' => ['Team' => 'team@site.org'], 'sender_email' => 'no-reply@site.org', 'title' => 'Join us'];
-        $renderer = new class() implements FieldRenderer {
-            public function __construct(public array $values = []) {}
-            public function render(Content $content, string $identifier, FieldDefinition $definition): mixed { return $GLOBALS['__form_values'][$identifier] ?? null; }
+        $renderer = new class implements FieldRenderer {
+            public function __construct(public array $values = [])
+            {
+            }
+
+            public function render(Content $content, string $identifier, FieldDefinition $definition): mixed
+            {
+                return $GLOBALS['__form_values'][$identifier] ?? null;
+            }
         };
         $GLOBALS['__form_values'] = $values;
         $types = array_fill_keys(array_keys($values), ['type' => 'x_field']);
         $registry = new FieldRendererRegistry(new ServiceLocator(['x_field' => fn () => $renderer]));
-        $links = new class() implements LinkProvider {
-            public function forLocation(Location $location): Link { return new Link('/', 'x'); }
-            public function urlForLocation(int $locationId, ?string $siteaccess = null): string { return '/'; }
+        $links = new class implements LinkProvider {
+            public function forLocation(Location $location): Link
+            {
+                return new Link('/', 'x');
+            }
+
+            public function urlForLocation(int $locationId, ?string $siteaccess = null): string
+            {
+                return '/';
+            }
         };
-        $trail = new class() implements BreadcrumbProvider { public function forLocation(Location $location): array { return []; } };
+        $trail = new class implements BreadcrumbProvider {
+            public function forLocation(Location $location): array
+            {
+                return [];
+            }
+        };
         $content = $this->content($this->type($type, $types), [], 42, 'The form');
         $contents = $this->createMock(ContentService::class);
         $contents->method('loadContent')->willReturn($content);
-        $factory = new ContentFactory($contents, $this->createMock(LocationService::class), new RenderableServices($registry, $links, $trail, new NullAdminMetaProvider(), new NullCacheTagger()));
+        $factory = new ContentFactory($contents, $this->createStub(LocationService::class), new RenderableServices($registry, $links, $trail, new NullAdminMetaProvider(), new NullCacheTagger()));
 
         $settings = TestSettings::provider(new FormSettings(contentTypes: ['steps_form'], fromAddress: 'fallback@site.org'));
         $mailer = $this->createMock(MailerInterface::class);
@@ -118,9 +136,14 @@ final class FormMailTest extends TestCase
     public function testAMailerThatFailsIsAnsweredWithAGenericErrorAndNotItsMessage(): void
     {
         $controller = $this->controller();
-        $ref = new \ReflectionProperty($controller, 'mailer');
-        $failing = new FormMailer(new class() implements MailerInterface { public function send(\Symfony\Component\Mime\RawMessage $message, ?\Symfony\Component\Mailer\Envelope $envelope = null): void { throw new \RuntimeException('smtp password is hunter2'); } }, new Environment(new ArrayLoader(['@ibexadesign/emails/form_submission.html.twig' => 'x'])), TestSettings::provider(new FormSettings()));
-        $broken = new FormSubmitController((new \ReflectionProperty($controller, 'forms'))->getValue($controller), $failing, TestSettings::provider(new FormSettings()), new NullLogger());
+        $ref = new ReflectionProperty($controller, 'mailer');
+        $failing = new FormMailer(new class implements MailerInterface {
+            public function send(\Symfony\Component\Mime\RawMessage $message, ?\Symfony\Component\Mailer\Envelope $envelope = null): void
+            {
+                throw new RuntimeException('smtp password is hunter2');
+            }
+        }, new Environment(new ArrayLoader(['@ibexadesign/emails/form_submission.html.twig' => 'x'])), TestSettings::provider(new FormSettings()));
+        $broken = new FormSubmitController((new ReflectionProperty($controller, 'forms'))->getValue($controller), $failing, TestSettings::provider(new FormSettings()), new NullLogger());
 
         $response = $broken->submit($this->post(['formId' => 42, 'formData' => ['a' => 'b']]));
 

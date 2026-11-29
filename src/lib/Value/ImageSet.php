@@ -4,22 +4,25 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Value;
 
+use Closure;
+use JsonSerializable;
+
 /**
  * An image field as a template gets it: the image at the variation the template asks for, `image.at('card')`. Without asking,
  * `image.uri`, `image.alt` and `image.caption` are those of the original, so a template that needs no variation reads it
  * as it would any image. A variation is made once, and only if it is asked for.
  */
-final class ImageSet implements \JsonSerializable
+final class ImageSet implements JsonSerializable
 {
-    public const ORIGINAL = 'original';
+    public const string ORIGINAL = 'original';
 
     /** @var array<string, Image|null> */
     private array $variations = [];
 
     /**
-     * @param \Closure(string): (Image|null) $resolve The image at a variation
+     * @param Closure(string): (Image|null) $resolve The image at a variation
      */
-    public function __construct(private readonly \Closure $resolve)
+    public function __construct(private readonly Closure $resolve)
     {
     }
 
