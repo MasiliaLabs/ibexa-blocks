@@ -26,6 +26,8 @@ use Symfony\Component\Validator\Constraints\NotBlank;
  * A Symfony form from the rows of a matrix field: one question per row (its label, its type, whether it is required, the choices
  * of a select, a radio or a group of checkboxes), then the captcha when asked for and the submit button. The name of the field
  * of a question is its label, lower-cased, with anything but letters and digits as "_".
+ *
+ * @internal
  */
 final readonly class MatrixFormBuilder
 {

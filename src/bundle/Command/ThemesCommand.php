@@ -13,6 +13,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:themes', description: 'List the themes of the project, the designs they make up, and the entries their assets are built under.')]
 final class ThemesCommand extends Command
 {

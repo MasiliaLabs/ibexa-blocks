@@ -14,6 +14,8 @@ namespace Masilia\IbexaBlocks\Theme;
  *         - { rel: apple-touch-icon, sizes: 180x180, href: build/images/my_site/touch.png }
  *
  * `href` is a path in public/, as `asset()` takes it.
+ *
+ * @internal
  */
 final readonly class ThemeFavicons
 {

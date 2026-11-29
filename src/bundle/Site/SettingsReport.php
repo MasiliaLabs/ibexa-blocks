@@ -14,6 +14,8 @@ use Symfony\Component\Config\Definition\PrototypedArrayNode;
  * What a site has for each setting of the bundle, and where each value comes from: the siteaccess, one of its groups, or
  * "default". What nobody says is left to the code (not listed). The settings of the registry of the sites that the bundle
  * reads before its own (the address, the name) are listed apart.
+ *
+ * @internal
  */
 final readonly class SettingsReport
 {

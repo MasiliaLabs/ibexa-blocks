@@ -9,6 +9,8 @@ namespace Masilia\Bundle\IbexaBlocks\Model;
  * the ModelInstaller. The same format for the socle of the package and for the types of a theme.
  *
  * @phpstan-type FieldData array{identifier: string, type: string, names: array<string, string>, descriptions: array<string, string>, required: bool, searchable: bool, translatable: bool, category: string, position: int, settings: array<string, mixed>, validator: array<string, mixed>}
+ *
+ * @internal
  */
 final readonly class TypeDefinition
 {

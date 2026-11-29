@@ -15,6 +15,8 @@ use RuntimeException;
  * Creates a site from start to finish: the content tree (container, layout, home page, media), then the site itself in
  * the registry of masilia/ibexa-sites, as a draft (root, layout, design, a siteaccess per language). Without that package
  * it prints the siteaccess configuration to paste. It never activates a site: that serves its hosts.
+ *
+ * @internal
  */
 final readonly class SiteCreator
 {

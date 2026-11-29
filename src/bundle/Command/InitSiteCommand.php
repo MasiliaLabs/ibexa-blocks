@@ -15,6 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:site:init', description: 'Start the content tree of a site: its container, its layout, its home page and a media folder (needs the content types: masilia:blocks:model:install). Safe to run again.')]
 final class InitSiteCommand extends Command
 {

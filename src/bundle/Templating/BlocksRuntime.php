@@ -12,7 +12,11 @@ use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 use Twig\Environment;
 use Twig\Extension\RuntimeExtensionInterface;
 
-/** Shows the blocks of a page, each by its own view (so each is cached and tagged by itself). */
+/**
+ * Shows the blocks of a page, each by its own view (so each is cached and tagged by itself).
+ *
+ * @internal
+ */
 final readonly class BlocksRuntime implements RuntimeExtensionInterface
 {
     public function __construct(

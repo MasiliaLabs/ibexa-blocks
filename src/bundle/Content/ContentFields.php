@@ -19,6 +19,8 @@ use Traversable;
  *
  * @implements ArrayAccess<string, mixed>
  * @implements IteratorAggregate<string, mixed>
+ *
+ * @internal
  */
 final class ContentFields implements ArrayAccess, IteratorAggregate, Countable
 {

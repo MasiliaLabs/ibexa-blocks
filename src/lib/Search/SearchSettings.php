@@ -8,6 +8,8 @@ namespace Masilia\IbexaBlocks\Search;
  * What the search of a site is allowed and set up to do. Everything that is a fact of one project (which content types people
  * search, how they are sorted, which index fields give the facets) is here, from the configuration, and nothing is written in
  * the code that searches.
+ *
+ * @internal
  */
 final readonly class SearchSettings
 {

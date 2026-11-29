@@ -13,6 +13,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * The block types a design shows, read from the themes of its chain: a template named after the type in blocks/, or a line of
  * a theme.yaml. It reads the files of the themes, so it can answer for a siteaccess other than the current one.
+ *
+ * @internal
  */
 final readonly class ThemeShownBlocks implements ShownBlocks, ShownViews
 {

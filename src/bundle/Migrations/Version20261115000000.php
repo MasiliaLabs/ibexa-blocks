@@ -10,6 +10,8 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * The table of the newsletter subscribers. A project that had it before the bundle (it was created by the project's own
  * migration) keeps its table and its subscribers: nothing is done when it exists.
+ *
+ * @internal
  */
 final class Version20261115000000 extends AbstractMigration
 {

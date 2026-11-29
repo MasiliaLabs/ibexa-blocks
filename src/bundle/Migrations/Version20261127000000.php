@@ -10,6 +10,8 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * The subscribers belong to a list (`newsletter.list_id`): the same address may subscribe to the lists of several sites. The
  * subscribers that exist are those of the list "default"; the address is unique in a list, no longer in the whole table.
+ *
+ * @internal
  */
 final class Version20261127000000 extends AbstractMigration
 {

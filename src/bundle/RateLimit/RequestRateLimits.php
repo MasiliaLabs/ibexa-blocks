@@ -15,6 +15,8 @@ use Symfony\Component\RateLimiter\Storage\CacheStorage;
  * How often a visitor may use the public endpoints that send a mail (the forms, the newsletter). Nothing is limited unless the
  * site configures `masilia_ibexa_blocks.system.<scope>.rate_limit.<name>` (it needs symfony/rate-limiter): a visitor is told
  * apart by its address. The limit is that of the site the request is for, read when the request comes.
+ *
+ * @internal
  */
 final class RequestRateLimits
 {

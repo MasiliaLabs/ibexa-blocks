@@ -6,7 +6,11 @@ namespace Masilia\IbexaBlocks\Search;
 
 use InvalidArgumentException;
 
-/** How a sort key of the search is applied: by a field of a content type, or (with no field) by the date of publication. */
+/**
+ * How a sort key of the search is applied: by a field of a content type, or (with no field) by the date of publication.
+ *
+ * @internal
+ */
 final readonly class SortSpec
 {
     /**

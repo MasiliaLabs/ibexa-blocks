@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Form;
 
-/** Which contents are forms the site accepts submissions for, and where the form says who receives them. */
+/**
+ * Which contents are forms the site accepts submissions for, and where the form says who receives them.
+ *
+ * @internal
+ */
 final readonly class FormSettings
 {
     /**

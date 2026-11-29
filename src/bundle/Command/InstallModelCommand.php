@@ -16,6 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:model:install', description: 'Create the content types of the socle (layout, site, home page, page) and of the project (config/content_model), and allow every block on the pages. Never changes or removes what exists.')]
 final class InstallModelCommand extends Command
 {

@@ -18,6 +18,8 @@ use Symfony\Component\HttpKernel\Controller\ControllerReference;
  * The folder that holds the blocks of a page is storage, not a page of the site: its full view answers 404 instead of
  * Ibexa's default dump of a folder. It is a folder with the remote id of one of those (see BlocksFolder), or one named like it
  * under a page or the home page. A view the project configures itself (content_view) wins over it.
+ *
+ * @internal
  */
 final readonly class BlocksFolderViewProvider implements ViewProvider
 {

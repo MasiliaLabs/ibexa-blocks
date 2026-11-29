@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 
-/** The authors as [name => email]. */
+/**
+ * The authors as [name => email].
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_author'])]
 final class AuthorRenderer implements FieldRenderer
 {

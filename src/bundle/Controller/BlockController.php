@@ -20,6 +20,8 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
  * The template gets `block` (the content, renderable) and `fields` (its fields, rendered); a full view also gets `breadcrumb`,
  * `link` and `admin_meta`. With
  * masilia_ibexa_blocks.blocks.flatten_fields the fields are also variables of their own.
+ *
+ * @internal
  */
 final readonly class BlockController
 {

@@ -14,7 +14,11 @@ use Masilia\IbexaBlocks\Value\File;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Symfony\Component\Routing\RouterInterface;
 
-/** A file to download, with the URL Ibexa serves it from (checked against the rights of the user). */
+/**
+ * A file to download, with the URL Ibexa serves it from (checked against the rights of the user).
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_binaryfile'])]
 final readonly class BinaryFileRenderer implements FieldRenderer
 {

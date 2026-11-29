@@ -7,7 +7,11 @@ namespace Masilia\Bundle\IbexaBlocks\Templating;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
 
-/** `{{ render_blocks(page.blocks) }}` in a page template. */
+/**
+ * `{{ render_blocks(page.blocks) }}` in a page template.
+ *
+ * @internal
+ */
 final class BlocksExtension extends AbstractExtension
 {
     public function getFunctions(): array

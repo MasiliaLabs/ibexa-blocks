@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 
-/** The fields whose value is one plain property of the Ibexa value: the text of a string, the flag of a boolean, the number of an integer. */
+/**
+ * The fields whose value is one plain property of the Ibexa value: the text of a string, the flag of a boolean, the number of an integer.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_boolean', 'ibexa_date', 'ibexa_email', 'ibexa_string', 'ibexa_time', 'ibexa_datetime', 'ibexa_float', 'ibexa_integer'])]
 final class ScalarRenderer implements FieldRenderer
 {

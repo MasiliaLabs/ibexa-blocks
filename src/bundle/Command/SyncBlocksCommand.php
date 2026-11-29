@@ -16,6 +16,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Throwable;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:model:sync-blocks', description: 'Allow the blocks of the project on the content types they declare (allowed_on), when the blocks field of those types restricts the types. Creates nothing, removes nothing.')]
 final class SyncBlocksCommand extends Command
 {

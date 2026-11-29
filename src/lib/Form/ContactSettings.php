@@ -7,6 +7,8 @@ namespace Masilia\IbexaBlocks\Form;
 /**
  * The contact forms of a site: forms made of a matrix of questions that the visitor fills in on the page, and that are mailed to
  * the recipients the form content names (never to anyone the request names).
+ *
+ * @internal
  */
 final readonly class ContactSettings
 {

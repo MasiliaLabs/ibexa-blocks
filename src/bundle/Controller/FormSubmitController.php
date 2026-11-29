@@ -22,6 +22,8 @@ use Throwable;
 /**
  * Where the forms of a site are submitted. The body names the form (the id of its content) and carries the answers; who
  * receives them, and from which address, is read from the form's content here and never taken from the request.
+ *
+ * @internal
  */
 final readonly class FormSubmitController
 {

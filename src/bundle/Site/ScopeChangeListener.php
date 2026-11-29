@@ -10,6 +10,8 @@ use Symfony\Component\EventDispatcher\EventSubscriberInterface;
 /**
  * Ibexa changes the scope of the configuration in the middle of a request (the preview of a content in another siteaccess of
  * the admin, then back): what the settings said for the first site is not what they say for the second.
+ *
+ * @internal
  */
 final readonly class ScopeChangeListener implements EventSubscriberInterface
 {

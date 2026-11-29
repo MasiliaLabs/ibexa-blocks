@@ -13,6 +13,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:settings', description: 'Show what the settings of a site are and where each value comes from (siteaccess, group or default).')]
 final class SettingsCommand extends Command
 {

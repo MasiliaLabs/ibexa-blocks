@@ -6,7 +6,11 @@ namespace Masilia\Bundle\IbexaBlocks\Search;
 
 use Masilia\Contracts\IbexaBlocks\ListPreview;
 
-/** {@see ListPreview} from the lister the front office uses for the blocks that fill themselves. */
+/**
+ * {@see ListPreview} from the lister the front office uses for the blocks that fill themselves.
+ *
+ * @internal
+ */
 final readonly class ListedContents implements ListPreview
 {
     public function __construct(private ContentLister $lister)

@@ -8,6 +8,8 @@ namespace Masilia\IbexaBlocks;
  * How the sites of a project are built: the part of the content model that changes from one project to the next.
  * One definition, read by the rendering, by the in-context editing toolbox and by the AI assistant, so that they agree
  * on what a page and a block are. The defaults are the Masilia way.
+ *
+ * @internal
  */
 final readonly class Conventions
 {

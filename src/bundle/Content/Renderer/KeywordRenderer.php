@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 
-/** The keywords as one comma-separated string. */
+/**
+ * The keywords as one comma-separated string.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_keyword'])]
 final class KeywordRenderer implements FieldRenderer
 {

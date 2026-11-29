@@ -23,6 +23,8 @@ use Twig\Environment;
  * searched, sorted and filtered comes from the settings: a request that asks for more gets what the site allows.
  *
  * The route names are the ones the themes already use (`path('search_page')`).
+ *
+ * @internal
  */
 final readonly class SearchController
 {

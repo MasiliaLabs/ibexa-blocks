@@ -27,6 +27,8 @@ namespace Masilia\IbexaBlocks\Theme;
  *         full:
  *             page: page.twig
  *             '*': error.twig           # any other content: what a theme shows for the rest
+ *
+ * @internal
  */
 final readonly class ThemeManifest
 {

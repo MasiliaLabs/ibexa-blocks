@@ -7,7 +7,11 @@ namespace Masilia\Bundle\IbexaBlocks\Block;
 use Masilia\Contracts\IbexaBlocks\BlockViewParameters;
 use Psr\Container\ContainerInterface;
 
-/** The providers of parameters of a content type in a view type, in order of priority. Built when first asked for. */
+/**
+ * The providers of parameters of a content type in a view type, in order of priority. Built when first asked for.
+ *
+ * @internal
+ */
 final readonly class BlockProviders
 {
     /**

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Newsletter;
 
-/** What the newsletter says in its mails and on its pages, and from where it writes. */
+/**
+ * What the newsletter says in its mails and on its pages, and from where it writes.
+ *
+ * @internal
+ */
 final readonly class NewsletterSettings
 {
     /**

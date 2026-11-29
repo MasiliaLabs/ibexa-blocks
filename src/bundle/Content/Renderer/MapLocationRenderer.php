@@ -10,6 +10,7 @@ use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Masilia\IbexaBlocks\Value\Coordinates;
 
+/** @internal */
 #[AsFieldRenderer(['ibexa_gmap_location'])]
 final class MapLocationRenderer implements FieldRenderer
 {

@@ -13,7 +13,11 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
 
-/** Sends a submission to the recipients of its form, with the theme's mail template. */
+/**
+ * Sends a submission to the recipients of its form, with the theme's mail template.
+ *
+ * @internal
+ */
 final readonly class FormMailer
 {
     public function __construct(

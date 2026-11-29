@@ -10,7 +10,11 @@ use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 use Masilia\IbexaBlocks\Value\Text;
 
-/** A long text: null when empty, else a value that prints with its line breaks. */
+/**
+ * A long text: null when empty, else a value that prints with its line breaks.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_text'])]
 final class TextRenderer implements FieldRenderer
 {

@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\Bundle\IbexaBlocks\Form;
 
-/** The valid email addresses in the value of a field: a string, a list, or authors as [name => address]. */
+/**
+ * The valid email addresses in the value of a field: a string, a list, or authors as [name => address].
+ *
+ * @internal
+ */
 final class ContactAddresses
 {
     /**

@@ -12,7 +12,11 @@ use Masilia\Contracts\IbexaBlocks\Themes;
 use Masilia\IbexaBlocks\Conventions;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/** {@see Themes} on the designs of the project, the checker and the scaffold of the theme commands. */
+/**
+ * {@see Themes} on the designs of the project, the checker and the scaffold of the theme commands.
+ *
+ * @internal
+ */
 final readonly class ThemeCatalog implements Themes
 {
     /**

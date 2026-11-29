@@ -13,7 +13,11 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Twig\Environment;
 
-/** The mail that asks a subscriber to confirm: the theme's template, with the link to confirm. */
+/**
+ * The mail that asks a subscriber to confirm: the theme's template, with the link to confirm.
+ *
+ * @internal
+ */
 final readonly class SubscriptionMailer
 {
     public function __construct(

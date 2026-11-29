@@ -9,6 +9,8 @@ use InvalidArgumentException;
 /**
  * What a visitor sent with a form: the id of the form and its answers, label => value. It carries nothing that decides where
  * the mail goes: the recipients are the form's, read on the server.
+ *
+ * @internal
  */
 final readonly class FormSubmission
 {

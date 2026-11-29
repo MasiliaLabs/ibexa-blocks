@@ -9,7 +9,11 @@ use Ibexa\Contracts\Core\Repository\Values\ContentType\FieldDefinition;
 use Masilia\Contracts\IbexaBlocks\AsFieldRenderer;
 use Masilia\Contracts\IbexaBlocks\FieldRenderer;
 
-/** The chosen options of a selection, as [index => label]: `|first` is the label of a single choice. */
+/**
+ * The chosen options of a selection, as [index => label]: `|first` is the label of a single choice.
+ *
+ * @internal
+ */
 #[AsFieldRenderer(['ibexa_selection'])]
 final class SelectionRenderer implements FieldRenderer
 {

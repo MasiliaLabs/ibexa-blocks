@@ -10,6 +10,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * The themes of the design the current siteaccess uses, in the order the design engine looks for a template in them:
  * the first one that has it wins. It is the one chain of themes: a theme does not say what it extends.
+ *
+ * @internal
  */
 final readonly class DesignChain
 {

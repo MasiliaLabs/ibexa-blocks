@@ -22,6 +22,8 @@ use Throwable;
  * (the tags and categories of a site, say) are given as {id, name}, which is all a template does with them.
  *
  * This is how the blocks of a page are found: its blocks field is a relation list.
+ *
+ * @internal
  */
 #[AsFieldRenderer(['ibexa_object_relation', 'ibexa_object_relation_list'])]
 final readonly class RelationRenderer implements FieldRenderer

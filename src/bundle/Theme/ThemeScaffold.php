@@ -6,7 +6,11 @@ namespace Masilia\Bundle\IbexaBlocks\Theme;
 
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
-/** Writes a theme on another one: its manifest, a layout on the base layout, and the sources of its assets. */
+/**
+ * Writes a theme on another one: its manifest, a layout on the base layout, and the sources of its assets.
+ *
+ * @internal
+ */
 final readonly class ThemeScaffold
 {
     public function __construct(

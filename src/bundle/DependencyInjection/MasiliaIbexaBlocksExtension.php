@@ -34,6 +34,7 @@ use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
 use Symfony\Component\DependencyInjection\Reference;
 use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 
+/** @internal */
 final class MasiliaIbexaBlocksExtension extends Extension implements PrependExtensionInterface
 {
     /** The subscribers table and its entity belong to the bundle, next to the project's own: mapped, and migrated, when the newsletter is on. */

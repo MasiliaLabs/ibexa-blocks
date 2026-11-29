@@ -14,6 +14,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+/** @internal */
 #[AsCommand(name: 'masilia:blocks:theme:create', description: 'Create a theme that extends another: its manifest (assets), a layout on the base layout, and its asset sources; templates are found by name, nothing to list.')]
 final class ThemeCreateCommand extends Command
 {

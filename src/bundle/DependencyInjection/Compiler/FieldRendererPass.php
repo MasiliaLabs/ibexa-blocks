@@ -15,6 +15,8 @@ use Symfony\Component\DependencyInjection\Reference;
 /**
  * Gives the registry one lazy locator of the renderers, by field type: a renderer is built when its type is first read.
  * Two renderers for one type is a mistake that is found here, at compile time, not in a page.
+ *
+ * @internal
  */
 final class FieldRendererPass implements CompilerPassInterface
 {

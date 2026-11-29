@@ -4,7 +4,11 @@ declare(strict_types=1);
 
 namespace Masilia\IbexaBlocks\Theme;
 
-/** How a theme shows one content type in one view type: the template, and the image variation each field is shown at. */
+/**
+ * How a theme shows one content type in one view type: the template, and the image variation each field is shown at.
+ *
+ * @internal
+ */
 final readonly class ViewDefinition
 {
     /**

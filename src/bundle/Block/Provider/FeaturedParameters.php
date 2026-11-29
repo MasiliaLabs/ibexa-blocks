@@ -12,6 +12,8 @@ use Masilia\IbexaBlocks\Block\ViewState;
 /**
  * A block whose view type (a selection field) has a given value is shown by another template: the grid of cards "Featured" as
  * the latest news. Settings: masilia_ibexa_blocks.blocks.lists.featured.
+ *
+ * @internal
  */
 final readonly class FeaturedParameters implements BlockViewParameters
 {

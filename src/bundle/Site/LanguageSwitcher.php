@@ -12,6 +12,8 @@ use Masilia\IbexaBlocks\Value\Link;
 /**
  * The links that show the page in the other languages it has: one per language of the content that a siteaccess of the same site
  * (the translation siteaccesses of the current one) serves, each going to that siteaccess.
+ *
+ * @internal
  */
 final readonly class LanguageSwitcher
 {
