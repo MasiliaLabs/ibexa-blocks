@@ -1,8 +1,33 @@
 # Upgrade
 
+## From 0.10 to 0.11
+
+**The deprecated newsletter configuration is gone.** The newsletter is configured in `masilia_ibexa_newsletter` (see `masilia/ibexa-newsletter`); `masilia_ibexa_blocks` no longer accepts the section `newsletter` nor `rate_limit.subscribe`, and the newsletter package no longer reads them. If a `cache:clear` says `Unrecognized option "newsletter"` (or `"subscribe"`) under `masilia_ibexa_blocks`, move the values:
+
+```yaml
+# before
+masilia_ibexa_blocks:
+    system:
+        default:
+            newsletter: { enabled: true, from_address: news@example.org, subject: 'Confirm your subscription', list_name: 'our newsletter' }
+            rate_limit: { subscribe: { limit: 5, interval: '10 minutes' } }
+
+# after
+masilia_ibexa_newsletter:
+    system:
+        default:
+            enabled: true
+            from_address: news@example.org
+            subject: 'Confirm your subscription'
+            list_name: 'our newsletter'
+            rate_limit: { subscribe: { limit: 5, interval: '10 minutes' } }
+```
+
+Update `masilia/ibexa-newsletter` with it (its fallbacks to the old section and its three deprecated route aliases are removed in the same release train).
+
 ## From 0.9 to 0.10
 
-**The newsletter is the package [`masilia/ibexa-newsletter`](https://github.com/MasiliaLabs/ibexa-newsletter).** Nothing is lost: it keeps the same table (`app_subscriber`), the same URLs and the same behaviour.
+**The newsletter is the package [`masilia/ibexa-newsletter`](https://github.com/MasiliaLabs/ibexa-newsletter).** Nothing is lost: it keeps the same rows (the table `app_subscriber`, renamed `masilia_newsletter_subscriber` by the migrations of that package), the same URLs and the same behaviour.
 
 1. `composer require masilia/ibexa-newsletter` and `php bin/console doctrine:migrations:migrate` (the migrations of the package adopt the table that exists; nothing is made twice).
 2. Import its routes instead of `routing_newsletter.yaml` of this package:

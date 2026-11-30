@@ -15,14 +15,14 @@ final class RequestRateLimitsTest extends TestCase
     private function limits(int $limit = 2): RequestRateLimits
     {
         return new RequestRateLimits(
-            TestSettings::fromParameters(['masilia_ibexa_blocks:rate_limit.subscribe.limit' => $limit, 'masilia_ibexa_blocks:rate_limit.subscribe.interval' => '10 minutes']),
+            TestSettings::fromParameters(['masilia_ibexa_blocks:rate_limit.forms_submit.limit' => $limit, 'masilia_ibexa_blocks:rate_limit.forms_submit.interval' => '10 minutes']),
             new ArrayAdapter(),
         );
     }
 
     private function from(string $address): Request
     {
-        return Request::create('/api/subscribe', 'POST', server: ['REMOTE_ADDR' => $address]);
+        return Request::create('/api/forms/submit', 'POST', server: ['REMOTE_ADDR' => $address]);
     }
 
     public function testAVisitorIsAllowedItsLimitThenToldHowLongToWait(): void
@@ -30,9 +30,9 @@ final class RequestRateLimitsTest extends TestCase
         $limits = $this->limits(2);
         $request = $this->from('203.0.113.7');
 
-        self::assertNull($limits->check('subscribe', $request));
-        self::assertNull($limits->check('subscribe', $request));
-        $wait = $limits->check('subscribe', $request);
+        self::assertNull($limits->check('forms_submit', $request));
+        self::assertNull($limits->check('forms_submit', $request));
+        $wait = $limits->check('forms_submit', $request);
 
         self::assertIsInt($wait);
         self::assertGreaterThanOrEqual(1, $wait);
@@ -43,9 +43,9 @@ final class RequestRateLimitsTest extends TestCase
     {
         $limits = $this->limits(1);
 
-        self::assertNull($limits->check('subscribe', $this->from('203.0.113.1')));
-        self::assertNotNull($limits->check('subscribe', $this->from('203.0.113.1')));
-        self::assertNull($limits->check('subscribe', $this->from('203.0.113.2')), 'another visitor is not held up by the first');
+        self::assertNull($limits->check('forms_submit', $this->from('203.0.113.1')));
+        self::assertNotNull($limits->check('forms_submit', $this->from('203.0.113.1')));
+        self::assertNull($limits->check('forms_submit', $this->from('203.0.113.2')), 'another visitor is not held up by the first');
     }
 
     public function testWhatIsNotLimitedIsNeverRefused(): void
@@ -53,20 +53,20 @@ final class RequestRateLimitsTest extends TestCase
         $limits = $this->limits(1);
 
         for ($i = 0; $i < 5; ++$i) {
-            self::assertNull($limits->check('forms_submit', $this->from('203.0.113.9')), 'no limit configured for this name');
-            self::assertNull((new RequestRateLimits())->check('subscribe', $this->from('203.0.113.9')), 'nothing configured at all');
+            self::assertNull($limits->check('another_endpoint', $this->from('203.0.113.9')), 'no limit configured for this name');
+            self::assertNull((new RequestRateLimits())->check('forms_submit', $this->from('203.0.113.9')), 'nothing configured at all');
         }
     }
 
     public function testTheLimitIsThatOfTheSiteOfTheRequest(): void
     {
         $cache = new ArrayAdapter();
-        $strict = new RequestRateLimits(TestSettings::fromParameters(['masilia_ibexa_blocks:rate_limit.subscribe.limit' => 1, 'masilia_ibexa_blocks:rate_limit.subscribe.interval' => '1 hour']), $cache);
+        $strict = new RequestRateLimits(TestSettings::fromParameters(['masilia_ibexa_blocks:rate_limit.forms_submit.limit' => 1, 'masilia_ibexa_blocks:rate_limit.forms_submit.interval' => '1 hour']), $cache);
         $free = new RequestRateLimits(TestSettings::fromParameters([]), $cache);
         $request = $this->from('203.0.113.8');
 
-        self::assertNull($strict->check('subscribe', $request));
-        self::assertNotNull($strict->check('subscribe', $request));
-        self::assertNull($free->check('subscribe', $request), 'a site that sets no limit is never held up');
+        self::assertNull($strict->check('forms_submit', $request));
+        self::assertNotNull($strict->check('forms_submit', $request));
+        self::assertNull($free->check('forms_submit', $request), 'a site that sets no limit is never held up');
     }
 }

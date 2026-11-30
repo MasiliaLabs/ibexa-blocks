@@ -40,8 +40,7 @@ final class Configuration extends SiteAccessAware\Configuration
             ->append($this->conventions())
             ->append($this->search())
             ->append($this->fields())
-            ->append($this->forms())
-            ->append($this->newsletter());
+            ->append($this->forms());
 
         return $tree;
     }
@@ -87,25 +86,6 @@ final class Configuration extends SiteAccessAware\Configuration
                             ->booleanNode('captcha')->info('Needs gregwar/captcha-bundle; ignored without it')->end()
                         ->end()
                     ->end()
-                ->end();
-
-        return $node;
-    }
-
-    private function newsletter(): ArrayNodeDefinition
-    {
-        $node = (new TreeBuilder('newsletter'))->getRootNode();
-        $node
-                ->setDeprecated('masilia/ibexa-blocks', '0.10', 'The newsletter is the package masilia/ibexa-newsletter: move "masilia_ibexa_blocks.newsletter" to "masilia_ibexa_newsletter" (this node is still read by that package, and ignored here).')
-                ->info('Moved to masilia/ibexa-newsletter. Still accepted, for that package to read, until the project has moved it.')
-                ->children()
-                    ->booleanNode('enabled')->end()
-                    ->scalarNode('from_address')->info('The confirmation mail is sent from it (forms.from_address when null)')->end()
-                    ->scalarNode('subject')->end()
-                    ->scalarNode('list_name')->info('What the visitor subscribed to, in the page that confirms it')->end()
-                    ->scalarNode('confirmation_template')->info('Relative to the templates of the theme: has confirmUrl and subscriber')->end()
-                    ->scalarNode('list_id')->info('The list of subscribers of the site: sites that give the same one share them, the others have their own (default: "default")')->end()
-                    ->scalarNode('status_template')->info('The page of the links of the mails: has status (success|info|error), title and message')->end()
                 ->end();
 
         return $node;
@@ -299,7 +279,6 @@ final class Configuration extends SiteAccessAware\Configuration
                     ->info('How often a visitor may use the public endpoints that send a mail (needs symfony/rate-limiter). Nothing is limited by default.')
                     ->children()
                         ->append($this->limit('forms_submit', 'POST /api/forms/submit'))
-                        ->append($this->limit('subscribe', 'POST /api/subscribe (moved to masilia/ibexa-newsletter: still accepted, for that package to read)'))
                     ->end();
 
         return $node;
