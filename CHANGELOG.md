@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.11.0] - 2026-11-30
+
+### Removed
+- **Breaking:** the `newsletter` section of `masilia_ibexa_blocks` (`enabled`, `from_address`, `subject`, `list_name`, `list_id`, `confirmation_template`, `status_template`) and the `rate_limit.subscribe` limit. They were kept, deprecated, for `masilia/ibexa-newsletter` to read; that package has its own configuration (`masilia_ibexa_newsletter`) and no longer reads these. A project that still has them gets an "Unrecognized option" error at the first `cache:clear`: move them, see [UPGRADE.md](UPGRADE.md).
+
 ## [0.10.0] - 2026-11-30
 
 ### Removed
@@ -181,7 +186,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.10.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.11.0...HEAD
+[0.11.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.8.0...0.9.0
 [0.8.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.7.0...0.8.0

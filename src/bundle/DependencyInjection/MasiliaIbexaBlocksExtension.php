@@ -60,10 +60,9 @@ final class MasiliaIbexaBlocksExtension extends Extension
         $processor->mapSetting('layout_remote_id', $config);
         $processor->mapSetting('layout_menus', $config);
         $processor->mapSetting('favicons', $config);
-        // The sections read setting by setting, so that a site that says one leaves the others to its group or to "default". The
-        // "newsletter" section is not read here any more: masilia/ibexa-newsletter reads it (deprecated) from the resolver.
+        // The sections read setting by setting, so that a site that says one leaves the others to its group or to "default".
         foreach ($scopes as $scope => $settings) {
-            foreach (['conventions', 'search', 'fields', 'forms', 'newsletter', 'blocks', 'themes', 'model', 'rate_limit'] as $section) {
+            foreach (['conventions', 'search', 'fields', 'forms', 'blocks', 'themes', 'model', 'rate_limit'] as $section) {
                 foreach (self::leaves((array) ($settings[$section] ?? []), $section) as $name => $value) {
                     $processor->getContextualizer()->setContextualParameter($name, $scope, $value);
                 }

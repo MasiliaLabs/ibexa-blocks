@@ -106,7 +106,7 @@ masilia_ibexa_blocks:
             layout_remote_id: my_layout_config   # the layout of the site (logo, footer)
 ```
 
-The sections are `conventions`, `model`, `themes`, `blocks`, `search`, `fields`, `forms` and `rate_limit` (`newsletter` is still accepted, deprecated: it is read by `masilia/ibexa-newsletter`), with `layout_remote_id`, `layout_menus` and `favicons`; the full tree is `bin/console config:dump-reference masilia_ibexa_blocks` (the defaults are those of the code: a setting nobody says is not in the tree).
+The sections are `conventions`, `model`, `themes`, `blocks`, `search`, `fields`, `forms` and `rate_limit`, with `layout_remote_id`, `layout_menus` and `favicons`; the full tree is `bin/console config:dump-reference masilia_ibexa_blocks` (the defaults are those of the code: a setting nobody says is not in the tree).
 
 #### How a site gets its settings
 

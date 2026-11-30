@@ -79,14 +79,14 @@ final class ConfigurationTest extends TestCase
 
         (new MasiliaIbexaBlocksExtension())->load([['system' => [
             'default' => ['conventions' => ['page_type' => 'landing', 'items_field_by_type' => ['cards' => 'cells']], 'search' => ['page' => ['items' => 12]]],
-            'site_group' => ['newsletter' => ['subject' => 'Hello']],
+            'site_group' => ['forms' => ['from_address' => 'hello@example.org']],
         ]]], $container);
 
         self::assertSame('landing', $container->getParameter('masilia_ibexa_blocks.default.conventions.page_type'));
         self::assertSame(['cards' => 'cells'], $container->getParameter('masilia_ibexa_blocks.default.conventions.items_field_by_type'), 'a table is one setting');
         self::assertSame(12, $container->getParameter('masilia_ibexa_blocks.default.search.page.items'));
-        self::assertSame('Hello', $container->getParameter('masilia_ibexa_blocks.site_group.newsletter.subject'));
-        self::assertFalse($container->hasParameter('masilia_ibexa_blocks.default.newsletter.subject'));
+        self::assertSame('hello@example.org', $container->getParameter('masilia_ibexa_blocks.site_group.forms.from_address'));
+        self::assertFalse($container->hasParameter('masilia_ibexa_blocks.default.forms.from_address'));
     }
 
     public function testTheSettingsOfASiteBecomeParametersOfItsScope(): void
@@ -109,7 +109,7 @@ final class ConfigurationTest extends TestCase
 
         (new MasiliaIbexaBlocksExtension())->load([[]], $container);
 
-        foreach (['conventions', 'search', 'forms', 'newsletter', 'model.directories', 'themes.directories', 'configured_templates', 'blocks.view_types'] as $gone) {
+        foreach (['conventions', 'search', 'forms', 'model.directories', 'themes.directories', 'configured_templates', 'blocks.view_types'] as $gone) {
             self::assertFalse($container->hasParameter('masilia_blocks.'.$gone), 'a setting is read for the site of the request, never kept at compilation: '.$gone);
         }
         self::assertTrue($container->has(\Masilia\IbexaBlocks\Theme\ThemeSettings::class));
@@ -122,5 +122,22 @@ final class ConfigurationTest extends TestCase
 
         $this->expectException(InvalidConfigurationException::class);
         $this->process(['system' => ['default' => ['search' => ['api' => ['max_term_length' => 0]]]]]);
+    }
+
+    public function testTheNewsletterSectionIsGoneAndTheProjectIsTold(): void
+    {
+        // The newsletter is the package masilia/ibexa-newsletter (0.11 stopped reading it here): a project that still has it is refused.
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/newsletter/');
+
+        (new MasiliaIbexaBlocksExtension())->load([['system' => ['default' => ['newsletter' => ['subject' => 'Hello']]]]], $this->container());
+    }
+
+    public function testTheSubscribeRateLimitIsGoneToo(): void
+    {
+        $this->expectException(InvalidConfigurationException::class);
+        $this->expectExceptionMessageMatches('/subscribe/');
+
+        (new MasiliaIbexaBlocksExtension())->load([['system' => ['default' => ['rate_limit' => ['subscribe' => ['limit' => 3, 'interval' => '1 hour']]]]]], $this->container());
     }
 }
