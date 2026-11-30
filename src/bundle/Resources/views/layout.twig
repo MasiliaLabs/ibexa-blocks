@@ -69,14 +69,8 @@
         {{ render_esi(controller('Masilia\\Bundle\\IbexaBlocks\\Controller\\LayoutController::footer')) }}
     {% endblock %}
 
-    {% block modals %}
-        {% include "@ibexadesign/components/subscribe-popup.twig" ignore missing %}
-        {% include "@ibexadesign/components/search-popup.twig" ignore missing %}
-        {% include "@ibexadesign/components/cookie-consent.twig" ignore missing %}
-        {% if theme_layout('notifications') %}
-            {{ render_esi(controller('Masilia\\Bundle\\IbexaBlocks\\Controller\\LayoutController::notifications')) }}
-        {% endif %}
-    {% endblock %}
+    {# The windows of the page (a subscribe form, a search, the cookie banner) and its notifications: the layout of a design fills this block, in the project. #}
+    {% block modals %}{% endblock %}
 
     {% block javascripts %}
         {% if assets %}

@@ -64,7 +64,6 @@ final class ThemeManifestTest extends TestCase
         $manifest = ThemeManifest::fromArray('acme', [
             'assets' => ['directory' => 'assets/themes/fuelexit/', 'entry' => 'fuelexit', 'styles' => ['fa-icons'], 'extra' => ['admin-toolbar.js']],
             'fonts' => ['https://fonts.googleapis.com/css2?family=Inter&display=swap'],
-            'layout' => ['notifications' => false],
         ]);
 
         self::assertSame('assets/themes/fuelexit', $manifest->assets->directory);
@@ -72,10 +71,16 @@ final class ThemeManifestTest extends TestCase
         self::assertSame('assets/themes/fuelexit/scss/main.scss', $manifest->assets->stylesheetSource());
         self::assertSame('assets/themes/fuelexit/js/main.js', $manifest->assets->scriptSource());
         self::assertSame(['fa-icons'], $manifest->assets->styles);
-        self::assertFalse($manifest->notifications);
         self::assertSame('standard', ThemeManifest::fromArray('t', ['assets' => ['entry' => 'standard']])->assets->entry);
         self::assertSame('assets/themes/t', ThemeManifest::fromArray('t', ['assets' => []])->assets->directory, 'the folder and the entry default to the name of the theme');
-        self::assertNull(ThemeManifest::fromArray('t', [])->notifications, 'a theme that says nothing leaves it to the next one');
+    }
+
+    public function testTheLayoutSectionIsGoneAndTheThemeIsToldWhereTheModalsAreNow(): void
+    {
+        $this->expectException(InvalidThemeManifest::class);
+        $this->expectExceptionMessage('the `modals` block of the layout.twig of the design');
+
+        ThemeManifest::fromArray('acme', ['layout' => ['notifications' => false]]);
     }
 
     /**
@@ -87,7 +92,7 @@ final class ThemeManifestTest extends TestCase
         yield 'an entry that is a path' => [['assets' => ['entry' => '../x']], 'assets.entry must be a plain name'];
         yield 'a directory that leaves the project' => [['assets' => ['directory' => '../../etc']], 'must stay in the project'];
         yield 'a font that is not https' => [['fonts' => ['http://x.org/a.css']], 'https URL'];
-        yield 'a typo in layout' => [['layout' => ['notification' => true]], 'unknown key layout.notification'];
+        yield 'the layout section, gone in 0.12' => [['layout' => ['notification' => true]], 'the layout section of theme.yaml is gone'];
         yield 'assets that are not a map' => [['assets' => 'x'], 'assets must be a map'];
     }
 

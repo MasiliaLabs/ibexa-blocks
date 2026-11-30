@@ -4,6 +4,12 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-11-30
+
+### Removed
+- **Breaking:** the layout no longer includes the windows of a page (`components/subscribe-popup.twig`, `components/search-popup.twig`, `components/cookie-consent.twig`) nor its notifications: its `modals` block is **empty**, and the layout of each design fills it, from a `modals/` folder (see [UPGRADE.md](UPGRADE.md)). A design that does not move its windows loses them, without an error.
+- **Breaking:** the notifications of the layout: `LayoutController::notifications()` (the ESI fragment of `layout/parts/notification.html.twig`), `theme_layout('notifications')`, `ThemeSettings::notifications()`, the `notifications` value of `ThemeManifest` and the `layout:` section of `theme.yaml`, which was only that (a `layout:` key now fails with a message that says where the windows went). `theme:create --standalone` no longer writes `layout: { notifications: false }`.
+
 ## [0.11.0] - 2026-11-30
 
 ### Removed
@@ -186,7 +192,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.11.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.12.0...HEAD
+[0.12.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.11.0...0.12.0
 [0.11.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.9.0...0.10.0
 [0.9.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.8.0...0.9.0

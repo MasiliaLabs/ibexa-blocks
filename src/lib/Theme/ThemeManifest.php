@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaBlocks\Theme;
 
 /**
- * What a theme says about itself in its theme.yaml: its assets, fonts and layout. It does not have to list its
+ * What a theme says about itself in its theme.yaml: its assets and fonts. It does not have to list its
  * templates: they are found by their name (blocks/<type>.twig, cards/<type>.twig, line/<type>.twig, full/<type>.twig, see
  * BlockRegistry), and what a theme does not write comes from the next theme of the design (the chain of the design engine).
  * `views` is still read, for the exception: a template that is not named after its content type, or image variations
@@ -17,7 +17,6 @@ namespace Masilia\IbexaBlocks\Theme;
  *     preconnect:                            # the origins the browser connects to early: a URL, or {origin, crossorigin}
  *         - https://fonts.googleapis.com
  *         - { origin: https://fonts.gstatic.com, crossorigin: true }
- *     layout: { notifications: false }
  *     views:
  *         blocks:
  *             hero_banner: { template: blocks/hero_banner.twig, variations: { background_image: banner_hero } }
@@ -32,9 +31,8 @@ namespace Masilia\IbexaBlocks\Theme;
  */
 final readonly class ThemeManifest
 {
-    private const array KNOWN_KEYS = ['name', 'views', 'assets', 'fonts', 'preconnect', 'layout'];
+    private const array KNOWN_KEYS = ['name', 'views', 'assets', 'fonts', 'preconnect'];
     private const array KNOWN_ASSET_KEYS = ['directory', 'entry', 'styles', 'extra'];
-    private const array KNOWN_LAYOUT_KEYS = ['notifications'];
     private const array KNOWN_VIEW_KEYS = ['template', 'variations', 'params'];
 
     /**
@@ -46,7 +44,6 @@ final readonly class ThemeManifest
         public array $views = [],
         public ?ThemeAssets $assets = null,
         public array $fonts = [],
-        public ?bool $notifications = null,
         /** @var list<array{origin: string, crossorigin: bool}>|null The origins of `preconnect` ([] for none, null when the theme says nothing) */
         public ?array $preconnect = null,
     ) {
@@ -60,6 +57,9 @@ final readonly class ThemeManifest
     public static function fromArray(string $theme, array $data): self
     {
         foreach (array_diff(array_keys($data), self::KNOWN_KEYS) as $unknown) {
+            if ($unknown === 'layout') {
+                throw new InvalidThemeManifest(sprintf('Theme "%s": the layout section of theme.yaml is gone (masilia/ibexa-blocks 0.12): the windows and the notifications of a page are written in the `modals` block of the layout.twig of the design.', $theme));
+            }
             if ($unknown === 'favicons') {
                 throw new InvalidThemeManifest(sprintf('Theme "%s": the icons are those of the site, not of the theme: say them in masilia_ibexa_blocks.system.<siteaccess or group>.favicons.', $theme));
             }
@@ -76,10 +76,6 @@ final readonly class ThemeManifest
             }
         }
 
-        $layout = (array) ($data['layout'] ?? []);
-        foreach (array_diff(array_keys($layout), self::KNOWN_LAYOUT_KEYS) as $unknown) {
-            throw new InvalidThemeManifest(sprintf('Theme "%s": unknown key layout.%s (known: %s).', $theme, $unknown, implode(', ', self::KNOWN_LAYOUT_KEYS)));
-        }
         $fonts = (array) ($data['fonts'] ?? []);
         foreach ($fonts as $font) {
             // The https URL of a stylesheet of web fonts, or the path in public/ of one that the project hosts itself.
@@ -93,7 +89,6 @@ final readonly class ThemeManifest
             $views,
             isset($data['assets']) ? self::assets($theme, $data['assets']) : null,
             array_values($fonts),
-            isset($layout['notifications']) ? (bool) $layout['notifications'] : null,
             isset($data['preconnect']) ? self::preconnect($theme, $data['preconnect']) : null,
         );
     }

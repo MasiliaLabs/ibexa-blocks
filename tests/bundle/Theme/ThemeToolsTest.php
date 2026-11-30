@@ -211,7 +211,7 @@ final class ThemeToolsTest extends TestCase
         self::assertStringContainsString('standalone', (string) file_get_contents($this->project.'/templates/themes/solo/theme.yaml'));
         self::assertStringNotContainsString('@use', (string) file_get_contents($this->project.'/assets/themes/solo/scss/main.scss'));
         self::assertStringContainsString('ibexa_design_engine.design_list.solo: [solo]', $command->getDisplay());
-        self::assertStringContainsString('notifications: false', (string) file_get_contents($this->project.'/templates/themes/solo/theme.yaml'), 'no notification template below a standalone theme');
+        self::assertStringNotContainsString('layout:', (string) file_get_contents($this->project.'/templates/themes/solo/theme.yaml'), 'the layout section is gone');
         self::assertFileExists($this->project.'/templates/themes/solo/layout/header.twig');
         self::assertFileExists($this->project.'/templates/themes/solo/layout/footer.twig');
         self::assertSame(2, $command->execute(['name' => 'both', '--standalone' => true, '--extends' => 'standard']), 'one or the other');
@@ -232,12 +232,11 @@ final class ThemeToolsTest extends TestCase
     public function testTheFirstThemeOfTheChainThatSaysAThingWins(): void
     {
         $this->standardTheme();
-        $this->write('templates/themes/acme/theme.yaml', "layout: { notifications: false }\nfonts: ['https://fonts.googleapis.com/css2?family=X']\n");
+        $this->write('templates/themes/acme/theme.yaml', "fonts: ['https://fonts.googleapis.com/css2?family=X']\n");
         $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturn('acme');
         $settings = new ThemeSettings($this->registry(), new DesignChain($config, ['acme' => ['acme', 'standard']]));
 
-        self::assertFalse($settings->notifications());
         self::assertSame(['https://fonts.googleapis.com/css2?family=X'], $settings->fonts());
         self::assertSame('standard', $settings->assets()->entry, 'what acme does not say comes from standard');
     }
@@ -321,7 +320,7 @@ final class ThemeToolsTest extends TestCase
     {
         $this->write('templates/themes/standard/theme.yaml', "preconnect:\n  - https://fonts.googleapis.com\n  - { origin: https://fonts.gstatic.com, crossorigin: true }\n");
         $this->write('templates/themes/acme/theme.yaml', "fonts: [build/fonts/own.css]\npreconnect: []\n");
-        $this->write('templates/themes/quiet/theme.yaml', "layout: { notifications: false }\n");
+        $this->write('templates/themes/quiet/theme.yaml', "name: quiet\n");
 
         self::assertSame([
             ['origin' => 'https://fonts.googleapis.com', 'crossorigin' => false],
@@ -350,7 +349,7 @@ final class ThemeToolsTest extends TestCase
         $this->standardTheme();
         $this->write('templates/themes/standard/blocks/info_cards.twig', "{% include '@ibexadesign/cards/' ~ type ~ '.twig' %}");
         $this->write('templates/themes/standard/cards/metric.twig', 'x');
-        $this->write('templates/themes/light/theme.yaml', "layout: { notifications: false }\n");
+        $this->write('templates/themes/light/theme.yaml', "name: light\n");
         $this->write('templates/themes/light/cards/metric.twig', 'x');
         $text = static fn (array $issues): string => implode("\n", array_map(static fn (array $i): string => ($i['theme'] ?? '').': '.$i['message'], $issues));
 

@@ -1,5 +1,27 @@
 # Upgrade
 
+## From 0.11 to 0.12
+
+**The layout no longer includes the windows of a page or its notifications: the design does, in the `modals` block.** Until 0.11 `layout.twig` included, from the `components/` folder of the design, `subscribe-popup.twig`, `search-popup.twig`, `cookie-consent.twig` and the notifications (an ESI fragment). Now its `modals` block is empty. For each design:
+
+1. Move the windows you have from `templates/themes/<design>/components/` to `templates/themes/<design>/modals/` (`git mv`); the other files of `components/` stay.
+2. In the `layout.twig` of the design, fill the block:
+
+   ```twig
+   {% extends "@MasiliaIbexaBlocks/layout.twig" %}
+
+   {% block modals %}
+       {% include "@ibexadesign/modals/subscribe-popup.twig" ignore missing %}
+       {% include "@ibexadesign/modals/search-popup.twig" ignore missing %}
+       {% include "@ibexadesign/modals/cookie-consent.twig" ignore missing %}
+       {# notifications: include your template (layout/parts/notification.html.twig) here, there is no ESI fragment any more #}
+   {% endblock %}
+   ```
+
+   The subscribe window can come from `masilia/ibexa-newsletter` (its default is `modals/subscribe-popup.twig` in its `standard` theme, found through the design engine).
+3. Delete `layout: { notifications: false }` from every `theme.yaml` (the section is gone; a `layout:` key fails with an `InvalidThemeManifest` that says so).
+4. A design that did not move its windows shows none of them, and no error says so: look at a page of each site.
+
 ## From 0.10 to 0.11
 
 **The deprecated newsletter configuration is gone.** The newsletter is configured in `masilia_ibexa_newsletter` (see `masilia/ibexa-newsletter`); `masilia_ibexa_blocks` no longer accepts the section `newsletter` nor `rate_limit.subscribe`, and the newsletter package no longer reads them. If a `cache:clear` says `Unrecognized option "newsletter"` (or `"subscribe"`) under `masilia_ibexa_blocks`, move the values:

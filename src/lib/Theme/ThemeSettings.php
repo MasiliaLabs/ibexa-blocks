@@ -76,11 +76,6 @@ final readonly class ThemeSettings
         return $this->first(static fn ($manifest) => $manifest->fonts !== [] ? $manifest->fonts : null) ?? [];
     }
 
-    public function notifications(): bool
-    {
-        return $this->first(static fn ($manifest) => $manifest->notifications) ?? true;
-    }
-
     /**
      * @template T
      *

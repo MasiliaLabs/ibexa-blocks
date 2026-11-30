@@ -27,7 +27,7 @@ final readonly class BlocksRuntime implements RuntimeExtensionInterface
     }
 
     /**
-     * What the themes of the design say about the layout: "assets" (entry, styles, extra), "favicons" (the icon links: rel, href, sizes, type), "fonts", "preconnect", "notifications".
+     * What the themes of the design say about the layout: "assets" (entry, styles, extra), "favicons" (the icon links: rel, href, sizes, type), "fonts", "preconnect".
      */
     public function layout(string $name): mixed
     {
@@ -36,8 +36,7 @@ final readonly class BlocksRuntime implements RuntimeExtensionInterface
             'favicons' => $this->settings->faviconLinks(),
             'fonts' => $this->settings->fonts(),
             'preconnect' => $this->settings->preconnect(),
-            'notifications' => $this->settings->notifications(),
-            default => throw new InvalidArgumentException(sprintf('The layout has no "%s" (known: assets, favicons, fonts, preconnect, notifications).', $name)),
+            default => throw new InvalidArgumentException(sprintf('The layout has no "%s" (known: assets, favicons, fonts, preconnect).', $name)),
         };
     }
 
