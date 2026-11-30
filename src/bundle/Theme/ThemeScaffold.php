@@ -54,7 +54,6 @@ final readonly class ThemeScaffold
             sprintf('  entry: %s', $name),
             sprintf('  styles: [%s]', implode(', ', $styles)),
             sprintf('  extra: [%s]', implode(', ', $extra)),
-            ...($parent === null ? ['layout:', '  notifications: false   # the notification template of a design is not there: add layout/parts/notification.html.twig and remove this line'] : []),
             '# fonts:',
             '#   - https://fonts.googleapis.com/css2?family=Inter&display=swap',
             '',

@@ -16,9 +16,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Twig\Environment;
 
 /**
- * The header, the footer and the notifications of a page, each a fragment of its own (ESI), so that they are cached once for the
- * site and not once per page. The theme says what they look like: layout/header.twig, layout/footer.twig and
- * layout/parts/notification.html.twig. They are given the layout content of the site (its fields as variables, `layout` and
+ * The header and the footer of a page, each a fragment of its own (ESI), so that they are cached once for the
+ * site and not once per page. The theme says what they look like: layout/header.twig and layout/footer.twig. They are given the layout content of the site (its fields as variables, `layout` and
  * `content`), the menus, and for the header the other languages of the page.
  *
  * @internal
@@ -58,16 +57,6 @@ final readonly class LayoutController
             'menu_footer' => $this->menu('footer'),
             'legal_links' => $this->menu('footer_bottom'),
         ]);
-    }
-
-    public function notifications(string $notificationsType = 'success'): Response
-    {
-        $response = new Response($this->twig->render('@ibexadesign/layout/parts/notification.html.twig', ['notifications_type' => $notificationsType]));
-        $response->setMaxAge(0);
-        $response->setSharedMaxAge(0);
-        $response->setPrivate();
-
-        return $response;
     }
 
     private function menu(string $part): mixed

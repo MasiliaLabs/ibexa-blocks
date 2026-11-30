@@ -72,7 +72,6 @@ final class BlocksRuntimeTest extends TestCase
 
         self::assertNull($runtime->layout('assets'));
         self::assertSame([], $runtime->layout('fonts'));
-        self::assertTrue($runtime->layout('notifications'));
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('The layout has no "colour"');
