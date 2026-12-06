@@ -4,6 +4,13 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-06
+
+### Changed
+- The layout of a site comes from the registry of the sites when `masilia/ibexa-sites` is installed: for a front siteaccess, `LayoutProvider` asks `CurrentSite` (the contract of `masilia/ibexa-sites` 0.4) for the `layoutRemoteId` of its site, and falls back to the `layout_remote_id` setting when there is none (no `ibexa-sites`, an admin siteaccess, a siteaccess that no site holds, a site without layout). Until now `ibexa-sites` answered that setting for blocks by itself; from `ibexa-sites` 1.0 it does not any more, and this version is the one that reads it. Nothing changes for a project: the layout is the same.
+- Requires PHP `^8.3` (it was `>=8.3`, which also allowed PHP 9).
+- The shared workflows of `masilia/ibexa-dev-tools` 1.0 (`php.yml`, `release.yml`) are pinned to a tag, and the comparison with the previous version (`roave/backward-compatibility-check`) now stops a release that breaks without saying so. The development tools come from Packagist: no `repositories` entry is left.
+
 ## [0.12.0] - 2026-11-30
 
 ### Removed
@@ -192,7 +199,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.12.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.13.0...HEAD
+[0.13.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.12.0...0.13.0
 [0.12.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.11.0...0.12.0
 [0.11.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.10.0...0.11.0
 [0.10.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.9.0...0.10.0
