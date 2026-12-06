@@ -15,6 +15,10 @@ use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Controller\LayoutController;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
 use Masilia\Contracts\IbexaBlocks\MenuProvider;
+use Masilia\Contracts\IbexaSites\CurrentSite;
+use Masilia\Contracts\IbexaSites\Site;
+use Masilia\Contracts\IbexaSites\SiteAccessDefinition;
+use Masilia\Contracts\IbexaSites\SiteStatus;
 use Masilia\IbexaBlocks\Site\LanguageSwitcher;
 use Masilia\IbexaBlocks\Site\LayoutProvider;
 use Masilia\IbexaBlocks\Site\NullMenuProvider;
@@ -56,6 +60,44 @@ final class LayoutTest extends TestCase
         $missing->method('loadContentByRemoteId')->willThrowException(new NotFoundException('content', 'x'));
         self::assertNull((new LayoutProvider($this->config(['layout_remote_id' => 'x']), $missing, $factory))->content());
         self::assertNull((new LayoutProvider($this->config([]), $contents, $factory))->content(), 'a site with no layout setting has no layout');
+    }
+
+    public function testTheLayoutOfTheRegistryOfTheSitesComesBeforeTheSetting(): void
+    {
+        $front = new SiteAccessDefinition('shop', ['eng-GB'], 'shop.example.org');
+        $admin = new SiteAccessDefinition('admin_shop', ['eng-GB'], 'admin.shop.example.org');
+        $site = new Site('shop_group', 'Shop', SiteStatus::Active, 2, 'brand', [$front], layoutRemoteId: 'registry_layout', adminSiteaccesses: [$admin]);
+        $current = static fn (?string $siteaccess, ?Site $site): CurrentSite => new readonly class($siteaccess, $site) implements CurrentSite {
+            public function __construct(private ?string $name, private ?Site $site)
+            {
+            }
+
+            public function siteaccess(): ?string
+            {
+                return $this->name;
+            }
+
+            public function site(): ?Site
+            {
+                return $this->site;
+            }
+        };
+        $factory = (new ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor();
+        $load = function (string $expected) {
+            $contents = $this->createMock(ContentService::class);
+            $contents->expects(self::once())->method('loadContentByRemoteId')->with($expected)->willReturn($this->createStub(Content::class));
+
+            return $contents;
+        };
+        $config = $this->config(['layout_remote_id' => 'setting_layout']);
+
+        (new LayoutProvider($config, $load('registry_layout'), $factory, $current('shop', $site)))->content();
+        (new LayoutProvider($config, $load('setting_layout'), $factory, $current('admin_shop', $site)))->content();
+        (new LayoutProvider($config, $load('setting_layout'), $factory, $current('legacy', null)))->content();
+        (new LayoutProvider($config, $load('setting_layout'), $factory, $current(null, null)))->content();
+        $noLayout = new Site('blog_group', 'Blog', SiteStatus::Active, 3, 'brand', [new SiteAccessDefinition('blog', ['eng-GB'], 'blog.example.org')]);
+        (new LayoutProvider($config, $load('setting_layout'), $factory, $current('blog', $noLayout)))->content();
+        (new LayoutProvider($config, $load('setting_layout'), $factory))->content();
     }
 
     public function testTheLanguageSwitcherLinksEachLanguageOfThePageThatASiteaccessOfTheSiteServes(): void

@@ -11,10 +11,12 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Content;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
+use Masilia\Contracts\IbexaSites\CurrentSite;
 
 /**
- * The content that holds the layout of the current site (its logo, the text of the footer…), found by the remote id that the
- * layout_remote_id setting gives for the siteaccess.
+ * The content that holds the layout of the current site (its logo, the text of the footer…), found by its remote id: the one the
+ * registry of the sites gives the site of a front siteaccess (`masilia/ibexa-sites`, when it is installed), else the
+ * layout_remote_id setting for the siteaccess.
  *
  * @internal
  */
@@ -27,6 +29,7 @@ final class LayoutProvider
         private readonly ConfigResolverInterface $config,
         private readonly ContentService $contents,
         private readonly ContentFactory $factory,
+        private readonly ?CurrentSite $currentSite = null,
     ) {
     }
 
@@ -35,7 +38,7 @@ final class LayoutProvider
     {
         if (!$this->loaded) {
             $this->loaded = true;
-            $remoteId = $this->config->hasParameter('layout_remote_id', 'masilia_ibexa_blocks') ? $this->config->getParameter('layout_remote_id', 'masilia_ibexa_blocks') : null;
+            $remoteId = $this->registryRemoteId() ?? ($this->config->hasParameter('layout_remote_id', 'masilia_ibexa_blocks') ? $this->config->getParameter('layout_remote_id', 'masilia_ibexa_blocks') : null);
             if ($remoteId !== null && $remoteId !== '') {
                 try {
                     $this->content = $this->contents->loadContentByRemoteId((string) $remoteId);
@@ -46,6 +49,18 @@ final class LayoutProvider
         }
 
         return $this->content;
+    }
+
+    /** The layout the registry of the sites gives to the site of the request: none for an admin siteaccess, nor without the registry. */
+    private function registryRemoteId(): ?string
+    {
+        $siteaccess = $this->currentSite?->siteaccess();
+        $site = $this->currentSite?->site();
+        if ($siteaccess === null || $site === null || $site->isAdmin($siteaccess)) {
+            return null;
+        }
+
+        return $site->layoutRemoteId === '' ? null : $site->layoutRemoteId;
     }
 
     public function renderable(): ?RenderableContent

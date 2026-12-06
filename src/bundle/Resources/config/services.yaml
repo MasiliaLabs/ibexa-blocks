@@ -128,6 +128,7 @@ services:
     Masilia\IbexaBlocks\Site\LayoutProvider:
         arguments:
             $config: '@ibexa.config.resolver'
+            $currentSite: '@?Masilia\Contracts\IbexaSites\CurrentSite'
 
     Masilia\Contracts\IbexaBlocks\MenuProvider:
         alias: Masilia\IbexaBlocks\Site\NullMenuProvider
