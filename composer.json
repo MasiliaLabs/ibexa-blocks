@@ -22,14 +22,8 @@
         "security": "https://github.com/MasiliaLabs/ibexa-blocks/security/policy"
     },
     "type": "ibexa-bundle",
-    "repositories": [
-        {
-            "type": "vcs",
-            "url": "https://github.com/MasiliaLabs/ibexa-dev-tools"
-        }
-    ],
     "require": {
-        "php": ">=8.3",
+        "php": "^8.3",
         "ibexa/core": "^5.0",
         "psr/container": "^1.1 || ^2.0",
         "psr/log": "^3.0",
@@ -45,8 +39,8 @@
     "require-dev": {
         "ibexa/fieldtype-matrix": "^5.0",
         "ibexa/fieldtype-richtext": "^5.0",
-        "masilia/ibexa-dev-tools": "^0.2",
-        "masilia/ibexa-sites": "^0.2",
+        "masilia/ibexa-dev-tools": "^1.0",
+        "masilia/ibexa-sites": "^0.4",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5",
         "symfony/form": "^7.4",
@@ -85,7 +79,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.12.x-dev"
+            "dev-main": "0.13.x-dev"
         }
     },
     "scripts": {

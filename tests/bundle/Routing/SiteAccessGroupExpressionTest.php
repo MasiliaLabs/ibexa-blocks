@@ -33,7 +33,7 @@ final class SiteAccessGroupExpressionTest extends TestCase
     {
         $attributes = (new ReflectionMethod(SearchController::class, 'page'))->getAttributes(Route::class);
         self::assertCount(1, $attributes);
-        $condition = $attributes[0]->newInstance()->getCondition();
+        $condition = $attributes[0]->newInstance()->condition;
         self::assertStringContainsString('%admin_group_name%', (string) $condition);
 
         return str_replace('%admin_group_name%', 'admin_group', (string) $condition);
