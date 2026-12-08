@@ -11,20 +11,17 @@ use Masilia\Bundle\IbexaBlocks\Block\Provider\AllPostsParameters;
 use Masilia\Bundle\IbexaBlocks\Form\ContactFormParameters;
 use Masilia\Bundle\IbexaBlocks\MasiliaIbexaBlocksBundle;
 use Masilia\Bundle\IbexaBlocks\RateLimit\RequestRateLimits;
-use Masilia\Bundle\IbexaBlocks\Site\NovactiveMenuProvider;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
 use Masilia\Bundle\IbexaBlocks\Site\ToolboxAdminMetaProvider;
 use Masilia\Contracts\EditorialToolbox\Meta\AdminMetaBuilderInterface;
 use Masilia\Contracts\IbexaBlocks\AdminMetaProvider;
 use Masilia\Contracts\IbexaBlocks\CacheTagger;
-use Masilia\Contracts\IbexaBlocks\MenuProvider;
 use Masilia\IbexaBlocks\Block\Provider\AutoItemsParameters;
 use Masilia\IbexaBlocks\Block\Provider\FeaturedParameters;
 use Masilia\IbexaBlocks\Content\Renderer\RichtextRenderer;
 use Masilia\IbexaBlocks\Search\LatestContents;
 use Masilia\IbexaBlocks\Search\SearchService;
 use Masilia\IbexaBlocks\Site\IbexaCacheTagger;
-use Novactive\EzMenuManager\Service\MenuBuilder;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Definition;
@@ -74,12 +71,8 @@ final class MasiliaIbexaBlocksExtension extends Extension
             $container->setAlias(CacheTagger::class, IbexaCacheTagger::class);
         }
 
-        // The menu manager and the editing toolbox are optional: with them, their adapters are what the layout and the pages use.
-        if (class_exists(MenuBuilder::class)) {
-            $container->setAlias(MenuProvider::class, NovactiveMenuProvider::class);
-        } else {
-            $container->removeDefinition(NovactiveMenuProvider::class);
-        }
+        // The editing toolbox is optional: with it, its adapter is what the pages use. The menus of the layout come from the package that
+        // overrides the alias of MenuProvider (masilia/ibexa-menus does); until then the alias is the one of services.yaml.
         if (interface_exists(AdminMetaBuilderInterface::class)) {
             $container->setAlias(AdminMetaProvider::class, ToolboxAdminMetaProvider::class);
         } else {

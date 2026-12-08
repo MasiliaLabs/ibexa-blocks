@@ -34,7 +34,6 @@ parameters:
         -
             identifier: class.notFound
             paths:
-                - src/bundle/Site/NovactiveMenuProvider.php
                 - src/bundle/Site/ToolboxAdminMetaProvider.php
             reportUnmatched: false
         # Siteaccess providers, a function of Twig and the views of Ibexa: what Ibexa marks @internal and that this package has to read,

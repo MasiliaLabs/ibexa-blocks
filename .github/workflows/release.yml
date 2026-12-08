@@ -12,6 +12,6 @@ jobs:
     # and the comparison of the PHP with the previous version (it stops the release when the version does not allow a break; before 1.0 a
     # minor version may break, and the CHANGELOG says so with **Breaking:**).
     release:
-        uses: MasiliaLabs/ibexa-dev-tools/.github/workflows/release.yml@1.0.2
+        uses: MasiliaLabs/ibexa-dev-tools/.github/workflows/release.yml@1.0.3
         with:
             extensions: curl, dom, gd, intl, pdo_mysql, sodium, xsl

@@ -1,5 +1,13 @@
 # Upgrade
 
+## From 0.13 to 0.14
+
+**The menus of the layout no longer come from `novactive/ezmenumanagerbundle`: they come from `masilia/ibexa-menus`.** `NovactiveMenuProvider` is removed; the alias of `Masilia\Contracts\IbexaBlocks\MenuProvider` is the one of `NullMenuProvider` (no menus) until a package overrides it, and `masilia/ibexa-menus` does.
+
+1. If your project still has `novactive/ezmenumanagerbundle`, replace it by `masilia/ibexa-menus` (`composer require masilia/ibexa-menus`; its [UPGRADE.md](https://github.com/MasiliaLabs/ibexa-menus/blob/main/UPGRADE.md) says how: the tables and the field type of the menus are kept).
+2. Nothing changes in `layout_menus` (`header`, `footer`, `footer_bottom` => the type of the menu) or in the templates: the layout gets the same KnpMenu items.
+3. A project that has no package for menus and still configures `layout_menus` shows no menu, as before; the log now has a notice that says so (channel of the application, level `notice`).
+
 ## From 0.11 to 0.12
 
 **The layout no longer includes the windows of a page or its notifications: the design does, in the `modals` block.** Until 0.11 `layout.twig` included, from the `components/` folder of the design, `subscribe-popup.twig`, `search-popup.twig`, `cookie-consent.twig` and the notifications (an ESI fragment). Now its `modals` block is empty. For each design:

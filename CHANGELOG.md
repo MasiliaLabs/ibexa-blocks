@@ -4,6 +4,17 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.14.0] - 2026-12-08
+
+### Removed
+- **Breaking:** `Masilia\Bundle\IbexaBlocks\Site\NovactiveMenuProvider`, and the wiring that gave the layout the menus of `novactive/ezmenumanagerbundle` when it was installed. The menus of the layout (`layout_menus`: header, footer, footer_bottom) are given by the package that overrides the alias of `Masilia\Contracts\IbexaBlocks\MenuProvider`: `masilia/ibexa-menus` does, and nothing else is needed. See [UPGRADE.md](UPGRADE.md).
+
+### Changed
+- `composer.json` suggests `masilia/ibexa-menus` (it suggested `novactive/ezmenumanagerbundle`).
+
+### Added
+- When the site configures a menu for the layout and no package gives menus, the layout now says so once (per request), as a notice in the log, naming `masilia/ibexa-menus`, instead of an empty header and footer without a word.
+
 ## [0.13.0] - 2026-12-06
 
 ### Changed
@@ -199,7 +210,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.13.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.14.0...HEAD
+[0.14.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.13.0...0.14.0
 [0.13.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.12.0...0.13.0
 [0.12.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.11.0...0.12.0
 [0.11.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.10.0...0.11.0

@@ -19,7 +19,7 @@ The **front office** of an Ibexa site whose pages are made of blocks. A page hol
 - **Themes that extend each other**: a theme is a folder of templates (`blocks/<type>.twig`, `cards/<type>.twig`, `full/<type>.twig`…) and a `theme.yaml`. What a theme does not write comes from the next theme of the design (Ibexa's design engine chain).
 - **One controller** renders every page and block; behaviour that differs by block type is a *provider*, not an `if`.
 - **A content model for templates**: each field of a block becomes a Twig variable, with value objects for images (and their variations), files, links, text and coordinates.
-- **The site around the page**: layout configuration, menus, languages switcher and full views.
+- **The site around the page**: layout configuration, menus (given by [`masilia/ibexa-menus`](https://github.com/MasiliaLabs/ibexa-menus) when it is installed), languages switcher and full views.
 - **The content model**: the socle of content types (layout, site, home page, page), the content types of the project, and the creation of a site (tree and registration), by console commands.
 - **List blocks**: automatic items (the latest of a type), featured items and "all posts", driven by configuration.
 - **Search** (`/search` and JSON endpoints) with sorts, facets and popular searches.

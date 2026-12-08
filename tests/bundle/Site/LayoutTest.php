@@ -24,7 +24,9 @@ use Masilia\IbexaBlocks\Site\LayoutProvider;
 use Masilia\IbexaBlocks\Site\NullMenuProvider;
 use Masilia\IbexaBlocks\Value\Link;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use ReflectionClass;
+use Stringable;
 use Twig\Environment;
 use Twig\Loader\ArrayLoader;
 
@@ -154,8 +156,25 @@ final class LayoutTest extends TestCase
         self::assertSame('footer menu_footer@62 menu_footer_bottom@62', $controller->footer()->getContent());
     }
 
-    public function testWithoutAMenuManagerTheLayoutHasNoMenus(): void
+    public function testWithoutAMenuProviderTheLayoutHasNoMenus(): void
     {
         self::assertNull((new NullMenuProvider())->menu('main', 62));
+    }
+
+    public function testWithoutAMenuProviderTheNoticeIsGivenOnceAndNamesThePackage(): void
+    {
+        $messages = [];
+        $logger = $this->createMock(LoggerInterface::class);
+        $logger->method('notice')->willReturnCallback(static function (string|Stringable $message, array $context) use (&$messages): void {
+            $messages[] = strtr((string) $message, ['{type}' => (string) $context['type']]);
+        });
+        $provider = new NullMenuProvider($logger);
+
+        self::assertNull($provider->menu('main', 62));
+        self::assertNull($provider->menu('menu_footer', 62));
+
+        self::assertCount(1, $messages, 'said once');
+        self::assertStringContainsString('"main"', $messages[0]);
+        self::assertStringContainsString('masilia/ibexa-menus', $messages[0]);
     }
 }
