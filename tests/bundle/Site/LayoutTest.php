@@ -13,6 +13,7 @@ use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Ibexa\Core\Base\Exceptions\NotFoundException;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Controller\LayoutController;
+use Masilia\Contracts\IbexaBlocks\CurrentPageMenuProvider;
 use Masilia\Contracts\IbexaBlocks\LinkProvider;
 use Masilia\Contracts\IbexaBlocks\MenuProvider;
 use Masilia\Contracts\IbexaSites\CurrentSite;
@@ -154,6 +155,63 @@ final class LayoutTest extends TestCase
 
         self::assertSame('header main@62 0 fre-FR /about', $controller->header(5, '/about')->getContent());
         self::assertSame('footer menu_footer@62 menu_footer_bottom@62', $controller->footer()->getContent());
+    }
+
+    public function testAProviderThatKnowsTheSiteaccessIsToldThePageOfTheHeaderAndNoPageForTheFooter(): void
+    {
+        $menus = new class implements CurrentPageMenuProvider {
+            public function menu(string $type, int $rootLocationId): mixed
+            {
+                return 'root-'.$type;
+            }
+
+            public function menuFor(string $type, ?Location $current, ?string $currentUri = null): mixed
+            {
+                return $type.'@'.($current?->getId() ?? 'none').'@'.($currentUri ?? 'no uri');
+            }
+        };
+        $config = $this->config(['layout_menus' => ['header' => 'main', 'footer' => 'menu_footer'], 'content.tree_root.location_id' => 62, 'languages' => ['eng-GB']]);
+        $layout = new LayoutProvider($config, $this->createStub(ContentService::class), (new ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor());
+        $version = $this->createStub(VersionInfo::class);
+        $version->method('__get')->willReturnCallback(static fn (string $name): mixed => $name === 'languageCodes' ? ['eng-GB'] : null);
+        $content = $this->createStub(Content::class);
+        $content->method('getVersionInfo')->willReturn($version);
+        $page = $this->createStub(Location::class);
+        $page->method('getId')->willReturn(77);
+        $page->method('getContent')->willReturn($content);
+        $locations = $this->createMock(LocationService::class);
+        $locations->method('loadLocation')->willReturn($page);
+        $twig = new Environment(new ArrayLoader([
+            '@ibexadesign/layout/header.twig' => 'header {{ menu_header }}',
+            '@ibexadesign/layout/footer.twig' => 'footer {{ menu_footer }} [{{ legal_links }}]',
+        ]));
+        $controller = new LayoutController($layout, $menus, new LanguageSwitcher($config, $this->createStub(LinkProvider::class)), $locations, $config, $twig);
+
+        self::assertSame('header main@77@/about', $controller->header(77, '/about')->getContent(), 'the page that is shown and its address, not the root of the site');
+        self::assertSame('footer menu_footer@none@no uri []', $controller->footer()->getContent(), 'the footer is cached once for the site: no page, and no menu that is not configured');
+    }
+
+    public function testAHeaderWhosePageCannotBeLoadedStillGetsItsMenuWithoutAPage(): void
+    {
+        $menus = new class implements CurrentPageMenuProvider {
+            public function menu(string $type, int $rootLocationId): mixed
+            {
+                return 'root';
+            }
+
+            public function menuFor(string $type, ?Location $current, ?string $currentUri = null): mixed
+            {
+                return ($current === null ? 'no page' : 'a page').' '.$currentUri;
+            }
+        };
+        $config = $this->config(['layout_menus' => ['header' => 'main'], 'content.tree_root.location_id' => 62, 'languages' => ['eng-GB']]);
+        $layout = new LayoutProvider($config, $this->createStub(ContentService::class), (new ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor());
+        $locations = $this->createMock(LocationService::class);
+        $locations->method('loadLocation')->willThrowException(new NotFoundException('location', 1));
+        $twig = new Environment(new ArrayLoader(['@ibexadesign/layout/header.twig' => '{{ menu_header }}']));
+        $controller = new LayoutController($layout, $menus, new LanguageSwitcher($config, $this->createStub(LinkProvider::class)), $locations, $config, $twig);
+
+        self::assertSame('no page /gone', $controller->header(5, '/gone')->getContent(), 'the address is known even when the page cannot be loaded');
     }
 
     public function testWithoutAMenuProviderTheLayoutHasNoMenus(): void

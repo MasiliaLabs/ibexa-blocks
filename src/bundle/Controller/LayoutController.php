@@ -7,8 +7,10 @@ namespace Masilia\Bundle\IbexaBlocks\Controller;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
 use Ibexa\Contracts\Core\Repository\LocationService;
+use Ibexa\Contracts\Core\Repository\Values\Content\Location;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
+use Masilia\Contracts\IbexaBlocks\CurrentPageMenuProvider;
 use Masilia\Contracts\IbexaBlocks\MenuProvider;
 use Masilia\IbexaBlocks\Site\LanguageSwitcher;
 use Masilia\IbexaBlocks\Site\LayoutProvider;
@@ -44,7 +46,7 @@ final readonly class LayoutController
         }
 
         return $this->page('@ibexadesign/layout/header.twig', [
-            'menu_header' => $this->menu('header'),
+            'menu_header' => $this->menu('header', $location, $currentUri),
             'switch_languages' => $location === null ? [] : $this->languages->forLocation($location),
             'current_language' => ((array) $this->config->getParameter('languages'))[0] ?? 'en',
             'current_uri' => $currentUri,
@@ -54,16 +56,22 @@ final readonly class LayoutController
     public function footer(): Response
     {
         return $this->page('@ibexadesign/layout/footer.twig', [
-            'menu_footer' => $this->menu('footer'),
-            'legal_links' => $this->menu('footer_bottom'),
+            'menu_footer' => $this->menu('footer', null, null),
+            'legal_links' => $this->menu('footer_bottom', null, null),
         ]);
     }
 
-    private function menu(string $part): mixed
+    /** The menu of a part of the layout. A provider that knows the siteaccess is told the page that is shown (and its address); the others get the root of the site. */
+    private function menu(string $part, ?Location $current, ?string $currentUri): mixed
     {
         $type = $this->layout->menuType($part);
+        if ($type === null) {
+            return null;
+        }
 
-        return $type === null ? null : $this->menus->menu($type, $this->layout->rootLocationId());
+        return $this->menus instanceof CurrentPageMenuProvider
+            ? $this->menus->menuFor($type, $current, $currentUri)
+            : $this->menus->menu($type, $this->layout->rootLocationId());
     }
 
     /**

@@ -198,6 +198,24 @@ site
 
 **A standalone theme** (`theme:create --standalone`) has no theme below it: it writes stubs for `layout/header.twig` and `layout/footer.twig`. `--extends=<theme>` needs an existing theme **with a `theme.yaml`**: `standard` is only one when your project (or a package that brings the standard design) has it, so on a fresh project start with `--standalone`.
 
+### The menus of the layout
+
+The layout of a site (`layout/header.twig`, `layout/footer.twig` of the theme) is given `menu_header`, `menu_footer` and `legal_links`: the menu types that `layout_menus` names for `header`, `footer` and `footer_bottom`. Where the menus come from is a **provider**: `masilia/ibexa-menus` when it is installed, else none (the layout has no menus, and says so once in the log).
+
+A provider that implements `Masilia\Contracts\IbexaBlocks\CurrentPageMenuProvider` (0.15) is asked for the menu **of the siteaccess that serves the request**, and for the header is told the page that is shown; the site is not an argument. A provider that only implements `MenuProvider::menu($type, $rootLocationId)` is asked by the root of the site, as before.
+
+What a template can read of an item is what the provider gives; with `masilia/ibexa-menus` it is a KnpMenu item:
+
+| In the template | Meaning |
+| --- | --- |
+| `item.label`, `item.uri` | the text and the address (no address for an inactive item) |
+| `item.children`, `item.hasChildren` | the items below it |
+| `item.linkAttribute('target')` | `_blank` when the editor asked for a new window; print it with the `attributes` macro of `standard/macros/menu.twig` (it adds `rel="noopener"`) |
+| `item.current` | the item of the page that is shown, or a link to its address (header only) |
+| `item.extra('inTrail')` | the item is the page shown or one of its parents in the menu (header only) |
+
+Mark the active page with `item.current` (and `aria-current="page"`) and open a section with `item.extra('inTrail')`, not by comparing addresses: an alias, a redirect or a language prefix breaks that, and the parent of a page is never equal to it.
+
 ## Content model, themes and sites
 
 **Content types are global**: Ibexa has one set of types for the whole repository, not one per siteaccess. So the types (blocks, block items, your own content such as articles or events) are defined **once, at the level of the project**, and shared by all its sites; a **theme only brings templates and assets**. A library of blocks and a standard design are meant to come as a separate package; this package is the engine.

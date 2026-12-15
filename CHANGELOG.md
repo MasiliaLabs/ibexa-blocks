@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-15
+
+### Added
+- `Masilia\Contracts\IbexaBlocks\CurrentPageMenuProvider` (optional, extends `MenuProvider`): a provider that works out the menu from the siteaccess of the request and is told the page that is shown (`menuFor($type, ?Location $current, ?string $currentUri = null)`: the page, and its address for the items that are an address and not a page). The layout asks it for the header with the page and its address and for the footer with neither; a provider that only implements `MenuProvider` is asked as before, with the root of the site.
+
 ## [0.14.0] - 2026-12-08
 
 ### Removed
@@ -210,7 +215,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.14.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.15.0...HEAD
+[0.15.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.13.0...0.14.0
 [0.13.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.12.0...0.13.0
 [0.12.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.11.0...0.12.0
