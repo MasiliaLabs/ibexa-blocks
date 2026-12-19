@@ -59,7 +59,7 @@
         "masilia/ibexa-newsletter": "The newsletter: subscribers, campaigns and their sending. It was part of this package up to 0.9",
         "masilia/ibexa-sites": "Sets the layout, name, email and address of each site from its registry, and registers the sites that masilia:blocks:site:create makes",
         "masilia/ibexa-menus": "The menus of the layout (header, footer, footer_bottom): this package gives them to the layout when it is installed",
-        "novactive/ezseobundle": "SEO metas of each page: the layout includes its head template (the seo_metas block) and the page and home_page models have its novaseometas field",
+        "masilia/ibexa-seo": "SEO metas of each page: the layout asks it for its head (the seo_metas block, through masilia_seo_head) and the page and home_page models have its novaseometas field",
         "symfony/form": "Contact forms made from a matrix of questions",
         "symfony/mailer": "Contact forms and form submissions",
         "symfony/mime": "Emails of the contact forms",
