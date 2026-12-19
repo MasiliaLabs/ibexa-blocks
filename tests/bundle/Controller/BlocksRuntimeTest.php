@@ -15,6 +15,7 @@ use Masilia\IbexaBlocks\Content\RenderableServices;
 use Masilia\IbexaBlocks\Theme\ThemeSettings;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use stdClass;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
 use Twig\Environment;
@@ -88,7 +89,7 @@ final class BlocksRuntimeTest extends TestCase
     public function testTheSeoHeadIsWhatTheProviderSaysAndNothingWithoutOne(): void
     {
         $fragments = $this->createStub(FragmentHandler::class);
-        $content = new \stdClass();
+        $content = new stdClass();
 
         self::assertSame('', $this->runtime($fragments)->seoHead($content), 'no package gives the SEO head');
 
