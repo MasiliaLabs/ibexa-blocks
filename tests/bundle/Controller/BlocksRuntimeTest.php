@@ -48,7 +48,7 @@ final class BlocksRuntimeTest extends TestCase
         $config = $this->createMock(ConfigResolverInterface::class);
         $config->method('getParameter')->willReturn('standard');
 
-        return new BlocksRuntime($fragments, new ThemeSettings(new ThemeRegistry([]), new DesignChain($config, [])), $twig ?? new Environment(new ArrayLoader([])));
+        return new BlocksRuntime($fragments, new ThemeSettings(new ThemeRegistry([]), new DesignChain($config, [])), $twig ?? new Environment(new ArrayLoader([])), new \Masilia\IbexaBlocks\Site\NullSeoHead());
     }
 
     public function testTheToolbarIsShownOnlyWhenTheToolboxIsInstalledAndSomeoneIsSignedIn(): void
@@ -83,5 +83,41 @@ final class BlocksRuntimeTest extends TestCase
         $services = (new ReflectionClass(RenderableServices::class))->newInstanceWithoutConstructor();
 
         return new RenderableContent($id, null, static fn () => throw new LogicException('not loaded'), static fn () => null, $services);
+    }
+
+    public function testTheSeoHeadIsWhatTheProviderSaysAndNothingWithoutOne(): void
+    {
+        $fragments = $this->createStub(FragmentHandler::class);
+        $content = new \stdClass();
+
+        self::assertSame('', $this->runtime($fragments)->seoHead($content), 'no package gives the SEO head');
+
+        $given = null;
+        $provider = new class($given) implements \Masilia\Contracts\IbexaBlocks\SeoHead {
+            public function __construct(private ?object &$given)
+            {
+            }
+
+            public function render(?object $content = null): string
+            {
+                $this->given = $content;
+
+                return '<title>T</title>';
+            }
+        };
+        $config = $this->createMock(ConfigResolverInterface::class);
+        $config->method('getParameter')->willReturn('standard');
+        $runtime = new BlocksRuntime($fragments, new ThemeSettings(new ThemeRegistry([]), new DesignChain($config, [])), new Environment(new ArrayLoader([])), $provider);
+
+        self::assertSame('<title>T</title>', $runtime->seoHead($content));
+        self::assertSame($content, $given);
+    }
+
+    public function testTheLayoutAsksForTheSeoHeadAndNoLongerIncludesTheOldTemplate(): void
+    {
+        $source = (string) file_get_contents(\dirname(__DIR__, 3).'/src/bundle/Resources/views/layout.twig');
+
+        self::assertStringContainsString('masilia_seo_head(', $source);
+        self::assertStringNotContainsString('@NovaeZSEO', $source, 'that namespace does not exist any more: the include was dropped without a word');
     }
 }

@@ -6,6 +6,7 @@ namespace Masilia\Bundle\IbexaBlocks\Templating;
 
 use InvalidArgumentException;
 use Masilia\Bundle\IbexaBlocks\Content\RenderableContent;
+use Masilia\Contracts\IbexaBlocks\SeoHead;
 use Masilia\IbexaBlocks\Theme\ThemeSettings;
 use Symfony\Component\HttpKernel\Controller\ControllerReference;
 use Symfony\Component\HttpKernel\Fragment\FragmentHandler;
@@ -23,6 +24,7 @@ final readonly class BlocksRuntime implements RuntimeExtensionInterface
         private FragmentHandler $fragments,
         private ThemeSettings $settings,
         private Environment $twig,
+        private SeoHead $seoHead,
     ) {
     }
 
@@ -38,6 +40,12 @@ final readonly class BlocksRuntime implements RuntimeExtensionInterface
             'preconnect' => $this->settings->preconnect(),
             default => throw new InvalidArgumentException(sprintf('The layout has no "%s" (known: assets, favicons, fonts, preconnect).', $name)),
         };
+    }
+
+    /** The SEO part of the head of the page: what the package that gives it says, nothing when there is none. */
+    public function seoHead(?object $content = null): string
+    {
+        return $this->seoHead->render($content);
     }
 
     /** The in-context editing toolbar, when the toolbox is installed and someone is signed in; nothing otherwise. */

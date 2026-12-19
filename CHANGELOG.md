@@ -4,6 +4,12 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+### Added
+- `Masilia\Contracts\IbexaBlocks\SeoHead` (`render(?object $content = null): string`) and the Twig function `masilia_seo_head(content)`: the SEO part of the `<head>`, given by the package that implements the contract (masilia/ibexa-seo); `NullSeoHead` by default, so a site without it has none.
+
+### Fixed
+- The `seo_metas` block of the layout included `@NovaeZSEO/seometas_head.html.twig` with `ignore missing`: that namespace no longer exists (the bundle is `masilia/ibexa-seo`, `@MasiliaIbexaSeo`), so the SEO metas were dropped without an error. The block now calls `masilia_seo_head(content)`.
+
 ## [0.15.0] - 2026-12-15
 
 ### Added

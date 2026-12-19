@@ -32,7 +32,7 @@
     {% endblock %}
 
     {% block seo_metas %}
-        {% include "@NovaeZSEO/seometas_head.html.twig" ignore missing %}
+        {{ masilia_seo_head(content is defined ? content : null) }}
     {% endblock %}
 
     {% block head_extra %}{% endblock %}

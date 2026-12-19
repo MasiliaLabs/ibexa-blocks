@@ -130,6 +130,8 @@ services:
             $config: '@ibexa.config.resolver'
             $currentSite: '@?Masilia\Contracts\IbexaSites\CurrentSite'
 
+    Masilia\Contracts\IbexaBlocks\SeoHead:
+        alias: Masilia\IbexaBlocks\Site\NullSeoHead
     Masilia\Contracts\IbexaBlocks\MenuProvider:
         alias: Masilia\IbexaBlocks\Site\NullMenuProvider
     Masilia\Contracts\IbexaBlocks\LinkProvider:
