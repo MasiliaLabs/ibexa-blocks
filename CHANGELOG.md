@@ -4,6 +4,8 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-19
+
 ### Added
 - `Masilia\Contracts\IbexaBlocks\SeoHead` (`render(?object $content = null): string`) and the Twig function `masilia_seo_head(content)`: the SEO part of the `<head>`, given by the package that implements the contract (masilia/ibexa-seo); `NullSeoHead` by default, so a site without it has none.
 
@@ -224,7 +226,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.15.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.16.0...HEAD
+[0.16.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.13.0...0.14.0
 [0.13.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.12.0...0.13.0
