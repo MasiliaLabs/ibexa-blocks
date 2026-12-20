@@ -4,6 +4,11 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-20
+
+### Fixed
+- The SEO metas field of `masilia/ibexa-seo` is never rendered, with either identifier of its field type (`novaseometas` and `masilia_seo_metas`): the field gives `null` without an error or a log, whatever `fields.unknown_type` says, and with no `fields.ignored_types` to write (the metas reach the page through the SEO head of the layout). `masilia:seo:migrate-field-type` of ibexa-seo moves a project to the new identifier; before this, a field of that type made an error on every page in debug and a log line in production. What a project lists in `fields.ignored_types` is kept in addition. A project renderer written for one of these two types is no longer called (the type is ignored first).
+
 ## [0.16.0] - 2026-12-19
 
 ### Added
@@ -226,7 +231,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.16.0...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.16.1...HEAD
+[0.16.1]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.16.0...0.16.1
 [0.16.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.14.0...0.15.0
 [0.14.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.13.0...0.14.0

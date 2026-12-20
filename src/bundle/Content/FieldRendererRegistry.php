@@ -23,6 +23,13 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 final readonly class FieldRendererRegistry
 {
     /**
+     * Field types that are never rendered, whatever the configuration says: the SEO metas of masilia/ibexa-seo (both identifiers of the
+     * field type, the old one is moved to the new one by `masilia:seo:migrate-field-type`). The metas reach the page through the SEO head
+     * of the layout, not through the fields of the content model.
+     */
+    public const array ALWAYS_IGNORED_TYPES = ['novaseometas', 'masilia_seo_metas'];
+
+    /**
      * @param ContainerInterface    $renderers The renderers by field type, built when first used (set by FieldRendererPass)
      * @param SettingsProvider|null $settings  fields.unknown_type ("error", "null" or "auto": error in debug) and fields.ignored_types of the site
      */
@@ -78,6 +85,8 @@ final readonly class FieldRendererRegistry
     /** @return list<string> */
     private function ignoredTypes(): array
     {
-        return array_values(array_map(strval(...), (array) ($this->settings?->get('fields.ignored_types', []) ?? [])));
+        $configured = array_map(strval(...), (array) ($this->settings?->get('fields.ignored_types', []) ?? []));
+
+        return array_values(array_unique([...self::ALWAYS_IGNORED_TYPES, ...$configured]));
     }
 }
