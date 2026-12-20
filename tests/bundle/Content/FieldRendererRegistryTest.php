@@ -50,6 +50,35 @@ final class FieldRendererRegistryTest extends TestCase
         self::assertNull($this->registry()->render($this->content($this->type('page', [])), 'title'));
     }
 
+    public function testTheSeoMetasOfBothIdentifiersGiveNullWithoutAnErrorOrALogWhateverTheConfigurationSays(): void
+    {
+        foreach (['novaseometas', 'masilia_seo_metas'] as $type) {
+            $content = $this->content($this->type('page', ['metas' => ['type' => $type]]));
+            $logged = [];
+            $logger = new class($logged) extends AbstractLogger {
+                public function __construct(private array &$logged)
+                {
+                }
+
+                public function log($level, Stringable|string $message, array $context = []): void
+                {
+                    $this->logged[] = (string) $message;
+                }
+            };
+
+            // Nothing configured, the strictest mode and debug: still null, and nothing is logged.
+            self::assertNull($this->registry('error', [], true, $logger)->render($content, 'metas'), $type);
+            self::assertSame([], $logged, $type);
+        }
+    }
+
+    public function testWhatTheProjectIgnoresIsKeptInAdditionToTheSeoMetas(): void
+    {
+        $content = $this->content($this->type('article', ['author' => ['type' => 'ibexa_user']]));
+
+        self::assertNull($this->registry('error', ['ibexa_user'])->render($content, 'author'));
+    }
+
     public function testATypeNobodyRendersIsAnErrorThatSaysWhatToDo(): void
     {
         $content = $this->content($this->type('article', ['author' => ['type' => 'ibexa_user']]));

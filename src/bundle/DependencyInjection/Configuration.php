@@ -181,7 +181,7 @@ final class Configuration extends SiteAccessAware\Configuration
                             ->scalarPrototype()->end()
                         ->end()
                         ->arrayNode('ignored_types')
-                            ->info('Field types that are never rendered (they give null, without a log)')
+                            ->info('Field types that are never rendered (they give null, without a log), in addition to the SEO metas of masilia/ibexa-seo (novaseometas and masilia_seo_metas), which are always ignored')
                             ->scalarPrototype()->end()
                         ->end()
                     ->end();
