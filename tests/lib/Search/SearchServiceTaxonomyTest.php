@@ -126,7 +126,7 @@ final class SearchServiceTaxonomyTest extends TestCase
 
         return new SearchService(
             $engine,
-            $this->createMock(ContentService::class),
+            $this->createStub(ContentService::class),
             $types,
             $locations,
             (new ReflectionClass(ContentFactory::class))->newInstanceWithoutConstructor(),
