@@ -14,17 +14,19 @@ namespace Masilia\IbexaBlocks\Search;
 final readonly class SearchSettings
 {
     /**
-     * @param list<string>            $allowedContentTypes The content types a request may search; any other is dropped
-     * @param list<string>            $defaultContentTypes What is searched when a request names none
-     * @param list<string>            $pageContentTypes    What the search page searches
-     * @param array<string, SortSpec> $sorts               Sort key => how it sorts
-     * @param array<string, string>   $variations          Field identifier => image variation of the results
-     * @param array<string, string>   $facets              Facet name => the field of the search index that holds its values
+     * @param list<string>            $allowedContentTypes   The content types a request may search; any other is dropped
+     * @param list<string>            $defaultContentTypes   What is searched when a request names none
+     * @param list<string>            $pageContentTypes      What the search page searches
+     * @param array<string, SortSpec> $sorts                 Sort key => how it sorts
+     * @param array<string, string>   $variations            Field identifier => image variation of the results
+     * @param array<string, string>   $facets                Facet name => the field of the search index that holds its values
      * @param list<string>            $popularSearches
-     * @param array<string, string>   $autoItemSortFields  Content type => the field its latest items are sorted by
-     * @param int                     $maxTermLength       A longer search term, category or tag is cut to this length
-     * @param int                     $maxTags             The tags of a request beyond this many are dropped
-     * @param int                     $suggestionsCacheTtl Seconds the suggestions may be cached (0: not)
+     * @param array<string, string>   $autoItemSortFields    Content type => the field its latest items are sorted by
+     * @param int                     $maxTermLength         A longer search term, category or tag is cut to this length
+     * @param int                     $maxTags               The tags of a request beyond this many are dropped
+     * @param int                     $suggestionsCacheTtl   Seconds the suggestions may be cached (0: not)
+     * @param string                  $categoryTaxonomyField The taxonomy field (masilia/ibexa-taxonomies) that holds the category: the filter and the facet use it instead of categoryField ('' : not used)
+     * @param string                  $tagsTaxonomyField     The taxonomy field that holds the tags, like categoryTaxonomyField
      */
     public function __construct(
         public array $allowedContentTypes = ['article'],
@@ -45,6 +47,8 @@ final readonly class SearchSettings
         public int $maxTermLength = 200,
         public int $maxTags = 10,
         public int $suggestionsCacheTtl = 0,
+        public string $categoryTaxonomyField = '',
+        public string $tagsTaxonomyField = '',
     ) {
     }
 
@@ -89,6 +93,8 @@ final readonly class SearchSettings
             maxTermLength: max(1, (int) ($settings['api']['max_term_length'] ?? $d->maxTermLength)),
             maxTags: max(0, (int) ($settings['api']['max_tags'] ?? $d->maxTags)),
             suggestionsCacheTtl: max(0, (int) ($settings['api']['suggestions_cache_ttl'] ?? $d->suggestionsCacheTtl)),
+            categoryTaxonomyField: (string) ($settings['category_taxonomy_field'] ?? $d->categoryTaxonomyField),
+            tagsTaxonomyField: (string) ($settings['tags_taxonomy_field'] ?? $d->tagsTaxonomyField),
         );
     }
 

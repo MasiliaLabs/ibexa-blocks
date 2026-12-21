@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Masilia\IbexaBlocks\Search;
 
 use Ibexa\Contracts\Core\Repository\ContentService;
+use Ibexa\Contracts\Core\Repository\ContentTypeService;
 use Ibexa\Contracts\Core\Repository\Exceptions\InvalidArgumentException;
 use Ibexa\Contracts\Core\Repository\Exceptions\NotFoundException;
 use Ibexa\Contracts\Core\Repository\Exceptions\UnauthorizedException;
@@ -19,6 +20,8 @@ use Ibexa\Contracts\Core\Repository\Values\Content\Search\SearchResult;
 use Ibexa\Contracts\Core\SiteAccess\ConfigResolverInterface;
 use Masilia\Bundle\IbexaBlocks\Content\ContentFactory;
 use Masilia\Bundle\IbexaBlocks\Site\SettingsProvider;
+use Masilia\Contracts\IbexaTaxonomies\Search\Aggregation\TaxonomyEntryTermAggregation;
+use Masilia\Contracts\IbexaTaxonomies\Value\TaxonomyEntry;
 
 /**
  * Searches the contents of the current site and gives them as a template or a script needs them: the fields of each result
@@ -32,6 +35,7 @@ final readonly class SearchService
     public function __construct(
         private IbexaSearchService $search,
         private ContentService $contents,
+        private ContentTypeService $types,
         private LocationService $locations,
         private ContentFactory $factory,
         private ConfigResolverInterface $config,
@@ -76,7 +80,9 @@ final readonly class SearchService
     }
 
     /**
-     * The values of each facet the settings define, for the contents of some types: [facet => [content id => name]].
+     * The values of each facet the settings define, for the contents of some types: [facet => [id => name]]. The facets "categories" and
+     * "tags" come from the taxonomy fields when the settings name them (the ids are the ones of the entries; Solr only: without it the
+     * facet is empty), else from the index fields of `facets`.
      *
      * @param list<string> $contentTypes
      *
@@ -84,21 +90,40 @@ final readonly class SearchService
      */
     public function facets(array $contentTypes, string $parentSubtree = ''): array
     {
-        if ($this->settings()->facets === []) {
+        $taxonomyFields = array_filter(
+            ['categories' => $this->settings()->categoryTaxonomyField, 'tags' => $this->settings()->tagsTaxonomyField],
+            static fn (string $field): bool => $field !== '',
+        );
+        $relationFacets = array_diff_key($this->settings()->facets, $taxonomyFields);
+        if ($relationFacets === [] && $taxonomyFields === []) {
             return [];
         }
 
+        $types = $this->allowedTypes($contentTypes);
         $aggregations = [];
-        foreach ($this->settings()->facets as $name => $indexField) {
+        foreach ($relationFacets as $name => $indexField) {
             $aggregation = new Aggregation\RawTermAggregation($name, $indexField);
             $aggregation->setLimit(50);
             $aggregation->setMinCount(1);
             $aggregations[] = $aggregation;
         }
+        // A taxonomy aggregation is built for one field of one content type: one per type that has the field.
+        $taxonomyAggregations = [];
+        foreach ($taxonomyFields as $facet => $field) {
+            foreach ($types as $type) {
+                if ($this->hasField($type, $field)) {
+                    $aggregation = new TaxonomyEntryTermAggregation($facet.':'.$type, $type, $field);
+                    $aggregation->setLimit(50);
+                    $aggregation->setMinCount(1);
+                    $aggregations[] = $aggregation;
+                    $taxonomyAggregations[$facet][] = $facet.':'.$type;
+                }
+            }
+        }
 
         $result = $this->search->findContent(new Query([
             'filter' => new Criterion\LogicalAnd([
-                new Criterion\ContentTypeIdentifier($this->allowedTypes($contentTypes)),
+                new Criterion\ContentTypeIdentifier($types),
                 new Criterion\Visibility(Criterion\Visibility::VISIBLE),
                 new Criterion\Subtree($this->subtree($parentSubtree)),
             ]),
@@ -107,11 +132,46 @@ final readonly class SearchService
         ]));
 
         $facets = [];
-        foreach (array_keys($this->settings()->facets) as $name) {
+        foreach (array_keys($relationFacets) as $name) {
             $facets[$name] = $this->values($result, $name);
+        }
+        foreach (array_keys($taxonomyFields) as $facet) {
+            $facets[$facet] = $this->taxonomyValues($result, $taxonomyAggregations[$facet] ?? []);
         }
 
         return $facets;
+    }
+
+    private function hasField(string $type, string $field): bool
+    {
+        try {
+            return $this->types->loadContentTypeByIdentifier($type)->getFieldDefinition($field) !== null;
+        } catch (NotFoundException) {
+            return false;
+        }
+    }
+
+    /**
+     * @param SearchResult<Content> $result
+     * @param list<string>          $names  the names of the aggregations of one facet, one per content type
+     *
+     * @return array<int, string> The name of each entry that has a content, by entry id
+     */
+    private function taxonomyValues(SearchResult $result, array $names): array
+    {
+        $language = (array) $this->config->getParameter('languages');
+        $values = [];
+        foreach ($names as $name) {
+            $aggregation = $result->aggregations->toArray()[$name] ?? null;
+            foreach ($aggregation !== null && method_exists($aggregation, 'getEntries') ? $aggregation->getEntries() : [] as $entry) {
+                $key = $entry->getKey();
+                if ($key instanceof TaxonomyEntry && !$key->hidden && $entry->getCount() > 0) {
+                    $values[$key->id] = $key->getName($language[0] ?? null);
+                }
+            }
+        }
+
+        return $values;
     }
 
     /**
@@ -140,11 +200,15 @@ final readonly class SearchService
             $criteria[] = new Criterion\FullText($request->term);
         }
         if ($request->category !== '' && $request->category !== 'All') {
-            $criteria[] = new Criterion\Field($this->settings()->categoryField, Criterion\Operator::EQ, $request->category);
+            $criteria[] = $this->settings()->categoryTaxonomyField !== ''
+                ? TaxonomyFilter::entry($request->category, $this->settings()->categoryTaxonomyField)
+                : new Criterion\Field($this->settings()->categoryField, Criterion\Operator::EQ, $request->category);
         }
         if ($request->tags !== []) {
             $criteria[] = new Criterion\LogicalAnd(array_map(
-                fn (string $tag): Criterion => new Criterion\Field($this->settings()->tagsField, Criterion\Operator::CONTAINS, $tag),
+                fn (string $tag): Criterion => $this->settings()->tagsTaxonomyField !== ''
+                    ? TaxonomyFilter::entry($tag, $this->settings()->tagsTaxonomyField)
+                    : new Criterion\Field($this->settings()->tagsField, Criterion\Operator::CONTAINS, $tag),
                 $request->tags,
             ));
         }

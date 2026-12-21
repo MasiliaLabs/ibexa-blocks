@@ -41,6 +41,7 @@
         "ibexa/fieldtype-richtext": "^5.0",
         "masilia/ibexa-dev-tools": "^1.0",
         "masilia/ibexa-sites": "^0.4",
+        "masilia/ibexa-taxonomies": "^0.3",
         "phpstan/phpstan": "^2.1",
         "phpunit/phpunit": "^11.5",
         "rector/rector": "^2.9",
@@ -59,6 +60,7 @@
         "masilia/ibexa-newsletter": "The newsletter: subscribers, campaigns and their sending. It was part of this package up to 0.9",
         "masilia/ibexa-sites": "Sets the layout, name, email and address of each site from its registry, and registers the sites that masilia:blocks:site:create makes",
         "masilia/ibexa-menus": "The menus of the layout (header, footer, footer_bottom): this package gives them to the layout when it is installed",
+        "masilia/ibexa-taxonomies": "Tags and categories in taxonomy fields: the field renders as its list of entries, and the filters and facets of the search can use it (search.category_taxonomy_field, search.tags_taxonomy_field; the facets need Solr)",
         "masilia/ibexa-seo": "SEO metas of each page: the layout asks it for its head (the seo_metas block, through masilia_seo_head) and the page and home_page models have its novaseometas field",
         "symfony/form": "Contact forms made from a matrix of questions",
         "symfony/mailer": "Contact forms and form submissions",
@@ -80,7 +82,7 @@
     },
     "extra": {
         "branch-alias": {
-            "dev-main": "0.16.x-dev"
+            "dev-main": "0.17.x-dev"
         }
     },
     "scripts": {

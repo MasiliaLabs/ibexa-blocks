@@ -16,9 +16,11 @@ use Masilia\Bundle\IbexaBlocks\Site\ToolboxAdminMetaProvider;
 use Masilia\Contracts\EditorialToolbox\Meta\AdminMetaBuilderInterface;
 use Masilia\Contracts\IbexaBlocks\AdminMetaProvider;
 use Masilia\Contracts\IbexaBlocks\CacheTagger;
+use Masilia\Contracts\IbexaTaxonomies\TaxonomyEntryAssignmentServiceInterface;
 use Masilia\IbexaBlocks\Block\Provider\AutoItemsParameters;
 use Masilia\IbexaBlocks\Block\Provider\FeaturedParameters;
 use Masilia\IbexaBlocks\Content\Renderer\RichtextRenderer;
+use Masilia\IbexaBlocks\Content\Taxonomy\TaxonomyEntryAssignmentRenderer;
 use Masilia\IbexaBlocks\Search\LatestContents;
 use Masilia\IbexaBlocks\Search\SearchService;
 use Masilia\IbexaBlocks\Site\IbexaCacheTagger;
@@ -77,6 +79,11 @@ final class MasiliaIbexaBlocksExtension extends Extension
             $container->setAlias(AdminMetaProvider::class, ToolboxAdminMetaProvider::class);
         } else {
             $container->removeDefinition(ToolboxAdminMetaProvider::class);
+        }
+
+        // The taxonomies are an optional package: with it, a taxonomy field is rendered as the list of its entries.
+        if (interface_exists(TaxonomyEntryAssignmentServiceInterface::class)) {
+            $container->register(TaxonomyEntryAssignmentRenderer::class)->setAutowired(true)->setAutoconfigured(true);
         }
 
         // Rich text is an optional package of Ibexa: without it there is no renderer for it.

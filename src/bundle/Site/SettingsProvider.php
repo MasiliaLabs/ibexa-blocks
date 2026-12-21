@@ -64,7 +64,7 @@ final class SettingsProvider implements ResetInterface, SharedConventions
     public const array CONVENTIONS = ['page_type', 'blocks_field', 'items_field', 'block_group', 'content_groups', 'items_field_by_type', 'home_type', 'site_type', 'blocks_folder_suffix', 'folder_type'];
 
     public const array SEARCH = [
-        'allowed_content_types', 'default_content_types', 'default_sort', 'sorts', 'variations', 'facets', 'category_field', 'tags_field',
+        'allowed_content_types', 'default_content_types', 'default_sort', 'sorts', 'variations', 'facets', 'category_field', 'tags_field', 'category_taxonomy_field', 'tags_taxonomy_field',
         'auto_item_sort_fields', 'auto_item_default_sort_field', 'page.content_types', 'page.items', 'page.popular_searches',
         'api.default_items', 'api.max_items', 'api.max_term_length', 'api.max_tags', 'api.suggestions_cache_ttl',
     ];

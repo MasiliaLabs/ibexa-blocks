@@ -15,6 +15,7 @@ services:
             - '../../../lib/Content/BlocksFolder.php'
             - '../../../lib/Content/ContentFields.php'
             - '../../../lib/Content/UnsupportedFieldType.php'
+            - '../../../lib/Content/Taxonomy/'
 
     # The renderers get their locator from FieldRendererPass: they are built when their field type is first read.
     Masilia\Bundle\IbexaBlocks\Content\FieldRendererRegistry:

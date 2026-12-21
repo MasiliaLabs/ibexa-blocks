@@ -143,6 +143,8 @@ final class Configuration extends SiteAccessAware\Configuration
                         ->arrayNode('facets')->info('Facet name => the field of the search index that holds its values')->useAttributeAsKey('name')->scalarPrototype()->end()->end()
                         ->scalarNode('category_field')->end()
                         ->scalarNode('tags_field')->end()
+                        ->scalarNode('category_taxonomy_field')->info('Identifier of the taxonomy field (masilia/ibexa-taxonomies) that holds the category: the filter (by entry id) and the facet (Solr) use it instead of category_field')->end()
+                        ->scalarNode('tags_taxonomy_field')->info('Identifier of the taxonomy field that holds the tags, like category_taxonomy_field')->end()
                         ->arrayNode('page')
                             ->children()
                                 ->arrayNode('content_types')->info('What the search page searches')->scalarPrototype()->end()->end()
