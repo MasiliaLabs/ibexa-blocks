@@ -22,7 +22,7 @@ The **front office** of an Ibexa site whose pages are made of blocks. A page hol
 - **The site around the page**: layout configuration, menus (given by [`masilia/ibexa-menus`](https://github.com/MasiliaLabs/ibexa-menus) when it is installed), languages switcher and full views.
 - **The content model**: the socle of content types (layout, site, home page, page), the content types of the project, and the creation of a site (tree and registration), by console commands.
 - **List blocks**: automatic items (the latest of a type), featured items and "all posts", driven by configuration.
-- **Search** (`/search` and JSON endpoints) with sorts, facets and popular searches.
+- **Search** (`/search` and JSON endpoints) with sorts, facets and popular searches; tags and categories can be relation fields or taxonomy fields of [`masilia/ibexa-taxonomies`](https://github.com/MasiliaLabs/ibexa-taxonomies) (see *Tags and categories in taxonomies*).
 - **Forms by mail**: contact forms built from a matrix of questions, mailed to the recipients the block names.
 - **The newsletter** is the package [`masilia/ibexa-newsletter`](https://github.com/MasiliaLabs/ibexa-newsletter) since 0.10 (it was part of this one).
 - **Theme tooling**: `masilia:blocks:themes`, `masilia:blocks:theme:check`, `masilia:blocks:theme:create`.
@@ -116,6 +116,25 @@ Each setting is read **when it is used**, for the site of the request, in this o
 - `themes.directories` and `model.directories` are those of the site; a command (`theme:check`, `model:install`) uses the default siteaccess, or `--siteaccess`. A package that adds directories writes them under `system.default`.
 - What the resolver says is kept for the request (the service is reset between two: `kernel.reset`), so reading a setting twice costs a lookup in an array; never keep a setting in a property of your own service.
 - Ibexa does not check the name of a scope: a typo is a setting no siteaccess reads. `bin/console masilia:blocks:settings [--siteaccess=<name> | --all] [--strict]` shows the value each setting has for a site and where it comes from (siteaccess, group or `default`; what nobody says is left to the code), what the registry of the sites says before them (`site_email`, `site_name`), warns of a scope that is no siteaccess nor group, and checks the icons of the site (`--strict` fails on a typo or a missing icon).
+
+### Tags and categories in taxonomies
+
+By default the tags and categories of a post are relation fields (`tags`, `category`): the templates get them as `{id, name}` and the search filters and counts them through the index fields named in `search.facets`. With [`masilia/ibexa-taxonomies`](https://github.com/MasiliaLabs/ibexa-taxonomies) (^0.3, a suggestion, not a requirement) they can be taxonomy fields instead:
+
+- **Templates.** A field of type `masilia_taxonomy_entry_assignment` is rendered as the **list** of its entries, `[{id, name}, …]`, the name in the language of the field (else the main language of the entry); hidden entries are left out. A template that wants one value (a format) reads `taxonomy_format|first`. Remove the type from `fields.ignored_types` if you had listed it there.
+- **Filters.** Name the fields, and the search filters on them; the value of a filter is the **id of the entry**, not its name (a value that is not an id matches nothing).
+- **Facets.** The facets `categories` and `tags` come from the same fields, as `{entry id: name}`, one aggregation per content type that has the field. **This needs Solr**: with the legacy engine a taxonomy facet is empty.
+
+```yaml
+masilia_ibexa_blocks:
+    system:
+        default:
+            search:
+                category_taxonomy_field: taxonomy_format   # the category filter and the "categories" facet
+                tags_taxonomy_field: taxonomy_topics       # the tags filter and the "tags" facet
+```
+
+Without these two settings nothing changes: the relation fields are used as before.
 
 ### A theme
 

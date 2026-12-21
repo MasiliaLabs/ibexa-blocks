@@ -4,6 +4,12 @@ All notable changes to `masilia/ibexa-blocks` are documented here. The format fo
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-21
+
+### Added
+- Tags and categories can be taxonomy fields of `masilia/ibexa-taxonomies` (`^0.3`, a suggestion): a field of type `masilia_taxonomy_entry_assignment` is rendered as the list of its entries, `[{id, name}, …]` (hidden entries left out), instead of being ignored.
+- The settings `search.category_taxonomy_field` and `search.tags_taxonomy_field` make the filters of the search use those fields, the value of a filter being the id of the entry, and the facets `categories` and `tags` come from them as `{entry id: name}` (Solr only: with the legacy engine such a facet is empty). Without them nothing changes.
+
 ## [0.16.1] - 2026-12-20
 
 ### Fixed
@@ -231,7 +237,8 @@ First release.
 - Search and forms by mail, driven by configuration.
 - Themes as a mechanism: base layout, theme tooling, asset discovery.
 
-[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.16.1...HEAD
+[Unreleased]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.17.0...HEAD
+[0.17.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.16.1...0.17.0
 [0.16.1]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.16.0...0.16.1
 [0.16.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.15.0...0.16.0
 [0.15.0]: https://github.com/MasiliaLabs/ibexa-blocks/compare/0.14.0...0.15.0
